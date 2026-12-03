@@ -5,13 +5,14 @@ import {Send} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {DeskTitle} from './DeskApps';
 import Image from 'next/image';
+import hostPortrait from '../../Pixel Art Portrait in Suit.png';
 import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 
 type SentNote={body:string;sender:string;time:Date};
 const time=(date:Date)=>date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function HostAvatar(){
-  return <span className="im-avatar" aria-hidden="true"><Image src="/assets/desktop/husnain-avatar.png" width={48} height={48} alt="" unoptimized/></span>;
+  return <span className="im-avatar im-host" aria-hidden="true"><Image src={hostPortrait} alt="" unoptimized/></span>;
 }
 
 type StartGreeting=()=>void|(()=>void);

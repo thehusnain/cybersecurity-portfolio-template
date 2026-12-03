@@ -2,9 +2,46 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {applyWallpaper,resolveWallpaper,wallpaperKey} from './wallpapers';
 import './splash-entry.css';
-import {fractureSplash} from './splash-fracture';
 
-import {usePortfolioContent} from './PortfolioContent';
+const welcomeNotes=[523.25,659.25,783.99,1046.5];
+
+function playWelcomeSound(volume:number){
+  if(!window.AudioContext){
+    const fallback=new Audio('/sounds/keyboard-phrase.wav');
+    fallback.volume=volume;
+    void fallback.play().catch(()=>{});
+    return;
+  }
+
+  const context=new AudioContext();
+  const master=context.createGain();
+  master.gain.value=volume*.55;
+  master.connect(context.destination);
+  let remaining=welcomeNotes.length;
+  const firstNote=context.currentTime+.03;
+
+  welcomeNotes.forEach((frequency,index)=>{
+    const oscillator=context.createOscillator();
+    const envelope=context.createGain();
+    const start=firstNote+index*.17;
+    const end=start+.52;
+    oscillator.type='sine';
+    oscillator.frequency.value=frequency;
+    envelope.gain.setValueAtTime(.0001,start);
+    envelope.gain.exponentialRampToValueAtTime(.42,start+.025);
+    envelope.gain.exponentialRampToValueAtTime(.0001,end);
+    oscillator.connect(envelope);
+    envelope.connect(master);
+    oscillator.onended=()=>{
+      remaining--;
+      if(!remaining){master.disconnect();void context.close()}
+    };
+    oscillator.start(start);
+    oscillator.stop(end);
+  });
+
+  if(context.state==='suspended')void context.resume().catch(()=>void context.close());
+}
 
 function SplashMark({ready}:{ready:boolean}){
   return <span className="splash-group"><span className="splash-orbit" aria-hidden="true"><span className="splash-shield"/></span>
@@ -15,12 +52,7 @@ function SplashMark({ready}:{ready:boolean}){
 export function SplashEntry({children}:{children:ReactNode}){
   const [ready,setReady]=useState(false);
   const [stage,setStage]=useState<'intro'|'leaving'|'desktop'>('intro');
-  const [shards,setShards]=useState<ReturnType<typeof fractureSplash>>([]);
-  const {logging}=usePortfolioContent();
-  const [shareIP,setShareIP]=useState(false);
-  const logged=useRef(false);
   const entered=useRef(false);
-  const sound=useRef<HTMLAudioElement|null>(null);
   const entry=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     let live=true;
@@ -28,7 +60,6 @@ export function SplashEntry({children}:{children:ReactNode}){
     try{saved=localStorage.getItem(wallpaperKey)}catch{}
     const paper=resolveWallpaper(saved);
     applyWallpaper(paper);
-    const chime=new Audio('/sounds/desktop-entry.wav');chime.preload='auto';sound.current=chime;
     const picture=new Image();
     picture.src='/assets/desktop/wallpapers/'+paper.id+'.webp';
     const finish=()=>{
@@ -36,7 +67,7 @@ export function SplashEntry({children}:{children:ReactNode}){
       setReady(true);
     };
     picture.decode().then(finish,finish);
-    return()=>{live=false;chime.pause();sound.current=null};
+    return()=>{live=false};
   },[]);
   useEffect(()=>{
     if(stage!=='leaving')return;
@@ -46,7 +77,7 @@ export function SplashEntry({children}:{children:ReactNode}){
         document.querySelector<HTMLElement>('.desktop-shortcuts button')?.focus({preventScroll:true});
       }
     };
-    const timer=window.setTimeout(finish,matchMedia('(prefers-reduced-motion: reduce)').matches?0:850);
+    const timer=window.setTimeout(finish,matchMedia('(prefers-reduced-motion: reduce)').matches?0:700);
     return()=>clearTimeout(timer);
   },[stage]);
   useEffect(()=>{
@@ -61,29 +92,9 @@ export function SplashEntry({children}:{children:ReactNode}){
   return <>{stage!=='intro'&&children}{stage!=='desktop'&&<button ref={entry} type="button" className="splash-entry" data-leaving={stage==='leaving'} onClick={event=>{
       if(entered.current)return;
       entered.current=true;
-      const el=event.currentTarget;
-      const mark=el.querySelector<HTMLElement>('.splash-group');
-      if(mark&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const {width,height,left,top}=el.getBoundingClientRect();
-        const impact=event.detail?{x:event.clientX-left,y:event.clientY-top}:{x:width/2,y:height/2};
-        const orbit=mark.querySelector('.splash-orbit');
-        if(orbit)el.style.setProperty('--orbit-angle',getComputedStyle(orbit,'::before').transform);
-        setShards(fractureSplash(width,height,impact,mark.getBoundingClientRect()));
-      }
-      const chime=sound.current;
-      if(chime){
-        let volume=.7;
-        try{const saved=localStorage.getItem('sheriff-desk-volume');if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)))}catch{}
-        chime.volume=volume;
-        if(volume>0)void chime.play().catch(()=>{});
-      }
-      if(logging&&shareIP&&!logged.current){logged.current=true;void fetch('/api/visit',{method:'POST',headers:{'x-visit-consent':'yes'},keepalive:true}).catch(()=>{})}
+      let volume=.7;
+      try{const saved=localStorage.getItem('sheriff-desk-volume');if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)))}catch{}
+      try{if(volume>0)playWelcomeSound(volume)}catch{}
       setStage('leaving');
-    }} aria-label="Enter Husnain’s portfolio">
-    {stage==='intro'?<SplashMark ready={ready}/>:<span className="splash-fragments" aria-hidden="true">
-      {shards.map((shard,index)=><span key={index} className="splash-fragment" style={shard.style}>
-        {shard.containsMark&&<span className="splash-imprint" style={{left:-shard.left,top:-shard.top}}><SplashMark ready={ready}/></span>}
-      </span>)}
-    </span>}
-  </button>}{stage==='intro'&&logging&&<label className="splash-privacy"><input type="checkbox" checked={shareIP} onChange={e=>setShareIP(e.target.checked)}/> Share my IP in Husnain’s private visitor log for seven days</label>}</>;
+    }} aria-label="Enter Husnain’s portfolio"><SplashMark ready={ready}/></button>}</>;
 }

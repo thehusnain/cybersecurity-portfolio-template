@@ -7,11 +7,11 @@ export const l3mon:Evidence={
 };
 export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {
-  category:'Awards',title:'Build for Campus Hackathon 2026',meta:'2nd place · GDGoC PAF-IAST × Timetablr · 26 November 2026',
-  description:'Our team, Fsociety, earned second place for VenueRelay in PAF-IAST’s virtual website and app development competition.',
+  category:'Awards',title:'Build for Campus Hackathon 2026',meta:'GDGoC PAF-IAST × Timetablr · 26 November 2026',
+  description:'Our team, Fsociety, presented VenueRelay at PAF-IAST’s virtual website and app development competition.',
   image:'certificates/build-for-campus-2026.webp',original:'certificates/2nd - Husnain Fiaz (Fsociety).pdf'
 },
-{category:'Awards',title:'Digital Pakistan Cybersecurity Hackathon',meta:'Ignite Hackathon · September 2026',description:'4th place in the hands-on workshop. Web security, cryptography, penetration testing, and Wi-Fi security.',image:'certificates/workshop-certificiate.webp'},
+{category:'Awards',title:'Digital Pakistan Cybersecurity Hackathon',meta:'Ignite Hackathon · September 2026',description:'A hands-on workshop covering web security, cryptography, penetration testing, and Wi-Fi security.',image:'certificates/workshop-certificiate.webp'},
 {category:'Training',title:'Certified Cybersecurity Foundations',meta:'Hackviser · July 2026',description:'CORE certification, earned through training modules and practical security exercises.',image:'certificates/hackiver-CORE.webp'},
 {category:'Training',title:'Introduction to Digital Forensics',meta:'Centri · August 2026',description:'Linux, steganography, archive analysis, and an investigation using a mock disk image.',image:'certificates/introduction-to-forensic.webp'},
 {category:'Training',title:'Certified Threat Intelligence & Governance Analyst',meta:'Red Team Leaders · February 2026',image:'ctfs/readteamcertificate.webp'},
@@ -29,34 +29,40 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {category:'CTF certificates',title:'Hack4Bug CTF Player',meta:'Hack4Bug · 2026',image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp'},
 {category:'Internships',title:'Summer Internship',meta:'Secured X Wave LLP · July–August 2026',image:'internships/internships--securedxwave--certificate.webp'},
 {category:'Internships',title:'Ethical Hacking Internship',meta:'Secure Dev Labs · Completion',image:'internships/internships--securedevlabs--secure-dev-labs.webp'}];
-export type Ctf=Evidence&{team:string;result:string;gallery?:string[]};
+export const deferredPlacementCertificateTitles=new Set([
+  'Build for Campus Hackathon 2026',
+  'Digital Pakistan Cybersecurity Hackathon'
+]);
+export type Ctf=Evidence&{team:string;result:string;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[
-{...l3mon,team:'Fsociety',result:'Participation'},
+{...l3mon,team:'Fsociety',result:'Participation',certificate:l3mon},
 {
-  title:'Pointer Overflow CTF',meta:'27 September – 6 December 2026',team:'Husnain · Solo',result:'7th as of 19 November',
-  description:'Earned the participant and solver certificate. My 19 November score was 8,648 points across 69 solves.',
-  image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf',gallery:['ctfs/po-ctf-scoreboard.png']
+  title:'Pointer Overflow CTF',meta:'27 September – 6 December 2026',team:'Husnain · Solo',result:'69 solves',
+  description:'Earned the participant and solver certificate with 8,648 points across 69 solves.',
+  image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf',
+  certificate:{title:'Pointer Overflow CTF',meta:'Husnain · Solo · 69 solves',image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf'}
 },
 {
   title:'PINK+ CTF',meta:'6–9 November 2026',team:'FsocietyPk',result:'8th place',
   description:'Competed with FsocietyPk. We scored 2,135 points.',
-  image:'ctfs/pink-plus-2026-certificate.webp',original:'ctfs/PINK-CTF-2026.pdf'
+  image:'ctfs/pink-plus-2026-certificate.webp',original:'ctfs/PINK-CTF-2026.pdf',
+  certificate:{title:'PINK+ CTF 2026',meta:'FsocietyPk · November 2026',image:'ctfs/pink-plus-2026-certificate.webp',original:'ctfs/PINK-CTF-2026.pdf'}
 },
 {
   title:'XSEC Challenge #2',meta:'XSEC Solutions',team:'Husnain',result:'Intermediate badge',
   description:'Received the intermediate participation badge for the XSEC web challenge.',
   image:'ctfs/xsec-challenge-2-badge.webp',original:'ctfs/XSEC-002-0019.png'
 },
-{title:'SecLeaf Q4 CTF',meta:'31 October 2026',team:'fs0c!3ty',result:'60th place',description:'Participated with fs0c!3ty in SecLeaf Q4 Operations CTF. The participation certificate records our rank of 60.',image:'ctfs/SecLeaf_Q4_CTF_2026_Certificate_Rank_60_Sheriff.png'},
-{title:'Hack4Bug CTF',meta:'2026',team:'Meoww Team',result:'13th place',description:'A team competition covering web challenges, OSINT, and more. Our placement is recorded on the event scoreboard.',image:'ctfs/ctfs--Hack4Bug-ctf--scoreboard.webp',gallery:['ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp']},
-{title:'boroCTF',meta:'2026',team:'Fsociety',result:'76th · Open Division',description:'A weekend of cryptography, reverse engineering, and OSINT. The certificate records our Open Division result.',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp',gallery:['ctfs/ctfs--boro-ctf--overall-scoreboard.webp','ctfs/ctfs--boro-ctf--hs-divison-scoreboard.webp']},
-{title:'BrunnerCTF',meta:'2026',team:'Fsociety',result:'212th of 1,103 teams',description:'Worked through web challenges with the team, including access control, PHP behavior, and application logic.',image:'ctfs/ctfs--brunner-ctf--certificate.webp'},
-{title:'Kali Team CTF',meta:'2026',team:'Fsociety',result:'Participation',description:'Practised with the team, explored unfamiliar challenges, and learned from each attempt.',image:'ctfs/ctfs--kali-team-ctf--certificate.webp'},
+{title:'SecLeaf Q4 CTF',meta:'31 October 2026',team:'fs0c!3ty',result:'60th place',description:'Participated with fs0c!3ty in SecLeaf Q4 Operations CTF. The participation certificate records our rank of 60.',image:'ctfs/SecLeaf_Q4_CTF_2026_Certificate_Rank_60_Sheriff.png',certificate:{title:'SecLeaf Q4 CTF',meta:'fs0c!3ty · 60th place',image:'ctfs/SecLeaf_Q4_CTF_2026_Certificate_Rank_60_Sheriff.png'}},
+{title:'Hack4Bug CTF',meta:'2026',team:'Meoww Team',result:'13th place',description:'Finished 13th with Meoww Team; the saved player badge accompanies the result.',image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp',certificate:{title:'Hack4Bug CTF Player',meta:'Hack4Bug · 2026',image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp'}},
+{title:'boroCTF',meta:'2026',team:'Fsociety',result:'76th · Open Division',description:'A weekend of cryptography, reverse engineering, and OSINT. The certificate records our Open Division result.',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp',gallery:['ctfs/ctfs--boro-ctf--overall-scoreboard.webp','ctfs/ctfs--boro-ctf--hs-divison-scoreboard.webp'],certificate:{title:'boroCTF 2026',meta:'Fsociety · Open Division',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp'}},
+{title:'BrunnerCTF',meta:'2026',team:'Fsociety',result:'212th of 1,103 teams',description:'Worked through web challenges with the team, including access control, PHP behavior, and application logic.',image:'ctfs/ctfs--brunner-ctf--certificate.webp',certificate:{title:'BrunnerCTF 2026',meta:'Fsociety · 2026',image:'ctfs/ctfs--brunner-ctf--certificate.webp'}},
+{title:'Kali Team CTF',meta:'2026',team:'Fsociety',result:'Participation',description:'Practised with the team, explored unfamiliar challenges, and learned from each attempt.',image:'ctfs/ctfs--kali-team-ctf--certificate.webp',certificate:{title:'Kali Team CTF',meta:'Fsociety · August 2026',image:'ctfs/ctfs--kali-team-ctf--certificate.webp'}},
 {title:'UMassCTF',meta:'2026',team:'Fsociety',result:'134th place',description:'Competed as Fsociety. The saved scoreboard documents our result.',image:'ctfs/ctfs--umass-ctf--scoreboard.webp',gallery:['ctfs/ctfs--umass-ctf--team.webp']},
-{title:'SecLeaf Q2 CTF',meta:'2026',team:'Fsociety',result:'205th place',description:'Participated in the May competition with Fsociety.',image:'ctfs/ctfs--secleaf-ctf--certificate-page-1.webp',gallery:['ctfs/ctfs--secleaf-ctf--scoreboard.webp']},
+{title:'SecLeaf Q2 CTF',meta:'2026',team:'Fsociety',result:'205th place',description:'Participated in the May competition with Fsociety.',image:'ctfs/ctfs--secleaf-ctf--certificate-page-1.webp',gallery:['ctfs/ctfs--secleaf-ctf--scoreboard.webp'],certificate:{title:'SecLeaf Q2 CTF',meta:'Fsociety · May 2026',image:'ctfs/ctfs--secleaf-ctf--certificate-page-1.webp'}},
 {title:'picoCTF',meta:'2026',team:'Cyber Trio',result:'784th place',description:'Solved challenges with the team and recorded our progress along the way.',image:'ctfs/ctfs--pico-ctf--scoreboard.webp',gallery:['ctfs/ctfs--pico-ctf--team.webp','ctfs/ctfs--pico-ctf--my-performance.webp']},
 {title:'Ramadan CTF',meta:'2026 · Archived scoreboard',team:'Cyber Trio',result:'22nd place',description:'An earlier competition with Cyber Trio, documented in the team and scoreboard archive.',image:'ctfs/ctfs--ramadan-ctf-2025--scoreboard.webp',gallery:['ctfs/ctfs--ramadan-ctf-2025--team.webp']},
-{title:'TechJam CTF',meta:'2026',team:'PAF-IAST',result:'Participation',description:'Took part in the CTF organised by the Cyber-Sec Society at PAF-IAST.',image:'ctfs/ctfs--techjam-ctf--techjam.webp'}];
+{title:'TechJam CTF',meta:'2026',team:'PAF-IAST',result:'Participation',description:'Took part in the CTF organised by the Cyber-Sec Society at PAF-IAST.',image:'ctfs/ctfs--techjam-ctf--techjam.webp',certificate:{title:'TechJam 2026 certificate',meta:'Cyber-Sec Society · PAF-IAST',image:'ctfs/ctfs--techjam-ctf--techjam.webp'}}];
 export const projects=[
 {
   title:'WhatsInfo', type:'API client', short:'A command-line client for authorised phone-number checks.',
@@ -65,7 +71,7 @@ export const projects=[
 },
 {
   title:'VenueRelay', type:'Event accessibility', short:'Follow a blocked entrance report from the festival gate to a verified fix.',
-  description:'Visitors get a private tracking link, a crew member takes responsibility for the report, and the organiser checks the result. Our team earned second place with VenueRelay at the Build for Campus virtual hackathon.',
+  description:'Visitors get a private tracking link, a crew member takes responsibility for the report, and the organiser checks the result. Our team presented VenueRelay at the Build for Campus virtual hackathon.',
   stack:[], github:'https://github.com/thehusnain/venuerelay'
 },
 {

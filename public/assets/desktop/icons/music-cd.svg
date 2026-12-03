@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" shape-rendering="geometricPrecision">
+  <defs>
+    <radialGradient id="silver" cx="32%" cy="24%" r="82%">
+      <stop offset="0" stop-color="#fffdf5"/>
+      <stop offset=".34" stop-color="#c9d1d1"/>
+      <stop offset=".68" stop-color="#8795a0"/>
+      <stop offset="1" stop-color="#f0ede0"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="15%" y1="85%" x2="90%" y2="10%">
+      <stop stop-color="#f0a7cb" stop-opacity=".8"/>
+      <stop offset=".28" stop-color="#8be0dc" stop-opacity=".82"/>
+      <stop offset=".55" stop-color="#c8abf5" stop-opacity=".78"/>
+      <stop offset=".78" stop-color="#f5d87a" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#f0a7cb" stop-opacity=".8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="39" fill="#241b2d"/>
+  <circle cx="48" cy="47" r="35" fill="url(#silver)" stroke="#fff9e9" stroke-width="2"/>
+  <path d="M48 12a35 35 0 0 1 34 27L54 45 41 46 21 22a35 35 0 0 1 27-10Z" fill="url(#prism)"/>
+  <path d="M82 39a35 35 0 0 1-23 40L52 53l2-8z" fill="#f0a7cb" fill-opacity=".52"/>
+  <path d="M59 79a35 35 0 0 1-41-18l28-9 6 1z" fill="#88dad4" fill-opacity=".58"/>
+  <path d="M18 61a35 35 0 0 1 3-39l25 24-1 7z" fill="#e9ce79" fill-opacity=".62"/>
+  <circle cx="48" cy="47" r="23" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.3"/>
+  <circle cx="48" cy="47" r="18" fill="none" stroke="#53636d" stroke-opacity=".52" stroke-width="1"/>
+  <circle cx="48" cy="47" r="10" fill="#e9e4d8" stroke="#697783" stroke-width="2"/>
+  <circle cx="48" cy="47" r="3" fill="#302638"/>
+  <path d="M20 33a30 30 0 0 1 13-14M73 63a30 30 0 0 1-12 12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+</svg>

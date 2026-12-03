@@ -2,9 +2,9 @@
 /* eslint-disable @next/next/no-img-element -- Local evidence previews have matching original downloads. */
 import {useEffect,useRef,useState} from 'react';
 import {DesktopGlyph} from './DesktopGlyph';
-import {ArrowUpRight,ChevronRight} from 'lucide-react';
+import {ChevronRight} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
-import {asset,certificates,ctfs,internships,type Evidence} from './data';
+import {asset,certificates,ctfs,deferredPlacementCertificateTitles,internships,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
 import {SystemTray} from './SystemTray';
 import {MessagingWindow} from './MessagingWindow';
@@ -22,7 +22,7 @@ import './field-book.css';
 
 export type SceneProgress={open:number;spread:number;ribbon:number;cards:{value:number}[]};
 type Inspect=(record:Evidence)=>void;
-const folders=[['about','About me'],['honors','Honors'],['certifications','Certificates'],['ctfs','CTF log'],['projects','Projects'],['internships','Internships'],['contact','Messages']] as const;
+const folders=[['about','About me'],['certifications','Certificates'],['ctfs','CTF Logbook'],['projects','Projects'],['internships','Internships'],['contact','Messages']] as const;
 type Folder=typeof folders[number][0];
 function ChapterIcon({id}:{id:"projects"|"internships"}){
   return <DesktopGlyph className="chapter-icon" name={id}/>;
@@ -65,9 +65,12 @@ function Desktop({choose,launch}:{choose:(id:Folder)=>void;launch:(id:DeskApp)=>
       {title:'About Me',icon:'about',open:()=>choose('about')},
       {title:'Messages',icon:'messages',open:()=>choose('contact')},
       {title:'Projects',icon:'projects',open:()=>choose('projects')},
+      {title:'CTFs',icon:'ctf',open:()=>choose('ctfs')},
+      {title:'Internships',icon:'internship',open:()=>choose('internships')},
+      {title:'Certificates',icon:'certificate',open:()=>choose('certifications')},
       {title:'Search',icon:'search',open:()=>launch('web')},
       {title:'Resume',icon:'resume',open:()=>launch('resume')}
-    ] as const).map(app=><button data-opening-sound key={app.title} onClick={app.open}><DesktopGlyph className="shortcut-icon" name={app.icon}/><span>{app.title}</span></button>)}</nav>
+    ] as const).map(app=><button data-opening-sound data-icon={app.icon} key={app.title} onClick={app.open}><DesktopGlyph className="shortcut-icon" name={app.icon}/><span>{app.title}</span></button>)}</nav>
     <section className="desktop-intro" id="home"><div className="desk-copy">
       <p className="desk-byline">Hi, I’m</p><h1>Husnain<span>.</span></h1>
       <DesktopBio/>
@@ -75,17 +78,10 @@ function Desktop({choose,launch}:{choose:(id:Folder)=>void;launch:(id:DeskApp)=>
     <img className="desktop-portrait" src="/assets/desktop/husnain-pixel-portrait.png" width="240" height="346" alt="Pixel portrait of Husnain in his black and red Fsociety hoodie" draggable={false}/>
   </main>;
 }
-function Honors({inspect}:{inspect:Inspect}){
-  const {honors}=usePortfolioContent();
-  return <section className="chapter honor-section" id="honors"><div className="reading">
-    <h2>Honors<span>.</span></h2>
-    <div className="honor-list">{honors.map(({rank,suffix,label,record})=><button data-opening-sound key={record.title+label} onClick={()=>inspect(record)}><span className="placement">{rank}<sup>{suffix}</sup></span><span><small>{label}</small><strong>{record.title}</strong></span><ArrowUpRight/></button>)}</div>
-  </div></section>;
-}
-const filters=['All','Awards','Training','CTF certificates','Internships'] as const;
+const filters=['All','Training','CTF certificates','Internships'] as const;
 function Credentials({inspect}:{inspect:Inspect}){
   const [filter,setFilter]=useState<string>('All'),[offset,setOffset]=useState(0);
-  const records=certificates.filter(c=>filter==='All'||c.category===filter);
+  const records=certificates.filter(c=>!deferredPlacementCertificateTitles.has(c.title)&&(filter==='All'||c.category===filter));
   const count=2;
   return <section className="chapter credentials" id="certifications"><div className="reading">
     <h2>Certificate album<span>.</span></h2>
@@ -99,9 +95,8 @@ function Competitions({inspect}:{inspect:Inspect}){
   const featured=['Pointer Overflow CTF','PINK+ CTF','L3m0n CTF 2026','Hack4Bug CTF'];
   const records=[...featured.map(title=>ctfs.find(c=>c.title===title)!),...ctfs.filter(c=>!featured.includes(c.title))];
   return <section className="chapter competition" id="ctfs"><div className="reading">
-    <h2>CTF logbook<span>.</span></h2>
     <div className="score-heading"><span>Competition / entry</span><span>Performance</span></div>
-    {records.slice(0,all?undefined:4).map(record=><details className="score" key={record.title}><summary data-opening-sound><span><strong>{record.title}</strong><small>{record.team}</small></span><span>{record.result}</span><ChevronRight size={17}/></summary><div className="score-body"><p>{record.description??record.meta}</p><button data-opening-sound onClick={()=>inspect(record)}>Open evidence ↗</button>{record.gallery?.map((image,i)=><button data-opening-sound key={image} onClick={()=>inspect({...record,image,original:image})}>View exhibit {i+1} ↗</button>)}</div></details>)}
+    {records.slice(0,all?undefined:4).map(record=><div className="score-entry" data-has-certificate={Boolean(record.certificate)} key={record.title}><details className="score"><summary data-opening-sound><span><strong>{record.title}</strong><small>{record.team}</small></span><span>{record.result}</span><ChevronRight size={17}/></summary><div className="score-body"><p>{record.description??record.meta}</p><button data-opening-sound onClick={()=>inspect(record)}>Open event evidence ↗</button>{record.gallery?.filter(image=>image!==record.certificate?.image).map((image,i)=><button data-opening-sound key={image} onClick={()=>inspect({...record,image,original:image})}>View exhibit {i+1} ↗</button>)}</div></details>{record.certificate&&<button className="score-certificate-link" data-opening-sound aria-label={`View ${record.certificate.title}`} onClick={()=>inspect(record.certificate!)}><DesktopGlyph name="certificate"/><span><small>Certificate</small><strong>{record.certificate.title}</strong></span></button>}</div>)}
     <button className="rule-link" aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Show featured competitions':'View all '+ctfs.length+' competitions'} <span>{all?'−':'+'}</span></button>
   </div></section>;
 }
@@ -139,9 +134,12 @@ export function Portfolio(){
   }
   function close(){setFolder(null);history.replaceState(null,'',location.pathname+location.search)}
   return <div className="pixel-site book-site" {...sounds}><a className="skip-link" href="#main">Skip to portfolio</a><WebSpider onPounce={playPounce}/>
-    <header className="desk-toolbar" aria-label="Desktop utilities"><div>{(['settings','paint'] as const).map(app=><button data-opening-sound className="task-icon" key={app} aria-label={appTitles[app]} onClick={()=>setUtility(app)}><span className="tray-art"><DesktopGlyph name={app}/></span><span className="tray-label">{appTitles[app]}</span></button>)}</div><SystemTray volume={volume} onVolume={adjustVolume}/></header>
+    <header className="desk-toolbar" aria-label="System tray"><SystemTray volume={volume} onVolume={adjustVolume}/></header>
     <Desktop choose={choose} launch={setUtility}/>
-    <MusicPlayer volume={volume}/>
+    <nav className="desktop-dock" aria-label="Desktop utilities">
+      {(['settings','paint'] as const).map(app=><button data-opening-sound className="dock-icon" key={app} aria-label={appTitles[app]} title={appTitles[app]} onClick={()=>setUtility(app)}><DesktopGlyph name={app}/><span>{appTitles[app]}</span></button>)}
+      <MusicPlayer volume={volume}/>
+    </nav>
     <Dialog open={!!utility} onOpenChange={open=>{if(!open)setUtility(null)}}><DialogContent className={'book-window utility-window'+(utility==='settings'?' settings-window':utility==='web'?' trace-window':'')}><DialogTitle className="book-title"><span data-falls={utility==='web'?true:undefined}><DeskTitle>{utility==='settings'?'System Settings':utility&&appTitles[utility]}</DeskTitle></span></DialogTitle><DialogDescription className="sr-only">Desktop application</DialogDescription>
     {utility==='paint'&&<PixelNotepad/>}{utility==='web'&&<TraceBrowser volume={volume} visit={id=>{setUtility(null);choose(id)}}/>}{utility==='settings'&&<SystemSettings/>}
     {utility==='resume'&&<div className="resume-app"><a href="/assets/desktop/Husnain-Fiaz.pdf" download>Download Resume ↓</a><object data="/assets/desktop/Husnain-Fiaz.pdf" type="application/pdf" aria-label="Husnain’s Resume"><a href="/assets/desktop/Husnain-Fiaz.pdf">Open Resume PDF</a></object></div>}
@@ -150,12 +148,11 @@ export function Portfolio(){
     <Dialog open={folder!==null&&folder!=='contact'} onOpenChange={open=>{if(!open)close()}}><DialogContent className={folder==='about'?'journal-dialog':'book-window'} onCloseAutoFocus={e=>{e.preventDefault();deskOpener.current?.focus({preventScroll:true})}}>
       <DialogTitle className={folder==='about'?'sr-only':'book-title'}><DeskTitle>{folder==='about'?'Husnain Fiaz’s field book':folders.find(([id])=>id===folder)?.[1]}</DeskTitle></DialogTitle><DialogDescription className="sr-only">Browse the chapters of Husnain’s cybersecurity portfolio.</DialogDescription>
 
-      {folder==='about'?<AboutJournal/>:<div className={'archive-page book-pages sheet-'+folder} key={folder}>
-    {folder==='honors'&&<Honors inspect={inspect}/>}
+      {folder==='about'?<AboutJournal inspect={inspect}/>:<div className={'archive-page book-pages sheet-'+folder} key={folder}>
     {folder==='certifications'&&<Credentials inspect={inspect}/>}
     {folder==='ctfs'&&<Competitions inspect={inspect}/>}
     {folder==='projects'&&<Work/>}
-    {folder==='internships'&&<section className="chapter experience" id="internships"><h2>Internship passport<span>.</span></h2>{internships.map(job=><article key={job.title}><ChapterIcon id="internships"/><small>{job.date}</small><h3>{job.title}</h3><strong>{job.role}</strong><p>{job.description}</p><div className="experience-links"><button data-opening-sound onClick={()=>inspect({title:job.title,meta:job.role,image:job.image})}>Certificate ↗</button><a href={job.github} target="_blank" rel="noreferrer">Work log ↗</a></div></article>)}</section>}
+    {folder==='internships'&&<section className="chapter experience" id="internships"><h2>Internship passport<span>.</span></h2>{internships.map(job=><article key={job.title}><ChapterIcon id="internships"/><small className="experience-date">{job.date}</small><h3>{job.title}</h3><strong>{job.role}</strong><p>{job.description}</p><ul className="experience-skills" aria-label={`${job.title} skills`}>{job.skills.map(skill=><li key={skill}>{skill}</li>)}</ul><div className="experience-links"><button data-opening-sound onClick={()=>inspect({title:job.title,meta:job.role,image:job.image})}>Certificate ↗</button><a href={job.github} target="_blank" rel="noreferrer">Work log ↗</a></div></article>)}</section>}
 
     </div>}
     <Dialog open={active} onOpenChange={open=>{if(!open)setEvidence(null)}}><DialogContent className="pixel-viewer" onCloseAutoFocus={e=>{e.preventDefault();opener.current?.focus({preventScroll:true})}}>
