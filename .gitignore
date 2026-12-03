@@ -52,3 +52,9 @@ next-env.d.ts
 # Local design prompts; keep implementation and DESIGN.md in the repository.
 /certificate-display.txt
 /pfp-hover-prompt.txt
+
+# Local configuration and references
+!/.env.example
+/.aws/
+/design/references/certificate-display.txt
+/design/references/pfp-hover-prompt.txt

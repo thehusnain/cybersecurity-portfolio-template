@@ -1,5 +1,7 @@
 import { Portfolio } from '@/components/portfolio/portfolio';
 
+import { SplashEntry } from '@/components/portfolio/SplashEntry';
+
 export default function Home() {
-  return <Portfolio />;
+  return <SplashEntry><Portfolio /></SplashEntry>;
 }

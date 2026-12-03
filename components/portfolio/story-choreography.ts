@@ -32,24 +32,17 @@ function flowing(root:HTMLElement,selector:string){
   });
 }
 
-export const projectMotion:Setup=(root,desktop)=>{
-  if(!desktop){flowing(root,'.project-card');return;}
-  const cards=[...root.querySelectorAll<HTMLElement>('.project-card')];
-  const fronts=root.querySelectorAll('.project-front'),folds=root.querySelectorAll('.project-fold');
-  const tl=sequence(root,3.8);
-  tl.from(root.querySelector('.section-head'),{x:-90,opacity:.1,duration:.6},0)
-    .from(cards,{x:(i:number)=>(i?1:-1)*innerWidth*.55,y:220,z:-900,rotationX:38,rotationY:(i:number)=>i?-32:32,rotationZ:(i:number)=>i?13:-13,scale:.58,opacity:.05,stagger:.12,duration:1.1},0)
-    .to(fronts,{y:-12,z:40,duration:.65},.95)
-    .fromTo(folds,{rotationX:-68,y:140,z:-160,opacity:.1},{rotationX:-20,y:65,z:-40,opacity:.9,transformOrigin:'top',duration:.85},.9)
-    .from(root.querySelectorAll('.project-tech'),{y:50,opacity:0,duration:.65},1.1)
-    .to(fronts,{y:0,z:0,duration:.8},1.8)
-    .to(folds,{rotationX:0,y:0,z:0,opacity:1,duration:.8},1.8)
-    .from(root.querySelectorAll('.tags span'),{y:25,rotationX:-65,opacity:0,stagger:.045,duration:.5},2)
-    .from(root.querySelectorAll('.project-trace'),{scaleX:0,transformOrigin:'left',duration:.9},2)
-    .to({},{duration:1.05},2.75)
-    .to(cards,{y:(i:number)=>i?18:-18,rotationZ:(i:number)=>i?1:-1,duration:.55},3.75)
-    .to(cards,{y:0,rotationZ:0,duration:.5},4.3);
-  return focusChapter(root,tl,'.project-card',[.67,.67]);
+export const projectMotion:Setup=(root)=>{
+  const cards=root.querySelectorAll<HTMLElement>('.project-card');
+  for(const card of cards){
+    const timeline=gsap.timeline({
+      defaults:{ease:'power2.out'},
+      scrollTrigger:{trigger:card,start:'clamp(top 96%)',end:'clamp(top 60%)',scrub:.35}
+    });
+    timeline.from(card.querySelector('.project-front'),{y:26,rotationX:8,duration:.65},0)
+      .from(card.querySelector('.project-fold'),{y:26,rotationX:-22,transformOrigin:'top',duration:.85},0)
+      .from(card.querySelector('.project-trace'),{scaleX:0,transformOrigin:'left',duration:.9},0);
+  }
 };
 
 export const internshipMotion:Setup=(root,desktop)=>{

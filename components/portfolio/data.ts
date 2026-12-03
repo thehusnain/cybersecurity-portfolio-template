@@ -1,26 +1,53 @@
 export const asset=(name:string)=>`/assets/${name}`;
-export type Evidence={title:string;image:string;meta:string;description?:string};
-export const certificates:Evidence[]=[
-{title:'Digital Pakistan Cybersecurity Hackathon',meta:'Ignite Hackathon · September 2026',description:'4th place in the hands-on workshop. Web security, cryptography, penetration testing, and Wi-Fi security.',image:'certificates/workshop-certificiate.webp'},
-{title:'Certified Cybersecurity Foundations',meta:'Hackviser · July 2026',description:'CORE certification, earned through training modules and practical security exercises.',image:'certificates/hackiver-CORE.webp'},
-{title:'Introduction to Digital Forensics',meta:'Centri · August 2026',description:'Linux, steganography, archive analysis, and an investigation using a mock disk image.',image:'certificates/introduction-to-forensic.webp'},
-{title:'Certified Threat Intelligence & Governance Analyst',meta:'Red Team Leaders · February 2026',image:'ctfs/readteamcertificate.webp'},
-{title:'Linux Unhatched',meta:'Cisco Networking Academy · August 2026',image:'certificates/linux-unhatched.webp'},
-{title:'Networking Basics',meta:'Cisco Networking Academy · June 2026',image:'certificates/Networking-Basic-From-CISCO.webp'},
-{title:'Pre Security',meta:'TryHackMe · February 2026',image:'certificates/presecuirty.webp'},
-{title:'CSDF IT Battle',meta:'Center for Cyber Security & Digital Forensics · June 2026',image:'certificates/CCSDF_Certificate_CCSDF-2026-IT-CH-190.webp'},
-{title:'Cyber Security Fundamentals',meta:'Secure Dev Labs · Webinar participation',image:'certificates/webinar.webp'},
-{title:'BrunnerCTF 2026',meta:'Fsociety · 212th place',image:'ctfs/ctfs--brunner-ctf--certificate.webp'},
-{title:'boroCTF 2026',meta:'Fsociety · 76th in the Open Division',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp'},
-{title:'Kali Team CTF',meta:'Fsociety · August 2026',image:'ctfs/ctfs--kali-team-ctf--certificate.webp'},
-{title:'SecLeaf Q2 CTF',meta:'Fsociety · May 2026',image:'ctfs/ctfs--secleaf-ctf--certificate-page-1.webp'},
-{title:'TechJam 2026',meta:'Cyber-Sec Society · PAF-IAST',image:'ctfs/ctfs--techjam-ctf--techjam.webp'},
-{title:'Hack4Bug CTF Player',meta:'Hack4Bug · 2026',image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp'},
-{title:'Summer Internship',meta:'Secured X Wave LLP · July–August 2026',image:'internships/internships--securedxwave--certificate.webp'},
-{title:'Ethical Hacking Internship',meta:'Secure Dev Labs · Completion',image:'internships/internships--securedevlabs--secure-dev-labs.webp'}];
+export type Evidence={title:string;image:string;meta:string;description?:string;original?:string};
+export type CertificateCategory = 'Awards'|'Training'|'CTF certificates'|'Internships';
+export const l3mon:Evidence={
+  title:'L3m0n CTF 2026',meta:'Husnain · Fsociety · 2026',
+  image:'ctfs/l3m0n-2026.webp',original:'ctfs/L3m0n-CTF-2026-L3M0N26-PAR-YGWWP.pdf'
+};
+export const certificates:(Evidence & {category:CertificateCategory})[]=[
+{
+  category:'Awards',title:'Build for Campus Hackathon 2026',meta:'2nd place · GDGoC PAF-IAST × Timetablr · 26 November 2026',
+  description:'Our team, Fsociety, earned second place for VenueRelay in PAF-IAST’s virtual website and app development competition.',
+  image:'certificates/build-for-campus-2026.webp',original:'certificates/2nd - Husnain Fiaz (Fsociety).pdf'
+},
+{category:'Awards',title:'Digital Pakistan Cybersecurity Hackathon',meta:'Ignite Hackathon · September 2026',description:'4th place in the hands-on workshop. Web security, cryptography, penetration testing, and Wi-Fi security.',image:'certificates/workshop-certificiate.webp'},
+{category:'Training',title:'Certified Cybersecurity Foundations',meta:'Hackviser · July 2026',description:'CORE certification, earned through training modules and practical security exercises.',image:'certificates/hackiver-CORE.webp'},
+{category:'Training',title:'Introduction to Digital Forensics',meta:'Centri · August 2026',description:'Linux, steganography, archive analysis, and an investigation using a mock disk image.',image:'certificates/introduction-to-forensic.webp'},
+{category:'Training',title:'Certified Threat Intelligence & Governance Analyst',meta:'Red Team Leaders · February 2026',image:'ctfs/readteamcertificate.webp'},
+{category:'Training',title:'Linux Unhatched',meta:'Cisco Networking Academy · August 2026',image:'certificates/linux-unhatched.webp'},
+{category:'Training',title:'Networking Basics',meta:'Cisco Networking Academy · June 2026',image:'certificates/Networking-Basic-From-CISCO.webp'},
+{category:'Training',title:'Pre Security',meta:'TryHackMe · February 2026',image:'certificates/presecuirty.webp'},
+{category:'Training',title:'CSDF IT Battle',meta:'Center for Cyber Security & Digital Forensics · June 2026',image:'certificates/CCSDF_Certificate_CCSDF-2026-IT-CH-190.webp'},
+{category:'Training',title:'Cyber Security Fundamentals',meta:'Secure Dev Labs · Webinar participation',image:'certificates/webinar.webp'},
+{category:'CTF certificates',...l3mon},
+{category:'CTF certificates',title:'BrunnerCTF 2026',meta:'Fsociety · 212th place',image:'ctfs/ctfs--brunner-ctf--certificate.webp'},
+{category:'CTF certificates',title:'boroCTF 2026',meta:'Fsociety · 76th in the Open Division',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp'},
+{category:'CTF certificates',title:'Kali Team CTF',meta:'Fsociety · August 2026',image:'ctfs/ctfs--kali-team-ctf--certificate.webp'},
+{category:'CTF certificates',title:'SecLeaf Q2 CTF',meta:'Fsociety · May 2026',image:'ctfs/ctfs--secleaf-ctf--certificate-page-1.webp'},
+{category:'CTF certificates',title:'TechJam 2026',meta:'Cyber-Sec Society · PAF-IAST',image:'ctfs/ctfs--techjam-ctf--techjam.webp'},
+{category:'CTF certificates',title:'Hack4Bug CTF Player',meta:'Hack4Bug · 2026',image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp'},
+{category:'Internships',title:'Summer Internship',meta:'Secured X Wave LLP · July–August 2026',image:'internships/internships--securedxwave--certificate.webp'},
+{category:'Internships',title:'Ethical Hacking Internship',meta:'Secure Dev Labs · Completion',image:'internships/internships--securedevlabs--secure-dev-labs.webp'}];
 export type Ctf=Evidence&{team:string;result:string;gallery?:string[]};
 export const ctfs:Ctf[]=[
-{title:'SecLeaf Q4 CTF',meta:'31 October 2026',team:'fs0c!3ty',result:'60th place',description:'Participated as Sheriff with fs0c!3ty in SecLeaf Q4 Operations CTF. The participation certificate records our rank of 60.',image:'ctfs/SecLeaf_Q4_CTF_2026_Certificate_Rank_60_Sheriff.png'},
+{...l3mon,team:'Fsociety',result:'Participation'},
+{
+  title:'Pointer Overflow CTF',meta:'27 September – 6 December 2026',team:'Husnain · Solo',result:'7th as of 19 November',
+  description:'Earned the participant and solver certificate. My 19 November score was 8,648 points across 69 solves.',
+  image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf',gallery:['ctfs/po-ctf-scoreboard.png']
+},
+{
+  title:'PINK+ CTF',meta:'6–9 November 2026',team:'FsocietyPk',result:'8th place',
+  description:'Competed with FsocietyPk. We scored 2,135 points.',
+  image:'ctfs/pink-plus-2026-certificate.webp',original:'ctfs/PINK-CTF-2026.pdf'
+},
+{
+  title:'XSEC Challenge #2',meta:'XSEC Solutions',team:'Husnain',result:'Intermediate badge',
+  description:'Received the intermediate participation badge for the XSEC web challenge.',
+  image:'ctfs/xsec-challenge-2-badge.webp',original:'ctfs/XSEC-002-0019.png'
+},
+{title:'SecLeaf Q4 CTF',meta:'31 October 2026',team:'fs0c!3ty',result:'60th place',description:'Participated with fs0c!3ty in SecLeaf Q4 Operations CTF. The participation certificate records our rank of 60.',image:'ctfs/SecLeaf_Q4_CTF_2026_Certificate_Rank_60_Sheriff.png'},
 {title:'Hack4Bug CTF',meta:'2026',team:'Meoww Team',result:'13th place',description:'A team competition covering web challenges, OSINT, and more. Our placement is recorded on the event scoreboard.',image:'ctfs/ctfs--Hack4Bug-ctf--scoreboard.webp',gallery:['ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp']},
 {title:'boroCTF',meta:'2026',team:'Fsociety',result:'76th · Open Division',description:'A weekend of cryptography, reverse engineering, and OSINT. The certificate records our Open Division result.',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp',gallery:['ctfs/ctfs--boro-ctf--overall-scoreboard.webp','ctfs/ctfs--boro-ctf--hs-divison-scoreboard.webp']},
 {title:'BrunnerCTF',meta:'2026',team:'Fsociety',result:'212th of 1,103 teams',description:'Worked through web challenges with the team, including access control, PHP behavior, and application logic.',image:'ctfs/ctfs--brunner-ctf--certificate.webp'},
@@ -31,6 +58,46 @@ export const ctfs:Ctf[]=[
 {title:'Ramadan CTF',meta:'2026 · Archived scoreboard',team:'Cyber Trio',result:'22nd place',description:'An earlier competition with Cyber Trio, documented in the team and scoreboard archive.',image:'ctfs/ctfs--ramadan-ctf-2025--scoreboard.webp',gallery:['ctfs/ctfs--ramadan-ctf-2025--team.webp']},
 {title:'TechJam CTF',meta:'2026',team:'PAF-IAST',result:'Participation',description:'Took part in the CTF organised by the Cyber-Sec Society at PAF-IAST.',image:'ctfs/ctfs--techjam-ctf--techjam.webp'}];
 export const projects=[
+{
+  title:'WhatsInfo', type:'API client', short:'A command-line client for authorised phone-number checks.',
+  description:'WhatsInfo sends queries to the third-party WhatsApp Data API on RapidAPI. The provider handles the submitted numbers under its own privacy policy and terms.',
+  stack:['RapidAPI'], github:'https://github.com/thehusnain/WhatsInfo'
+},
+{
+  title:'VenueRelay', type:'Event accessibility', short:'Follow a blocked entrance report from the festival gate to a verified fix.',
+  description:'Visitors get a private tracking link, a crew member takes responsibility for the report, and the organiser checks the result. Our team earned second place with VenueRelay at the Build for Campus virtual hackathon.',
+  stack:[], github:'https://github.com/thehusnain/venuerelay'
+},
+{
+  title:'CryptOracle', type:'Cryptography', short:'An encoding assistant that recommends a method for each message.',
+  description:'Enter a message in the Streamlit app and the assistant analyses its content to suggest an encoding method.',
+  stack:['Python','Streamlit'], github:'https://github.com/thehusnain/CryptOracle'
+},
+{
+  title:'WriteupForge', type:'Documentation', short:'Turn working notes into a structured cybersecurity writeup.',
+  description:'WriteupForge identifies learning notes, CTF solutions, lab reports and research notes, then organises them with AI. It exports Markdown, PDFs and GitHub-ready README files on Windows, Linux and macOS.',
+  stack:[], github:'https://github.com/thehusnain/writeupforge'
+},
+{
+  title:'The Last Evidence: Cyber Forensics Simulator', type:'Mobile game', short:'Investigate digital evidence across 12 cybercrime scenarios.',
+  description:'This interactive mobile game teaches cybersecurity and digital forensics through simulated investigations.',
+  stack:['React Native','Expo'], github:'https://github.com/thehusnain/TheFinalEvidence'
+},
+{
+  title:'SecureWall (scw)', type:'Firewall management', short:'Manage and monitor a Linux firewall from the command line.',
+  description:'SecureWall detects network interfaces, applies predefined firewall rules and analyses logs on Debian-based distributions, including Ubuntu and Kali.',
+  stack:['Linux'], github:'https://github.com/thehusnain/SecureWall'
+},
+{
+  title:'E-Commerce Order Processing System', type:'Data structures', short:'Place an order and follow it through a queue.',
+  description:'This interactive Streamlit app models pending orders with a queue and keeps recent orders in a stack, making both data structures visible through the order workflow.',
+  stack:['Python','Streamlit'], github:'https://github.com/thehusnain/E-Commerce-Processing-System'
+},
+{
+  title:'IP Tracker Backend', type:'Visitor analytics', short:'A FastAPI service for recording and reviewing page visits.',
+  description:'The service stores visit records in a local JSON file, hashes IP addresses for visitor identification and rate-limits requests per IP. It can look up approximate locations for public addresses.',
+  stack:['FastAPI','JSON'], github:'https://github.com/thehusnain/ip-tracker-backend'
+},
 {title:'WebRekon',type:'Reconnaissance',short:'A clearer starting point for web reconnaissance.',description:'A Linux CLI assistant for CTF web reconnaissance. It collects evidence, explains notable findings, keeps investigation notes, and turns the work into a Markdown report.',stack:['Python','Rich','Nmap','FFUF','WhatWeb'],github:'https://github.com/thehusnain/WebRekon'},
 {title:'VulnSpectra',type:'Web security',short:'Website security checks, with findings I can understand.',description:'A web security framework for authorised testing. It runs security tools, keeps the raw evidence, and adds AI explanations and remediation guidance to verified findings.',stack:['React','TypeScript','Express','MongoDB'],github:'https://github.com/thehusnain/vuln-spectra'}];
 export const internships=[

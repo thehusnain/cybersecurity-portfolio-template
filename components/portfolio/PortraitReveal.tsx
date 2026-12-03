@@ -69,15 +69,17 @@ export function PortraitReveal(){
     const entrance=()=>{
       if(stopped||introStarted)return;introStarted=true;hero.classList.remove('hero-pending');
       if(motion.matches){hero.dataset.entrance='complete';return;}
-      const ease='cubic-bezier(.2,.7,.15,1)';
+      const ease='cubic-bezier(.33,1,.68,1)';
       const animate=(element:Element|null,from:Keyframe,to:Keyframe,delay:number,duration:number)=>{
         if(element)animations.push(element.animate([from,to],{delay,duration,easing:ease,fill:'backwards'}));
       };
-      const lines=hero.querySelectorAll('.hero-title-line');
-      lines.forEach((line,i)=>animate(line,{opacity:0,transform:`translate3d(${i===0?'-24px':'24px'},18px,0) scale(.97)`},{opacity:1,transform:'translate3d(0,0,0) scale(1)'},120+i*90,900));
-      animate(button,{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'translateY(0)'},520,1500);
-      hero.querySelectorAll('.hero-note').forEach((note,i)=>animate(note,{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'},1000+i*120,1000));
-      animate(hero.querySelector('.hero-bottom'),{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'},1300,800);
+      hero.querySelectorAll('.hero-title-line').forEach((line,row)=>{
+        animate(line,{transform:'translateY(-100%)'},{transform:'none'},390+row*60,950);
+        line.querySelectorAll('i').forEach((letter,i)=>animate(letter,{opacity:0,transform:'translateY(.06em)'},{opacity:1,transform:'none'},630+[0,100,270,240,200,370,435][i],450));
+      });
+      animate(button,{opacity:0,transform:'translateY(38px) scale(.96)'},{opacity:1,transform:'none'},450,1350);
+      hero.querySelectorAll('.hero-note').forEach((note,i)=>animate(note,{opacity:0,clipPath:'inset(100% 0 0 0)'},{opacity:1,clipPath:'inset(0)'},450+i*100,900));
+      animate(hero.querySelector('.hero-bottom'),{opacity:0,transform:'translateY(100%)'},{opacity:1,transform:'none'},730,220);
       hero.dataset.entrance='running';
       void Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(!stopped)hero.dataset.entrance='complete';});
     };
@@ -95,7 +97,7 @@ export function PortraitReveal(){
     };
     const move=(event:Event)=>{
       if(!ready||motion.matches)return;
-      const e=event as PointerEvent,rect=figure.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+      const e=event as PointerEvent,rect=figure.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
       if(x<0||x>W||y<0||y>H){previousPoint=null;return;}
       const now=performance.now();
       if(e.pointerType==='touch'){

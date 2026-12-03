@@ -29,7 +29,7 @@ export function Socials({ticker=false}:{ticker?:boolean}){
   };
   const list=(dup=false)=><div className="social-set" aria-hidden={dup||undefined}>
     {social.map(({name,href,icon:Icon})=><a key={name} href={href} target="_blank" rel="noopener noreferrer" tabIndex={dup?-1:undefined}><Icon/><span>{name}</span><ArrowUpRight className="social-arrow" size={13}/></a>)}
-    <button onClick={copy} tabIndex={dup?-1:undefined} aria-label="Copy Discord username sheriffsec"><FaDiscord/><span aria-live={dup?undefined:'polite'}>{copied?'Copied sheriffsec':'Discord · sheriffsec'}</span></button>
+    <button onClick={copy} tabIndex={dup?-1:undefined} aria-label="Copy Discord username"><FaDiscord/><span aria-live={dup?undefined:'polite'}>{copied?'Username copied':'Discord'}</span></button>
   </div>;
   return <div className={ticker?'social-ticker':'social-row'}><div className={ticker?'ticker-track':''}>{list()}{ticker&&list(true)}</div></div>;
 }

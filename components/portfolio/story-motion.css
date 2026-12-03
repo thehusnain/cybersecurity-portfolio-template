@@ -116,16 +116,6 @@
 /* Authored, pinned spatial chapters. Static and reduced-motion content stays in document flow. */
 @media(min-width:900px) and (min-height:620px){
   [data-motion-mode=cinematic]{height:100svh;min-height:100svh;overflow:clip;box-sizing:border-box}
-  .motion-projects[data-motion-mode=cinematic]{padding:105px 7% 30px}
-  .motion-projects[data-motion-mode=cinematic] .project-viewport{perspective:1800px}
-  .motion-projects[data-motion-mode=cinematic] .project-grid{transform-style:preserve-3d;grid-template-columns:1fr 1fr;gap:28px}
-  .motion-projects[data-motion-mode=cinematic] .project-card{transform-style:preserve-3d}
-  .motion-projects[data-motion-mode=cinematic] .project-front,.motion-projects[data-motion-mode=cinematic] .project-fold{backface-visibility:visible;transform-style:preserve-3d}
-  .motion-projects[data-motion-mode=cinematic] .project-front{position:relative;z-index:2}
-  .motion-projects[data-motion-mode=cinematic] .project-fold{position:relative;z-index:1}
-  .motion-projects[data-motion-mode=cinematic] .project-fold>p{line-height:1.5}
-  .motion-projects[data-motion-mode=cinematic] .project-tech{padding-top:12px;padding-bottom:15px}
-  .motion-projects[data-motion-mode=cinematic] .tags span{font-size:11px}
   .motion-internships[data-motion-mode=cinematic]{display:block;padding:105px 7% 30px}
   .motion-internships[data-motion-mode=cinematic]>.section-head{position:relative;top:0;margin-bottom:26px}
   .motion-internships[data-motion-mode=cinematic] .section-head h2{font-size:36px;max-width:none;margin-top:12px}

@@ -1,0 +1,11 @@
+button.splash-entry{position:fixed;inset:0;z-index:1000;width:100%;height:100%;margin:0;padding:16px;border:0;border-radius:0;background:#f2ede5;color:#211e21;cursor:pointer;display:grid;place-items:center;text-align:center;opacity:1;transition:opacity 250ms ease-out}
+.splash-entry[data-leaving=true]{opacity:0;pointer-events:none}
+.splash-group{display:flex;flex-direction:column;align-items:center;transform:translateY(-2.8svh)}
+.splash-orbit{width:clamp(91px,9vw,115px);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.splash-orbit::before{content:'';position:absolute;inset:0;border-radius:50%;border:4px solid #e1dfdf;border-left-color:#ab89be;animation:splash-turn 1.8s linear infinite}
+.splash-shield{display:block;width:56%;aspect-ratio:1;background:url('/assets/desktop/splash-shield.png') center/contain no-repeat;image-rendering:pixelated}
+.splash-title{margin:18px 0 0;font:400 clamp(32px,4vw,46px)/1.15 var(--font-heading);letter-spacing:-.035em}
+.splash-hint{margin-top:25px;color:#706774;font:600 11px/1.5 var(--font-site);letter-spacing:.02em}
+.splash-entry:focus-visible .splash-hint{text-decoration:underline;text-underline-offset:4px}
+@keyframes splash-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.splash-orbit::before{animation:none}.splash-entry{transition:none!important}}

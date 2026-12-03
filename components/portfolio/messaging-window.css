@@ -1,0 +1,29 @@
+.im-window[data-slot=dialog-content]{z-index:95;width:min(604px,94vw);max-width:94vw;height:min(580px,88svh);max-height:88svh;display:flex;flex-direction:column;gap:0;padding:12px;overflow:hidden;background:#f7f2e9;color:#211c23;border:4px solid #181518;border-radius:18px;box-shadow:6px 7px 0 #211c22;font:500 15px/1.45 var(--font-site)}
+.im-title .desk-drag{display:flex;gap:12px;align-items:center;padding-right:48px}
+.im-title[data-slot=dialog-title]{font:700 21px/1.2 var(--font-site);color:#211c23}
+.im-window>[data-slot=dialog-close]{position:absolute;inset:13px 13px auto auto;width:40px;height:40px;display:grid;place-items:center;background:#bd373b;color:white;border:0;border-radius:50%;opacity:1;padding:0}
+.im-window>[data-slot=dialog-close] svg{width:24px;height:24px;stroke-width:1.45}
+.im-avatar{display:grid;place-items:end center;flex:none;width:43px;height:43px;overflow:hidden;background:#fffdf6;border:1px solid #302831;border-radius:5px;box-shadow:2px 2px 3px #251c2540}
+.im-avatar canvas{display:block;image-rendering:pixelated;width:110%;height:auto;max-width:none}
+.im-thread{min-height:0;flex:1;overflow-y:auto;padding:24px 3px 12px 0;overscroll-behavior:contain}
+.im-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.im-row>div{flex:1;min-width:0;max-width:82%}
+.im-row small{display:block;color:#685e67;font:11px/1.4 var(--font-site);margin:0 0 3px}
+.im-row p{margin:0;padding:9px 11px;border-left:4px solid #71508d;background:#fffcfa;white-space:pre-wrap;overflow-wrap:anywhere}
+.im-row.outgoing{justify-content:flex-end}.im-row.outgoing>div{flex:0 1 auto}.outgoing p{background:#ede4f2;border-left:0;border-right:4px solid #9278a3}.outgoing small{text-align:right}
+.im-composer{display:grid;gap:6px;margin:0}.im-identity,.im-input-row{display:flex;gap:7px}
+.im-identity input,.im-compose-box{background:white;border:1px solid #938c91;border-radius:6px;color:#251d27}
+.im-identity input{padding:10px;flex:1;min-width:0;font:13px/1.4 var(--font-site)}
+.im-compose-box{display:flex;flex:1;min-width:0;align-items:flex-start;padding:5px;gap:6px}
+.im-compose-box textarea{background:transparent;color:#251d27;resize:none;flex:1;min-width:0;border:0;padding:4px;font:14px/1.45 var(--font-site);height:51px}
+.im-window .guest{width:63px;height:63px;background:#fffdf6 url('/assets/desktop/chat-guest.png') center bottom/contain no-repeat;image-rendering:pixelated}
+.im-compose-box button{width:39px;height:39px;display:grid;place-items:center;background:#67498a;color:white;border-radius:4px;flex:none}
+.im-compose-box button:disabled{cursor:default;background:#806a98}.im-error{color:#96323d;margin:2px 0;font-size:13px}
+.book-index{padding:16px;background:#f4ebdf;margin-top:10px}.book-index nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin:10px 0 16px}.book-index nav button{display:flex;align-items:center;gap:6px;text-align:left;color:#5c436c;background:#eadfe8;padding:5px}.book-index nav img{width:24px}.book-index>a{color:#684561;text-decoration:underline}.book-index .social-set{display:flex;flex-wrap:wrap;gap:12px}.book-index .social-set a,.book-index .social-set button{color:#624d68;font-size:13px}
+@media(max-width:480px){.im-window[data-slot=dialog-content]{padding:10px;width:94vw;height:min(565px,85dvh);max-height:85dvh;border-width:3px}.im-window .guest{width:46px;height:55px}.im-title[data-slot=dialog-title]{font-size:18px}.im-row>div{max-width:calc(100% - 50px)}.im-thread{padding-top:19px}.im-identity input,.im-compose-box textarea{font-size:16px}}
+.im-row p.im-typing{display:inline-flex;align-items:center;gap:9px;color:#69556e}
+.im-dots{display:inline-flex;gap:4px;align-items:center}
+.im-dots i{width:5px;height:5px;background:#7a5d91;border-radius:50%;animation:im-dot-bounce .72s ease-in-out infinite}
+.im-dots i:nth-child(2){animation-delay:.12s}.im-dots i:nth-child(3){animation-delay:.24s}
+@keyframes im-dot-bounce{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-4px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.im-dots i{animation:none}}

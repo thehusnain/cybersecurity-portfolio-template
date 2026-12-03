@@ -32,8 +32,8 @@ export function ProjectStory(){
   return <section id="projects" ref={ref} className="project-story motion-projects" aria-labelledby="projects-title">
     <Thread/><div className="section-head"><span className="eyebrow">THINGS I’M BUILDING</span><h2 id="projects-title">Curiosity, put to work.</h2></div>
     <div className="project-viewport"><div className="project-grid">{projects.map((p,i)=><article key={p.title} className="project-card">
-      <div className="project-front"><div className="project-windowbar"><span className="window-lights" aria-hidden="true"><i/><i/><i/></span><span className="eyebrow">{p.type}</span><span className="project-index" aria-hidden="true">0{i+1}</span></div><h3>{p.title}<ArrowUpRight size={25} aria-hidden="true"/></h3><p>{p.short}</p><div className="project-trace" aria-hidden="true"/></div>
-      <div className="project-fold"><p>{p.description}</p><div className="project-tech"><span className="eyebrow">BUILT WITH</span><div className="tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div><ArrowLink href={p.github} external>View on GitHub</ArrowLink></div></div>
+      <div className="project-front"><div className="project-windowbar"><span className="window-lights" aria-hidden="true"><i/><i/><i/></span><span className="eyebrow">{p.type}</span><span className="project-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span></div><h3>{p.title}<ArrowUpRight size={25} aria-hidden="true"/></h3><p>{p.short}</p><div className="project-trace" aria-hidden="true"/></div>
+      <div className="project-fold"><p>{p.description}</p><div className="project-tech">{p.stack.length>0&&<><span className="eyebrow">BUILT WITH</span><div className="tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></>}<ArrowLink href={p.github} external>View on GitHub</ArrowLink></div></div>
     </article>)}</div></div>
   </section>;
 }

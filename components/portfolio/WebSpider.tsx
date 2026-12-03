@@ -1,16 +1,49 @@
 'use client';
-import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
-import {Bug,ChevronDown} from 'lucide-react';
+import {useEffect,useRef,useSyncExternalStore} from 'react';
 import './web-spider.css';
-const subscribe=(update:()=>void)=>{window.addEventListener('portfolio:spider-change',update);window.addEventListener('storage',update);const motion=matchMedia('(prefers-reduced-motion: reduce)');motion.addEventListener('change',update);return()=>{window.removeEventListener('portfolio:spider-change',update);window.removeEventListener('storage',update);motion.removeEventListener('change',update);};};
-const getEnabled=()=>{const saved=localStorage.getItem('hf-spider');return saved?saved==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches;};
-export function WebSpider(){
-  const enabled=useSyncExternalStore(subscribe,getEnabled,()=>false),[open,setOpen]=useState(false),ref=useRef<HTMLCanvasElement>(null);
+
+const changeEvent='portfolio:spider-change';
+const preference='hf-spider';
+let visitPreference:boolean|undefined;
+
+function subscribe(update:()=>void){
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  window.addEventListener(changeEvent,update);
+  window.addEventListener('storage',update);
+  motion.addEventListener('change',update);
+  return ()=>{
+    window.removeEventListener(changeEvent,update);
+    window.removeEventListener('storage',update);
+    motion.removeEventListener('change',update);
+  };
+}
+function getEnabled(){
+  try{
+    const saved=localStorage.getItem(preference);
+    if(saved!==null)return saved==='on';
+  }catch{/* The preference can still be changed for this visit. */}
+  return visitPreference??!matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+export function useSpiderEnabled(){return useSyncExternalStore(subscribe,getEnabled,()=>false)}
+export function setSpiderEnabled(enabled:boolean){
+  try{localStorage.setItem(preference,enabled?'on':'off');visitPreference=undefined}
+  catch{visitPreference=enabled}
+  window.dispatchEvent(new Event(changeEvent));
+}
+
+export function WebSpider({onPounce}:{onPounce:()=>void}){
+  const enabled=useSpiderEnabled();
+  const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
-    let dispose:(()=>void)|undefined,cancelled=false;document.documentElement.classList.toggle('spider-enabled',enabled);
-    if(enabled)void import('./web-spider-engine').then(({createWebSpider})=>{if(!cancelled&&ref.current)dispose=createWebSpider(ref.current);});
-    return()=>{cancelled=true;dispose?.();document.documentElement.classList.remove('spider-enabled');};
-  },[enabled]);
-  const toggle=()=>{localStorage.setItem('hf-spider',enabled?'off':'on');window.dispatchEvent(new Event('portfolio:spider-change'));};
-  return <>{enabled&&<canvas className="web-spider-canvas" ref={ref} aria-hidden="true"/>}<aside className="spider-tools" data-no-spider><button className="spider-tools-trigger" aria-label="Spider companion settings" aria-expanded={open} aria-controls="spider-settings" onClick={()=>setOpen(!open)}><Bug size={18}/><ChevronDown size={12}/></button>{open&&<div id="spider-settings" className="spider-settings"><strong>A curious companion</strong><button onClick={toggle} aria-pressed={enabled}>Spider <span>{enabled?'On':'Off'}</span></button><button disabled={!enabled} onClick={()=>window.dispatchEvent(new Event('portfolio:clear-web'))}>Clear the web <span>⌫</span></button><p>Move to lead the fly.<br/>Click an empty space to pounce.<br/>Delete clears the silk.</p><p className="spider-touch-help">Double-tap to pounce.<br/>Hold an empty space to clear.</p></div>}</aside></>;
+    if(!enabled)return;
+    let dispose:(()=>void)|undefined,cancelled=false;
+    document.documentElement.classList.add('spider-enabled');
+    void import('./web-spider-engine').then(({createWebSpider})=>{
+      if(!cancelled&&ref.current)dispose=createWebSpider(ref.current,onPounce);
+    });
+    return ()=>{cancelled=true;dispose?.();document.documentElement.classList.remove('spider-enabled')};
+  },[enabled,onPounce]);
+  return enabled?<><div className="web-eyelets" aria-hidden="true">
+    {['north-west','north-east','south-east','south-west'].map(corner=><i key={corner} data-web-eyelet={corner}/>)}
+  </div><canvas className="web-spider-canvas" ref={ref} aria-hidden="true"/></>:null;
 }

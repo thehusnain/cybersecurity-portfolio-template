@@ -1,0 +1,45 @@
+.desk-footer .task-icon img{width:32px;height:32px;image-rendering:pixelated}
+html[data-desk-paper] .book-site{background-image:var(--system-wallpaper,url('/assets/desktop/wallpapers/cream.png'));background-size:360px 360px}
+html[data-desk-paper=amber]{--system-wallpaper:url('/assets/desktop/wallpapers/amber.png')}
+html[data-desk-paper=lilac]{--system-wallpaper:url('/assets/desktop/wallpapers/lilac.png')}
+html[data-desk-paper=sage]{--system-wallpaper:url('/assets/desktop/wallpapers/sage.png')}
+html[data-desk-paper=cloud]{--system-wallpaper:url('/assets/desktop/wallpapers/cloud.png')}
+
+.book-window.utility-window.settings-window{--os-purple:#67478b;background:#f7f2e9!important;color:#201c22;border:4px solid #171418!important;border-radius:18px!important;box-shadow:6px 7px 0 #201b21!important;width:min(1090px,94vw)!important;height:min(630px,89svh);font:500 15px/1.45 var(--font-site)}
+.settings-window .book-title{position:relative;background:transparent;border:0;padding:0 64px;text-align:center;font:700 clamp(18px,2vw,24px)/1.25 var(--font-site)!important}
+.settings-window .desk-drag{padding:21px 0}
+.settings-window .book-title:before{content:'';position:absolute;left:19px;top:50%;width:16px;height:16px;transform:translateY(-50%);border-radius:50%;border:2px solid #201b20;box-shadow:23px 0 0 -2px #f7f2e9,23px 0 0 0 #201b20,46px 0 0 -2px #f7f2e9,46px 0 0 0 #201b20;pointer-events:none}
+.book-window.settings-window>[data-slot=dialog-close]{right:12px;top:12px;border:0;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;color:#fff;background:#b7383b;padding:0}
+.settings-window>[data-slot=dialog-close] svg{width:21px;height:21px;stroke-width:1.5}
+.sys-settings{display:grid;grid-template-columns:clamp(140px,17vw,210px) minmax(0,1fr);flex:1;min-height:0;padding:clamp(10px,2.4vw,28px) 20px 22px;gap:16px}
+.sys-settings nav{border-right:1px solid #ddd6d2;padding-right:15px;display:flex;flex-direction:column;gap:5px}
+.sys-settings nav button{text-align:left;padding:15px 18px;color:#514a52;border-radius:6px}
+.sys-settings nav button[aria-pressed=true]{background:var(--os-purple);color:white}
+.sys-settings h2{font:700 20px/1.25 var(--font-site);margin:0 0 5px}
+.sys-settings p,.sys-settings small{font:500 13px/1.45 var(--font-site);margin:0}
+.sys-personalize,.sys-about{min-height:0;overflow:auto;padding:3px}
+.sys-personalize{display:flex;flex-direction:column}
+.paper-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.paper-choices button{position:relative;min-width:0;display:grid;gap:5px;padding:8px 8px 6px;border:2px solid #e2dcdf;border-radius:6px;font-size:13px;text-align:center;color:#312934}
+.paper-choices button:hover{border-color:#bba7cd}.paper-choices button[aria-pressed=true]{border-color:var(--os-purple);box-shadow:inset 0 0 0 1px var(--os-purple)}
+.paper-sample{display:block;width:100%;height:clamp(64px,13svh,125px);background-size:175px 175px}
+.paper-choices b{position:absolute;top:7px;right:7px;background:var(--os-purple);color:white;border:2px solid white;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font:700 14px/1 system-ui}
+.sys-personalize footer{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:auto;padding:8px 4px 4px}
+.sys-personalize output{font-size:13px;color:#66526b}
+.sys-personalize footer button{min-width:132px;padding:10px;background:#fffbf5;border:1px solid #292329;color:#241d26;border-radius:5px;box-shadow:4px 4px 0 #231f25}
+.sys-personalize footer button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #231f25}
+.sys-about header{display:flex;align-items:center;gap:14px}.sys-about header small{display:block;margin-top:5px}
+.os-shield{width:65px;aspect-ratio:1;flex:none;border-radius:7px;background:#e7d9ee url('/assets/desktop/splash-shield.png') center/36px no-repeat;image-rendering:pixelated}
+.sys-about dl{margin-top:28px}.sys-about dl div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:10px 6px 10px 0;border-bottom:1px solid #e4dbd8}
+.sys-about dt{font-weight:bold}.sys-about dt small{display:block;color:#665e65}.sys-about dd{font-size:14px;text-align:right;margin:0}
+.sys-settings button:focus-visible{outline:2px solid var(--os-purple);outline-offset:2px}
+@media(max-width:650px){.book-window.utility-window.settings-window{width:94vw!important;height:min(670px,85svh)}.settings-window .book-title:before{left:11px;width:10px;height:10px;box-shadow:15px 0 0 -2px #f7f2e9,15px 0 0 0 #201b20,30px 0 0 -2px #f7f2e9,30px 0 0 0 #201b20}.sys-settings{display:flex;flex-direction:column;gap:10px;padding:4px 12px 13px}.sys-settings nav{border:0;border-bottom:1px solid #d9ced5;flex-direction:row;padding:0 0 7px}.sys-settings nav button{padding:8px 12px;font-size:14px}.sys-personalize{flex:1}.paper-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.paper-sample{height:clamp(46px,9svh,74px)}.sys-about dl div{gap:6px}.sys-about dd{font-size:12px}.sys-personalize footer button{min-width:90px}}
+
+.sys-spider{overflow:auto;padding:3px;max-width:560px}
+.sys-spider-control{display:flex;align-items:center;justify-content:space-between;gap:14px;border-block:1px solid #ddd6d2;margin:18px 0 12px;padding:12px 0}
+.sys-spider-control button{display:inline-flex;align-items:center;gap:8px;min-width:80px;padding:5px;color:#554752}
+.sys-spider-control i{display:inline-flex;align-items:center;width:35px;height:20px;padding:2px;background:#716870;border-radius:12px}
+.sys-spider-control i:before{content:'';width:16px;height:16px;background:white;border-radius:50%}
+.sys-spider-control [aria-checked=true] i{background:var(--os-purple);justify-content:flex-end}
+.sys-clear-web{margin-top:18px;border:1px solid #594f58;padding:7px 14px;border-radius:4px}
+.sys-clear-web:disabled{opacity:.45}
