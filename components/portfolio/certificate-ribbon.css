@@ -1,11 +1,9 @@
-@font-face{font-family:'Portfolio Newsreader';src:url('/fonts/ctf-archive/newsreader-normal.woff2') format('woff2');font-weight:300 500;font-display:swap}
-@font-face{font-family:'Geist Mono';src:url('https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2') format('woff2');font-weight:100 900;font-display:swap}
 .cert-ring{position:relative;padding:clamp(100px,13svh,145px) 2.7vw 36px;background:linear-gradient(#121110b0,#121110e0);color:#ede3da;pointer-events:auto;scroll-margin-top:0}
 .cert-ring-header,.cert-ring-toolbar,.cert-ring-controls{display:flex;align-items:center;justify-content:space-between;gap:18px}
-.cert-ring-header{padding:0 .8vw 24px}.cert-ring h2,.cert-current,.cert-count strong{font:400 clamp(44px,5.6vw,100px)/1 'Portfolio Newsreader',Georgia,serif;letter-spacing:-.035em}
+.cert-ring-header{padding:0 .8vw 24px}.cert-ring h2,.cert-current,.cert-count strong{font:400 clamp(44px,5.6vw,100px)/1 var(--font-site);letter-spacing:-.035em}
 .cert-count{display:grid;gap:4px;padding-left:32px;border-left:1px solid #ede3da44}
 .cert-count strong{font-size:clamp(32px,3vw,60px)}
-.cert-count span,.cert-ring-controls,.cert-current small,.cert-chip,.cert-hover-label small{font:400 12px/1.4 'Geist Mono',monospace;letter-spacing:.06em}
+.cert-count span,.cert-ring-controls,.cert-current small,.cert-chip,.cert-hover-label small{font:400 12px/1.4 var(--font-site);letter-spacing:.06em}
 .cert-count span,.cert-hover-label small{text-transform:uppercase}
 .cert-ring-panel{position:relative;height:clamp(320px,59svh,760px);overflow:hidden;isolation:isolate;clip-path:inset(0 round 22px);border:1px solid #ede3da2b;border-radius:22px;background:radial-gradient(ellipse at 50% 58%,#a0623f2b,transparent 63%),linear-gradient(#21181318,#120f0e90);cursor:grab;touch-action:pan-y pinch-zoom;user-select:none}
 .cert-ring-panel.is-dragging,.cert-ring-panel.is-dragging *{cursor:grabbing}
@@ -16,14 +14,14 @@
 .cert-ring-card:is(:hover,:focus-visible) .cert-tilt{transform:translateZ(45px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}.cert-ring-card:is(:hover,:focus-visible) .cert-tilt::before{clip-path:inset(0 round 24px)}
 .cert-chip{position:absolute;left:14px;bottom:14px;padding:4px 9px;border-radius:20px;background:#15100ed9;color:white}.cert-chip::before{content:'';display:inline-block;width:6px;height:6px;background:#e39562;margin-right:7px;border-radius:50%}
 .cert-hover-label{position:absolute;left:12px;right:12px;bottom:12px;display:grid;padding:9px 28px 9px 13px;border-radius:12px;text-align:left;background:#e8c6aa;color:#241913;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.22,1,.36,1) 50ms}
-.cert-hover-label b{font:400 22px 'Portfolio Newsreader',Georgia,serif}.cert-hover-label i{position:absolute;right:12px;bottom:12px;font-style:normal}
+.cert-hover-label b{font:400 22px var(--font-site)}.cert-hover-label i{position:absolute;right:12px;bottom:12px;font-style:normal}
 .cert-ring-card:is(:hover,:focus-visible) .cert-chip{opacity:0}.cert-ring-card:is(:hover,:focus-visible) .cert-hover-label{clip-path:inset(0)}
 .cert-ring-toolbar{padding:18px .8vw 0}.cert-current{display:grid;text-align:left;gap:5px;font-size:clamp(23px,2vw,42px);color:inherit}.cert-current small{font-size:12px;color:#dec7b5;letter-spacing:0}
 .cert-ring-controls{gap:6px}.cert-ring-controls button,.cert-ring-controls select{border:1px solid #ede3da44;border-radius:8px;background:#211c19;color:#ede3da;min-height:40px;padding:6px 10px;font:inherit}.cert-ring-controls button{min-width:40px;font-size:18px}
 @media(max-width:820px){.cert-ring{padding:96px 10px 26px}.cert-ring-header{padding:0 6px 16px}.cert-ring h2{font-size:clamp(36px,7vw,56px)}.cert-count{padding-left:12px}.cert-count span{font-size:10px}.cert-ring-panel{height:clamp(300px,52svh,520px)}.cert-ring-toolbar{align-items:flex-start;flex-direction:column}.cert-ring-controls{width:100%}.cert-ring-controls select{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){.cert-ring-card:is(:hover,:focus-visible) .cert-tilt{transform:none}.cert-ring-controls button[aria-pressed]{display:none}}
 
-.cert-ring-toolbar .cert-category{display:flex;align-items:center;gap:7px;font:400 12px system-ui}
+.cert-ring-toolbar .cert-category{display:flex;align-items:center;gap:7px;font:400 12px var(--font-site)}
 @media(max-width:1050px){.cert-ring-toolbar{flex-wrap:wrap}}
 @media(max-width:500px){.cert-ring-controls{flex-wrap:wrap}.cert-ring-controls select{max-width:calc(100% - 142px)}}
 html:has(.evidence-modal[data-state=open]) .web-spider-canvas{visibility:hidden}

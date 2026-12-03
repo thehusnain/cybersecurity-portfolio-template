@@ -1,13 +1,2 @@
 .web-spider-canvas{position:fixed;inset:0;z-index:80;pointer-events:none;contain:strict}
-@media(pointer:fine){html.spider-enabled,html.spider-enabled body{cursor:none}html.spider-enabled :is(a,button,input,textarea,select,[role=button],[data-no-spider]){cursor:pointer}html.spider-enabled .ca-cursor{display:none!important}html.spider-enabled #ctfs.ca-cursor-ready a,html.spider-enabled #ctfs.ca-cursor-ready button{cursor:pointer}}
 html.ctf-detail-open .web-spider-canvas{visibility:hidden}
-
-.web-eyelets{position:fixed;inset:0;z-index:3;pointer-events:none;--edge:clamp(12px,1.3vw,25px)}
-.web-eyelets i{position:absolute;width:15px;height:15px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #796344;border-radius:3px;background:linear-gradient(135deg,#f2dfab,#b99b65 42%,#846a45 72%,#dbc598);box-shadow:inset 0 0 0 1px #e0c99d,1px 1px 2px #53402d45}
-.web-eyelets i:before{content:'';position:absolute;inset:3px;border-radius:50%;background:#5e5046;box-shadow:inset 1px 1px 2px #392e26,0 0 0 1px #ddc698}
-.web-eyelets i:after{content:'';position:absolute;inset:-5px;border:1px solid #a58c685c;border-radius:2px}
-.web-eyelets [data-web-eyelet^=north]{top:64px}
-.web-eyelets [data-web-eyelet^=south]{top:calc(100% - 80px)}
-.web-eyelets [data-web-eyelet$=west]{left:var(--edge)}
-.web-eyelets [data-web-eyelet$=east]{left:calc(100% - var(--edge))}
-html.ctf-detail-open .web-eyelets{visibility:hidden}

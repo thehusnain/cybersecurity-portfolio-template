@@ -1,11 +1,13 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
+import {DesktopGlyph} from './DesktopGlyph';
 import {Sun, CloudSun, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, Volume2, VolumeX, Wifi, WifiOff} from 'lucide-react';
+import {ClockFace,TrayCalendar} from './TrayCalendar';
 import './system-tray.css';
 
 type Current={temperature_2m:number;weather_code:number;relative_humidity_2m:number;precipitation:number;wind_speed_10m:number};
-type Panel='Weather'|'Volume'|'Wi-Fi';
+type Panel='Weather'|'Volume'|'Wi-Fi'|'Calendar';
 type NetInfo=EventTarget & {type?:string};
 const fields=['temperature_2m','weather_code','relative_humidity_2m','precipitation','wind_speed_10m'] as const;
 function condition(code:number){
@@ -24,10 +26,10 @@ export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=
   const root=useRef<HTMLDivElement>(null),lastVolume=useRef(.7);
   useEffect(()=>{
     let timer:ReturnType<typeof setTimeout>;
-    const tick=()=>{const date=new Date();setNow(date);timer=setTimeout(tick,60000-(date.getTime()%60000)+20)};
+    const tick=()=>{const date=new Date();setNow(date);timer=setTimeout(tick,1000-(date.getTime()%1000)+5)};
     tick();
     const info=(navigator as Navigator & {connection?:NetInfo}).connection;
-    const sync=()=>{setOffline(!navigator.onLine);setConnection(!navigator.onLine?'You are offline.':info?.type==='wifi'?'You are connected to Wi-Fi!':info?.type==='ethernet'?'Connected via Ethernet.':info?.type==='cellular'?'Connected via mobile data.':'Your browser is online.')};
+    const sync=()=>{setOffline(!navigator.onLine);setConnection(!navigator.onLine?'Offline':info?.type==='wifi'?'Online via Wi-Fi':info?.type==='ethernet'?'Online via Ethernet':info?.type==='cellular'?'Online via mobile data':'Browser online')};
     sync();window.addEventListener('online',sync);window.addEventListener('offline',sync);info?.addEventListener('change',sync);
     return()=>{clearTimeout(timer);window.removeEventListener('online',sync);window.removeEventListener('offline',sync);info?.removeEventListener('change',sync)};
   },[]);
@@ -38,6 +40,11 @@ export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=
     document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
     return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
   },[panel]);
+  // Wait until the visitor has entered the desktop; cancel the Strict Mode trial mount.
+  useEffect(()=>{
+    const timer=window.setTimeout(()=>{void locate()},0);
+    return ()=>window.clearTimeout(timer);
+  },[]);
   async function locate(){
     if(!navigator.geolocation){setError('Location is unavailable in this browser.');return}
     setBusy(true);setError('');
@@ -50,22 +57,32 @@ export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=
       const current=data.current;
       if(!current||!fields.every(field=>Number.isFinite(current[field])))throw Error();
       setWeather(current);
-    }catch(e){setError((e as {code?:number})?.code===1?'Location permission was declined.':'Weather is unavailable right now.')}
+    }catch(e){setError((e as {code?:number})?.code===1?'Allow location in your browser’s site settings to see local weather.':'Weather is unavailable right now.')}
     finally{setBusy(false)}
   }
   const [sky,WeatherIcon]=condition(weather?.weather_code??0);
   const Speaker=volume===0?VolumeX:Volume2;
-  const buttons=[['Weather',Sun],['Volume',Speaker],['Wi-Fi',offline?WifiOff:Wifi]] as const;
+  const buttons=[['Weather','weather'],['Volume','volume'],['Wi-Fi','wifi']] as const;
   return <div className="system-tray" ref={root} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setPanel(null)}}>
-    {buttons.map(([label,Icon])=><div className="tray-anchor" key={label}>
-      <button data-opening-sound={panel!==label?true:undefined} type="button" className="tray-icon" aria-label={label} title={label} aria-expanded={panel===label} onClick={()=>setPanel(panel===label?null:label)}><Icon aria-hidden size={30} strokeWidth={1.7}/></button>
+    {buttons.map(([label,icon])=><div className="tray-anchor" key={label}>
+      <button data-opening-sound={panel!==label?true:undefined} type="button" className="tray-icon" aria-label={label} aria-expanded={panel===label} onClick={()=>setPanel(panel===label?null:label)}>
+        <span className="tray-art" data-inactive={(label==='Volume'&&volume===0)||(label==='Wi-Fi'&&offline)}>
+          <DesktopGlyph name={icon}/>
+        </span>
+        <span className="tray-label">{label}{label==='Weather'&&weather&&<small> {Math.round(weather.temperature_2m)}°</small>}</span>
+      </button>
       {panel===label&&<section className={'tray-pop tray-'+(label==='Wi-Fi'?'network':label.toLowerCase())} aria-label={label+' settings'}>
-        {label==='Wi-Fi'&&<><img src="/assets/desktop/network-dino.png" width="49" height="46" alt=""/><p role="status">{connection}</p></>}
-        {label==='Volume'&&<><button type="button" aria-label={volume?'Mute sound':'Unmute sound'} onClick={()=>{if(volume){lastVolume.current=volume;onVolume(0)}else onVolume(lastVolume.current)}}><Speaker size={23}/></button><input type="range" min="0" max="100" value={Math.round(volume*100)} aria-label="Portfolio volume" aria-valuetext={Math.round(volume*100)+' percent'} onChange={e=>onVolume(Number(e.target.value)/100)}/></>}
-        {label==='Weather'&&<>{weather?<><header><WeatherIcon size={34}/><div><strong>{Math.round(weather.temperature_2m)}°C</strong><small>{sky}</small></div><button disabled={busy} onClick={locate}>{busy?'Updating…':'Refresh'}</button></header><dl>{[['Humidity',weather.relative_humidity_2m+'%'],['Precip',weather.precipitation+' mm'],['Wind',Math.round(weather.wind_speed_10m)+' km/h']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:<><strong>Local weather</strong><p>Use your approximate location for current conditions.</p><button onClick={locate} disabled={busy}>{busy?'Checking…':'Use my location'}</button></>}
-          {error&&<p role="status">{error}</p>}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo ↗</a></>}
+        {label==='Wi-Fi'&&<><div className="network-mark" data-offline={offline}>{offline?<WifiOff/>:<Wifi/>}</div><div><h2>Connection</h2><p role="status"><i data-offline={offline}/>{connection}</p></div></>}
+        {label==='Volume'&&<><header><h2>Volume</h2><output>{Math.round(volume*100)}%</output></header><div className="volume-controls"><button type="button" aria-label={volume?'Mute sound':'Unmute sound'} onClick={()=>{if(volume){lastVolume.current=volume;onVolume(0)}else onVolume(lastVolume.current)}}><Speaker size={20}/></button><input type="range" min="0" max="100" value={Math.round(volume*100)} aria-label="Portfolio volume" aria-valuetext={Math.round(volume*100)+' percent'} onChange={e=>onVolume(Number(e.target.value)/100)}/></div></>}
+        {label==='Weather'&&<>{weather?<><header><WeatherIcon size={34}/><div><strong>{Math.round(weather.temperature_2m)}°C</strong><small>{sky}</small></div><button disabled={busy} onClick={locate}>{busy?'Updating…':'Refresh'}</button></header><dl>{[['Humidity',weather.relative_humidity_2m+'%'],['Precip',weather.precipitation+' mm'],['Wind',Math.round(weather.wind_speed_10m)+' km/h']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:<><strong>Local weather</strong><p role="status">{busy?'Finding your local weather…':''}</p>{!busy&&error&&<button onClick={locate}>Try again</button>}</>}
+          {error&&<p role="status">{error}</p>}</>}
       </section>}
     </div>)}
-    <time className="tray-clock" dateTime={now?.toISOString()}>{now&&<>{now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}<span>{now.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'})}</span></>}</time>
+    <div className="tray-anchor clock-anchor">
+      <button type="button" className="tray-clock" aria-label="Calendar" data-opening-sound aria-expanded={panel==='Calendar'} onClick={()=>setPanel(panel==='Calendar'?null:'Calendar')}>
+        {now&&<><ClockFace date={now}/><span className="tray-date">{now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span></>}
+      </button>
+      {panel==='Calendar'&&now&&<TrayCalendar today={now}/>}
+    </div>
   </div>
 }

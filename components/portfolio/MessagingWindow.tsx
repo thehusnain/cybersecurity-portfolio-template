@@ -4,14 +4,14 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Send} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {DeskTitle} from './DeskApps';
-import {PixelMask} from './FieldBookCover';
+import Image from 'next/image';
 import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 
 type SentNote={body:string;sender:string;time:Date};
 const time=(date:Date)=>date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function HostAvatar(){
-  return <span className="im-avatar" aria-hidden="true"><PixelMask/></span>;
+  return <span className="im-avatar" aria-hidden="true"><Image src="/assets/desktop/husnain-avatar.png" width={48} height={48} alt="" unoptimized/></span>;
 }
 
 type StartGreeting=()=>void|(()=>void);
@@ -26,31 +26,46 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
   const [opened]=useState(()=>new Date());
   const [name,setName]=useState(''),[email,setEmail]=useState(''),[message,setMessage]=useState('');
   const [notes,setNotes]=useState<SentNote[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const submission=useRef<{content:string;id:string}|null>(null);
   const history=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(notes.length&&history.current)history.current.scrollTop=history.current.scrollHeight},[notes]);
   async function send(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const body=message.trim();
-    if(!body||busy)return;
+    if(busy)return;
+    if(!name.trim()||!body){setError('Enter your name and a message.');return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){setError('Enter a valid reply email.');return}
     setBusy(true);setError('');
     try{
-      const response=await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.trim(),email:email.trim(),message:body}),signal:AbortSignal.timeout(75000)});
-      if(!response.ok){
-        setError(response.status===429?'The inbox is busy. Try again in a minute.':response.status===400?'Check your email and message.':'The inbox is unavailable. Try again later.');
+      const content=JSON.stringify([name.trim(),email.trim(),body]);
+      if(submission.current?.content!==content)submission.current={content,id:crypto.randomUUID()};
+      const response=await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.trim(),email:email.trim(),message:body,requestId:submission.current.id}),signal:AbortSignal.timeout(75000)});
+      if(response.status!==201){
+        setError(response.status===429?'Too many messages. Try again in a minute.':response.status===400?'Check your name, email, and message.':'Your message could not be saved. Your draft is still here.');
         return;
       }
-      setNotes(previous=>[...previous,{body,sender:name.trim()||'You',time:new Date()}]);setMessage('');
+      setNotes(previous=>[...previous,{body,sender:name.trim()||'You',time:new Date()}]);setMessage('');submission.current=null;
     }catch{setError('Delivery could not be confirmed. Your draft is still here.')}
     finally{setBusy(false)}
   }
   return <>
     <div className="im-thread" ref={history} role="log" aria-label="Message history">
-      <div className="im-row"><HostAvatar/><div><small>Husnain Fiaz · {time(opened)}</small>{typing?<p className="im-typing"><span>Husnain Fiaz is typing</span><span className="im-dots" aria-hidden="true"><i/><i/><i/></span></p>:<p>Hey! 👋 Drop me a message!</p>}</div></div>
-      {notes.map((note,i)=><div className="im-row outgoing" key={i}><div><small>{note.sender} · {time(note.time)} · Delivered</small><p>{note.body}</p></div></div>)}
+      <div className="im-row"><HostAvatar/><div><small>Husnain Fiaz · {time(opened)}</small>{typing?<span className="im-dots" role="img" aria-label="Typing"><i/><i/><i/></span>:<p>Hey! 👋 Drop me a message!</p>}</div></div>
+      {notes.map((note,i)=><div className="im-row outgoing" key={i}><div><small>{note.sender} · {time(note.time)} · Delivered to inbox</small><p>{note.body}</p></div></div>)}
     </div>
     <form className="im-composer" onSubmit={send}>
-      <div className="im-identity"><input aria-label="Full name (optional)" placeholder="Full name" autoComplete="name" maxLength={64} value={name} onChange={e=>setName(e.target.value)}/><input type="email" aria-label="Email (optional)" placeholder="Email" autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></div>
-      <div className="im-input-row"><span className="im-avatar guest" aria-hidden="true"/><div className="im-compose-box"><textarea data-enter-sends aria-label="Private message" placeholder="Type your message" maxLength={1000} required value={message} readOnly={busy} onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit()}}}/><button type="submit" disabled={busy||!message.trim()} aria-label={busy?'Sending message':'Send message'} title="Send message"><Send size={20} strokeWidth={1.6}/></button></div></div>
+      <div className="im-identity">
+        <input name="name" aria-label="Full name" placeholder="Full Name" autoComplete="name" required readOnly={busy} pattern=".*\S.*" maxLength={64} value={name} onChange={e=>setName(e.target.value)}/>
+        <input name="email" aria-label="Reply email" placeholder="Email" type="email" autoComplete="email" required readOnly={busy} maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/>
+      </div>
+      <div className="im-compose-row">
+        <span className="im-avatar im-guest" aria-hidden="true"><Image src="/assets/desktop/chat-guest.png" width={64} height={64} alt="" unoptimized/></span>
+        <div className="im-compose-box">
+          <textarea name="message" aria-label="Your message" data-enter-sends placeholder="Type your message" maxLength={1000} required value={message} readOnly={busy}
+            onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit()}}}/>
+          <button type="submit" disabled={busy} aria-label={busy?'Sending message':'Send message'} title="Send message"><Send size={20} strokeWidth={1.5} aria-hidden="true"/></button>
+        </div>
+      </div>
       {error&&<p className="im-error" role="alert">{error}</p>}
     </form>
   </>;
@@ -58,7 +73,7 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
 export function MessagingWindow({open,onClose,restoreFocus,startGreeting}:{open:boolean;startGreeting:StartGreeting;onClose:()=>void;restoreFocus:()=>void}){
   return <Dialog open={open} onOpenChange={next=>{if(!next)onClose()}}><DialogContent className="im-window" onCloseAutoFocus={e=>{e.preventDefault();restoreFocus()}}>
     <DialogTitle className="im-title"><DeskTitle><HostAvatar/><span>Husnain Fiaz</span></DeskTitle></DialogTitle>
-    <DialogDescription className="sr-only">Send a private note to Husnain Fiaz. Your name and reply email are optional.</DialogDescription>
+    <DialogDescription className="sr-only">Send a private note to Husnain Fiaz. Enter your name, reply email, and message.</DialogDescription>
     {open&&<Conversation startGreeting={startGreeting}/>}
   </DialogContent></Dialog>
 }

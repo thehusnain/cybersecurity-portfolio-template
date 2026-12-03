@@ -1,0 +1,39 @@
+WhatsInfo
+
+WhatsInfo is a small command-line client for the third-party WhatsApp Data API on RapidAPI. It does not connect to WhatsApp directly. Use it only for numbers you are authorized to check, and review the provider's privacy policy and terms before submitting data.
+github.com/thehusnain/WhatsInfo
+
+VenueRelay
+
+At a busy festival, a visitor can tell someone the step-free entrance is blocked and still have no way to know who is clearing it. VenueRelay gives the visitor a private tracking link, gives one crew member the job, and asks the organiser to check the result.
+github.com/thehusnain/venuerelay
+
+CryptOracle
+
+CryptOracle is a modern, AI-powered encoding and cryptographic assistant built with Python and Streamlit. It intelligently analyzes your messages and recommends the optimal encoding method based on the content, ensuring data is formatted securely and correctly.
+https://github.com/thehusnain/CryptOracle
+
+WriteupForge
+
+WriteupForge is a tool that converts your raw notes into professional, structured cybersecurity writeups using AI. Whether you're writing learning notes, CTF solutions, lab writeups, or research documentation, WriteupForge automatically detects the type and structures your content accordingly.
+
+It works on Windows, Linux, and macOS, and generates outputs in Markdown, PDF, and includes GitHub-ready README files.
+https://github.com/thehusnain/writeupforge
+
+The Last Evidence: Cyber Forensics Simulator
+
+A premium, interactive mobile game built with React Native (Expo) that teaches cybersecurity and digital forensics through 12 immersive, real-world cybercrime scenarios.
+https://github.com/thehusnain/TheFinalEvidence
+
+SecureWall (scw)
+
+SecureWall is a professional CLI firewall management and monitoring tool for Debian-based Linux distributions (including Ubuntu and Kali). It manages the system firewall, detects interfaces, applies predefined rules, and analyzes firewall logs.
+https://github.com/thehusnain/SecureWall
+
+This is a simple and interactive E-Commerce Order Processing System built using Streamlit, a Python framework for creating web apps easily. The app simulates placing and managing product orders using basic data structures — a Stack (for recent orders) and a Queue (for pending orders).
+https://github.com/thehusnain/E-Commerce-Processing-System
+
+IP Tracker Backend
+
+A small FastAPI service for recording page visits and viewing visitor analytics. It stores records in a local JSON file rather than a database, hashes visitor IPs for identification, applies a per-IP rate limit, and can look up approximate locations for public IP addresses.
+https://github.com/thehusnain/ip-tracker-backend

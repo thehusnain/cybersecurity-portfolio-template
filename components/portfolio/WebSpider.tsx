@@ -43,7 +43,5 @@ export function WebSpider({onPounce}:{onPounce:()=>void}){
     });
     return ()=>{cancelled=true;dispose?.();document.documentElement.classList.remove('spider-enabled')};
   },[enabled,onPounce]);
-  return enabled?<><div className="web-eyelets" aria-hidden="true">
-    {['north-west','north-east','south-east','south-west'].map(corner=><i key={corner} data-web-eyelet={corner}/>)}
-  </div><canvas className="web-spider-canvas" ref={ref} aria-hidden="true"/></>:null;
+  return enabled?<canvas className="web-spider-canvas" ref={ref} aria-hidden="true"/>:null;
 }

@@ -129,7 +129,7 @@ export function PortraitReveal(){
     return()=>{stopped=true;clearTimeout(failsafe);cancelAnimationFrame(raf);resizeObserver.disconnect();observer.disconnect();animations.forEach(a=>a.cancel());removers.forEach(fn=>fn());hero.classList.remove('hero-pending');};
   },[]);
 
-  return <button ref={ref} className="portrait portrait-brush" type="button" aria-label="Reveal the person behind the mask" aria-pressed="false" data-persona="mask">
-    <span className="pfp-figure"><img className="pfp-source pfp-front" src={asset('persona-v2.webp')} alt="Masked persona in a black top hat and tuxedo" fetchPriority="high" draggable={false}/><img className="pfp-source pfp-back" src={asset('profile-studio.webp')} alt="" aria-hidden="true" fetchPriority="high" draggable={false}/><canvas className="pfp-reveal" aria-hidden="true"/></span>
+  return <button ref={ref} className="portrait portrait-brush" type="button" aria-label="Reveal Husnain’s studio portrait" aria-pressed="false" data-persona="mask">
+    <span className="pfp-figure"><img className="pfp-source pfp-front" src={asset('desktop/husnain-pixel-portrait.png')} alt="Pixel portrait of Husnain Fiaz" fetchPriority="high" draggable={false}/><img className="pfp-source pfp-back" src={asset('profile-studio.webp')} alt="" aria-hidden="true" fetchPriority="high" draggable={false}/><canvas className="pfp-reveal" aria-hidden="true"/></span>
   </button>;
 }

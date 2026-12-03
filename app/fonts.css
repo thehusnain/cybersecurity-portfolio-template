@@ -1,21 +1,31 @@
-@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/ctf-archive/newsreader-normal.woff2') format('woff2')}
-@font-face{font-family:'Newsreader';font-style:italic;font-weight:400;font-display:swap;src:url('/fonts/ctf-archive/newsreader-italic.woff2') format('woff2')}
-@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/ctf-archive/inter-tight.woff2') format('woff2')}
-:root{--font-site:'Inter Tight',Arial,sans-serif;--font-heading:'Newsreader',Georgia,serif}
-@theme inline{--font-sans:var(--font-site);--font-mono:var(--font-site)}
-html,body{font-family:var(--font-site)}
-body{font-weight:400}
-h1,h2,h3,.evidence-modal [data-slot=dialog-title]{font-family:var(--font-heading)}
-button,input,select,textarea{font-family:inherit}
-.hero-bottom b{font-weight:700}
-@media(max-width:700px){
-  .hero h1{font-size:16vw}
-  .hero-note{font-size:13px;line-height:1.45}
-  .email-line>a{font-size:clamp(12px,3.6vw,18px)}
+@font-face {
+  font-family: 'Caveat Brush';
+  src: url('/fonts/caveat-brush/caveat-brush.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
 }
-@media(max-width:360px){
-  .ctf-ribbon .ctr-top .brand{font-size:20px}
-  .ctf-ribbon .ctr-top nav{gap:10px;font-size:11px}
-  .ctf-ribbon .ctr-card-title{font-size:15px;overflow-wrap:anywhere}
-  .hero .hero-note{overflow-wrap:anywhere}
+:root {
+  --font-site: 'Westfalia Web', 'Westfalia-Regular', 'Caveat Brush', sans-serif;
+  --font-heading: var(--font-site);
+  --font-pixel: var(--font-site);
+  --desk-type-size: 1.25rem;
+}
+@theme inline{--font-sans:var(--font-site);--font-mono:var(--font-site)}
+html, body, input, select, textarea, button {font-family:var(--font-site)}
+/* One text scale across the desktop, splash and portaled application windows. */
+html:root body :is(.book-site, .splash-entry, [data-slot=dialog-content]),
+html:root body :is(.book-site, .splash-entry, [data-slot=dialog-content]) :not(svg,svg *) {
+  font-size:var(--desk-type-size)!important;
+  font-family:var(--font-site)!important;
+}
+html,body {background-color:#f2ede5}
+
+
+@media (hover:hover) and (pointer:fine) {
+  html:root,html:root body,html:root body * {cursor:url('/assets/desktop/firefly-still.png') 10 4,auto!important}
+}
+.firefly-pointer {position:fixed;inset:0 auto auto 0;width:48px;height:48px;max-width:none;z-index:2147483647;pointer-events:none}
+.firefly-pointer[hidden] {display:none}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html:root.fly-in-view,html:root.fly-in-view body,html:root.fly-in-view body * {cursor:none!important}
 }
