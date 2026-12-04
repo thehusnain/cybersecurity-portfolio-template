@@ -16,7 +16,7 @@ Vertical document scroll should bring each of the 18 certificates to the center 
 
 ## Verification at pause
 
-The production build, TypeScript check within the build, and lint passed for the gallery and scene changes. A final CSS edit corrected the Newsreader font URL to `/fonts/ctf-archive/newsreader-normal.woff2` after that build had begun. The file exists in `public/fonts/ctf-archive/`.
+The production build, TypeScript check within the build, and lint passed for the gallery and scene changes. A final CSS edit corrected the Newsreader font URL to `/fonts/ctf-archive/newsreader-normal.woff2` after that build had begun. That experimental font set was later removed after no current frontend code referenced it.
 
 The new finite-gallery browser test timed out waiting eight seconds for `.foundry-ready` on desktop Chromium with software WebGL. It stopped before checking the gallery boundaries. An earlier test passed for the previous gallery behavior and does not validate this revision.
 

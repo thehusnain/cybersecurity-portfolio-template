@@ -1,11 +1,11 @@
 import Image from 'next/image';
 
 const glyphs={
-  about:'/about.png?v=1',
+  about:'/assets/desktop/icons/about-me.png?v=1',
   messages:'/assets/desktop/icons/messages-svgrepo-com.svg',
   projects:'/assets/desktop/icons/projects-svgrepo.svg',
   ctf:'/assets/desktop/icons/ctf-transparent.png',
-  internship:'/internship.png?v=1',
+  internship:'/assets/desktop/icons/internships.png?v=1',
   certificate:'/assets/desktop/icons/certificate-svgrepo.svg',
   search:'/assets/desktop/icons/tor-browser.png',
   settings:'/assets/desktop/icons/settings-gear.svg',
@@ -15,7 +15,7 @@ const glyphs={
   wifi:'/assets/desktop/icons/wifi-computer-svgrepo-com.svg',
   music:'/assets/desktop/icons/listening-to-music.svg',
   tryhackme:'/assets/desktop/icons/tryhackme-logo.svg?v=2',
-  internships:'/internship.png?v=1'
+  internships:'/assets/desktop/icons/internships.png?v=1'
 } as const;
 
 export function DesktopGlyph({name, className = ''}: {

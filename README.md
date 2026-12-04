@@ -6,7 +6,9 @@ An interactive desktop portfolio with a field journal, certificate album, CTF re
 | --- | --- |
 | `app/` | Next.js pages, global styles and two thin server-side inbox proxy routes |
 | `components/portfolio/` | Desktop apps, interactions and portfolio content in `data.ts` |
-| `public/` | Browser assets, original evidence, fonts and sound effects |
+| `public/assets/` | Certificates, CTF evidence, achievements, internships and desktop assets. Desktop content is grouped into `icons/`, `toolkit/`, `tray/` and `wallpapers/`. |
+| `public/fonts/` | Active self-hosted typeface fallback and its license |
+| `public/sounds/` | User interface, keyboard and interaction audio |
 | `design/` | Design references, artwork studies and source recordings |
 | `tooling/sites/` | Optional starter integrations for Cloudflare and Sites |
 | `docs/` | Deployment guide and historical handoff |

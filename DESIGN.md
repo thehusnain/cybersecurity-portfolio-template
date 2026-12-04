@@ -8,7 +8,7 @@ Keep Ping Me compact and cyber themed. Its heading is 32px on desktop and 28px o
 
 ## Typography and color
 
-Self-hosted MatrixType is the body/control font, using the supplied bold cut to keep its dots readable at small sizes. Alvera Circle is the heading face. Both use regular and bold WOFF2 files. Preserve license notes: MatrixType is labeled Public Domain; Alvera is labeled Demo, so hosting/redistribution rights need confirmation before public distribution.
+Use the shared text stack defined in `app/fonts.css` for body text, headings, controls and portfolio windows. Keep hierarchy through size, weight and spacing; do not add MatrixType or a separate heading face. Caveat Brush remains the local fallback when the preferred Westfalia face is unavailable.
 
 Dark: background #101111, surface #191a1a, raised #222323, text #faf8f2, secondary #d2cfca, accent #ff8c82. Red: background #250e10, surface #361417, raised #471c20, text #fff5ee, secondary #eed4cd, accent #ffb3a1. Shared text tokens against these theme surfaces have a minimum computed contrast of 7.00:1 in dark and 8.40:1 in red. The certificate and CTF chapters inherit background, surface, border and text colors from the global theme, including red mode.
 
