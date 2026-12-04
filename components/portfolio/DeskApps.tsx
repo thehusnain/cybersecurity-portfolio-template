@@ -1,8 +1,8 @@
 'use client';
 import {useRef} from 'react';
 
-export type DeskApp='paint'|'web'|'resume'|'settings';
-export const appTitles:Record<DeskApp,string>={paint:'Paint',web:'Portfolio Search',resume:'Resume',settings:'Settings'};
+export type DeskApp='cipher'|'web'|'settings'|'tryhackme';
+export const appTitles:Record<DeskApp,string>={cipher:'Cipher Lab',web:'Portfolio Search',settings:'Settings',tryhackme:'TryHackMe Profile'};
 export function DeskTitle({children}:{children:React.ReactNode}){
   const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   return <span className="desk-drag" onPointerDown={e=>{

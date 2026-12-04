@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="base" x2="1" y2="1"><stop stop-color="#e1dce9"/><stop offset="1" stop-color="#d6dce3"/></linearGradient>
+    <radialGradient id="quiet" cx="46%" cy="48%" r="70%"><stop stop-color="#fbf7ee" stop-opacity=".97"/><stop offset=".64" stop-color="#f6f2eb" stop-opacity=".83"/><stop offset="1" stop-color="#f6f2eb" stop-opacity=".14"/></radialGradient>
+    <pattern id="stars" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 6h4v4h-4zm-2 4h8v4h-8zm2 4h4v4h-4z" fill="#786b86" fill-opacity=".12"/><path d="M0 0h2v2H0z" fill="#9b7e85" fill-opacity=".16"/></pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#base)"/>
+  <rect width="1600" height="900" fill="url(#stars)"/>
+  <rect width="1600" height="900" fill="url(#quiet)"/>
+  <g fill="none" stroke="#766d88" stroke-width="6" stroke-linecap="square" opacity=".18">
+    <path d="M0 148h76v52h72v62h48"/><path d="M1600 700h-80v-52h-64v-58h-48"/>
+    <path d="M1600 116h-56v42h-50v44h-56"/>
+  </g>
+  <g transform="translate(1110 278) scale(1.35)" opacity=".4">
+    <path fill="#85758f" d="M64 0h112v16h16v16h16v112h-16v32h-16v16H48v-16H32v-16H16V48h16V32h16V16h16z"/>
+    <path fill="#d9c8df" d="M64 24h96v16h16v88h-16v24H48v-16H32V56h16V40h16z"/>
+    <path fill="#a6a6bd" d="M64 48h88v64h-88z"/>
+    <path fill="#788196" d="M80 64h16v16H80zm32 0h16v16h-16zm-16 24h32v8H96z"/>
+    <path fill="#aa8890" d="M64 144h88v16H64zm-16 16h120v16H48z"/>
+    <path fill="#b98c91" d="M104 112h16v8h-16zM88 120h48v8H88z"/>
+    <path fill="#9c879e" d="M0 192h240v16H0zm32 16h176v16H32z"/>
+    <path fill="#e0b985" d="M64 176h8v8h-8zm112-128h8v8h-8z"/>
+  </g>
+  <g fill="#8b758d" opacity=".3"><rect x="1190" y="178" width="12" height="12"/><rect x="1230" y="210" width="8" height="8"/><rect x="1510" y="496" width="12" height="12"/><rect x="1406" y="690" width="8" height="8"/></g>
+</svg>

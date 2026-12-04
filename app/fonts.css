@@ -26,6 +26,7 @@ html,body {background-color:#f2ede5}
 }
 .firefly-pointer {position:fixed;inset:0 auto auto 0;width:48px;height:48px;max-width:none;z-index:2147483647;pointer-events:none}
 .firefly-pointer[hidden] {display:none}
+html.fly-over-iframe .firefly-pointer {visibility:hidden}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   html:root.fly-in-view,html:root.fly-in-view body,html:root.fly-in-view body * {cursor:none!important}
 }

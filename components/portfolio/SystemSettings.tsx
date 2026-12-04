@@ -22,7 +22,7 @@ export function SystemSettings(){
     {section==='Personalize'?<section className="sys-personalize" aria-label="Personalize">
       <h2>Desktop appearance</h2><p>Choose a wallpaper for your desktop.</p>
       <div className="paper-choices" role="group" aria-label="Wallpapers">
-        {wallpapers.map(paper=><button key={paper.id} aria-pressed={selected===paper} onClick={()=>{setSelected(paper);setFeedback('')}}><span className="paper-sample" style={{backgroundImage:'url(/assets/desktop/wallpapers/'+paper.id+'.webp)'}}/><span>{paper.name}</span>{selected===paper&&<b aria-hidden="true">✓</b>}</button>)}
+        {wallpapers.map(paper=><button key={paper.id} aria-pressed={selected===paper} onClick={()=>{setSelected(paper);setFeedback('')}}><span className="paper-sample" style={{backgroundImage:'url('+paper.asset+')'}}/><span>{paper.name}</span>{selected===paper&&<b aria-hidden="true">✓</b>}</button>)}
       </div><footer><output aria-live="polite">{feedback}</output><button onClick={save}>Save</button></footer>
     </section>:section==='Spider'?<section className="sys-spider" aria-label="Spider settings">
       <h2>Spider companion</h2>

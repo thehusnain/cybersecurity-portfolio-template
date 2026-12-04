@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="board" x2="0" y2="1">
+      <stop stop-color="#eceeeb"/>
+      <stop offset="1" stop-color="#d9dcda"/>
+    </linearGradient>
+    <radialGradient id="paper-light" cx="49%" cy="45%" r="60%">
+      <stop stop-color="#faf9f4" stop-opacity=".97"/>
+      <stop offset=".63" stop-color="#f5f4ee" stop-opacity=".77"/>
+      <stop offset="1" stop-color="#f5f4ee" stop-opacity=".06"/>
+    </radialGradient>
+    <pattern id="micro-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0v24" fill="none" stroke="#728b86" stroke-opacity=".055" stroke-width="1"/>
+      <path d="M3 3h2v2H3z" fill="#66877f" fill-opacity=".07"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#board)"/>
+  <rect width="1600" height="900" fill="url(#micro-grid)"/>
+  <rect width="1600" height="900" fill="url(#paper-light)"/>
+  <g fill="none" stroke="#6b8b85" stroke-opacity=".23" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M1130 0v54h50v48h76v52h63v-43h91v55h82v76h108"/>
+    <path d="M1240 0v27h-42v50h-65v54h-47v64h-61"/>
+    <path d="M1600 316h-92v48h-70v63h-52v66h-91v46h-84"/>
+    <path d="M1600 676h-66v-54h-61v-57h-76v-52h-58"/>
+    <path d="M0 688h57v-52h61v-47h71v-66h52"/>
+    <path d="M0 818h91v-53h75v-43h71"/>
+    <path d="M315 900v-50h62v-47h50v-54h68"/>
+    <path d="M1035 900v-51h-48v-47h-72v-47h-61"/>
+  </g>
+  <g fill="none" stroke="#b58b79" stroke-opacity=".25" stroke-width="4" stroke-linecap="square">
+    <path d="M1440 0v30h-53v47h-58"/>
+    <path d="M1600 520h-46v42h-54"/>
+    <path d="M0 755h44v-41h52"/>
+    <path d="M1300 900v-37h53v-41h58"/>
+  </g>
+  <g fill="#f7f6f0" stroke="#7c9992" stroke-opacity=".38" stroke-width="3">
+    <rect x="1060" y="145" width="13" height="13"/><rect x="1320" y="92" width="13" height="13"/>
+    <rect x="1510" y="359" width="13" height="13"/><rect x="1330" y="616" width="13" height="13"/>
+    <rect x="91" y="630" width="13" height="13"/><rect x="172" y="719" width="13" height="13"/>
+    <rect x="390" y="850" width="13" height="13"/><rect x="914" y="801" width="13" height="13"/>
+  </g>
+  <g fill="#7e9a91" fill-opacity=".2">
+    <path d="M1180 104h32v8h-32zm-8 8h8v32h-8zm32 0h8v24h-8z"/>
+    <path d="M1480 632h32v8h-32zm-8 8h8v24h-8zm32 0h8v24h-8z"/>
+    <path d="M68 758h32v8H68zm-8 8h8v24h-8zm32 0h8v16h-8z"/>
+  </g>
+</svg>

@@ -1,21 +1,21 @@
 import Image from 'next/image';
 
 const glyphs={
-  about:'/assets/desktop/icons/about.png',
-  messages:'/assets/desktop/icons/messaging.png',
-  projects:'/assets/desktop/icons/project-folder.png',
-  ctf:'/assets/desktop/icons/ctf.jpeg',
-  internship:'/assets/desktop/icons/internship-case.svg',
-  certificate:'/assets/desktop/icons/certificate-seal.svg',
+  about:'/about.png?v=1',
+  messages:'/assets/desktop/icons/messages-svgrepo-com.svg',
+  projects:'/assets/desktop/icons/projects-svgrepo.svg',
+  ctf:'/assets/desktop/icons/ctf-transparent.png',
+  internship:'/internship.png?v=1',
+  certificate:'/assets/desktop/icons/certificate-svgrepo.svg',
   search:'/assets/desktop/icons/tor-browser.png',
-  resume:'/assets/desktop/icons/resume.png',
-  settings:'/assets/desktop/icons/settings.png',
-  paint:'/assets/desktop/icons/paint.png',
-  weather:'/assets/desktop/icons/weather.png',
-  volume:'/assets/desktop/icons/volume.png',
-  wifi:'/assets/desktop/icons/wifi.png',
-  music:'/assets/desktop/icons/music-cd.svg',
-  internships:'/assets/desktop/icons/toolbox-kit.png'
+  settings:'/assets/desktop/icons/settings-gear.svg',
+  cipher:'/assets/desktop/icons/key-password.svg',
+  weather:'/assets/desktop/icons/weather-svgrepo-com.svg',
+  volume:'/assets/desktop/icons/volume-svgrepo-com.svg',
+  wifi:'/assets/desktop/icons/wifi-computer-svgrepo-com.svg',
+  music:'/assets/desktop/icons/listening-to-music.svg',
+  tryhackme:'/assets/desktop/icons/tryhackme-logo.svg?v=2',
+  internships:'/internship.png?v=1'
 } as const;
 
 export function DesktopGlyph({name, className = ''}: {

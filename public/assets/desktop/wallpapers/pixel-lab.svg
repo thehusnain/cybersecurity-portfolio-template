@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="base" x2="0" y2="1"><stop stop-color="#d6e5e1"/><stop offset="1" stop-color="#c6d8d2"/></linearGradient>
+    <radialGradient id="quiet" cx="45%" cy="48%" r="69%"><stop stop-color="#f8f6eb" stop-opacity=".96"/><stop offset=".62" stop-color="#f4f3e8" stop-opacity=".82"/><stop offset="1" stop-color="#f4f3e8" stop-opacity=".12"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#527a72" stroke-opacity=".08"/><path d="M6 6h3v3H6zm21 18h2v2h-2z" fill="#527a72" fill-opacity=".13"/></pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#base)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <rect width="1600" height="900" fill="url(#quiet)"/>
+  <g fill="none" stroke="#547a72" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter" opacity=".18">
+    <path d="M0 176h68v56h62v56h52v44h44"/><path d="M1600 145h-78v54h-67v62h-64v54h-55"/>
+    <path d="M1600 720h-74v-54h-58v-48h-48"/><path d="M0 752h66v-48h66v-48h50"/>
+  </g>
+  <g transform="translate(1120 300) scale(1.22)" opacity=".4">
+    <path fill="#668b80" d="M16 0h216v16h16v128h-16v16h-80v16h-48v-16H32v-16H16z"/>
+    <path fill="#8eaaa0" d="M32 16h184v112H32z"/>
+    <path fill="#b7cfc0" d="M48 32h152v80H48z"/>
+    <path fill="#64877b" d="M64 48h40v8H64zm0 16h72v8H64zm0 16h56v8H64z"/>
+    <path fill="#8ea995" d="M136 128h32v16h-32zm-16 16h64v16h-64zm-16 16h96v16h-96z"/>
+    <path fill="#798f80" d="M0 192h264v16H0zm24 16h216v16H24z"/>
+    <path fill="#9bb1a2" d="M48 192v16h16v16H48v16h-8v-32h8zm160 0v16h-16v16h16v16h8v-32h-8z"/>
+    <path fill="#698b7f" d="M80 48h8v8h-8zm104 40h8v8h-8zM152 64h8v8h-8z"/>
+  </g>
+  <g fill="#62887e" opacity=".3"><rect x="1420" y="220" width="12" height="12"/><rect x="1452" y="244" width="8" height="8"/><rect x="1372" y="620" width="12" height="12"/><rect x="1496" y="646" width="8" height="8"/></g>
+</svg>

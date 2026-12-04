@@ -34,6 +34,9 @@
 .trace-query {width:100%;min-height:52px;justify-content:flex-start;padding:0 15px;color:#70577a;background:#fff;border-color:#cdbada;box-shadow:0 5px 17px #35223d12}
 .trace-query:focus-within {border-color:#a35db8;box-shadow:0 0 0 4px #ba87cc26,0 5px 17px #35223d12}
 .trace-query input {width:100%;min-width:0;outline:0;border:0;color:#33233d;background:transparent;font:500 15px/1.3 var(--font-site)}
+.trace-query button {display:grid;width:30px;height:32px;flex:none;place-items:center;padding:0;border:0;border-radius:6px;color:#70577a;background:transparent;cursor:pointer}
+.trace-query button:hover {color:#fff;background:#65447c}
+.trace-query button svg {width:17px;height:17px}
 .trace-query input::placeholder {color:#98889f;opacity:1}
 .trace-actions {display:flex;justify-content:center;gap:10px}
 .trace-actions button {padding:6px 13px}
@@ -60,8 +63,45 @@
 .trace-page[data-searching=true] .trace-mark {font-size:clamp(27px,4vw,38px)}
 .trace-page[data-searching=true] .trace-subtitle {font-size:12px}
 .trace-page[data-searching=true] .trace-form {gap:8px}
+.trace-page[data-overview=true] {justify-content:flex-start;gap:8px;padding:11px clamp(14px,2.4vw,28px) 8px}
+.trace-page[data-overview=true] .trace-hero {display:none}
+.trace-page[data-overview=true] .trace-form {display:none}
+.trace-page[data-overview=true] .trace-overview {padding-bottom:4px}
+.trace-social-copy small {display:-webkit-box;overflow:hidden;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .trace-window:has(.trace-actions [aria-pressed=true]) :is(.trace-page,.trace-address) {overflow:visible}
 .trace-window:has(.trace-actions [aria-pressed=true]) .desk-drag {pointer-events:none}
+.trace-overview {--desk-type-size:.95rem;display:grid;grid-template-columns:1fr;align-items:start;width:min(928px,100%);padding:2px 0 12px;color:#30243a}
+.trace-overview-content {display:grid;width:min(760px,100%);min-width:0;gap:9px;margin-inline:auto}
+.trace-about-search {display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 10px;border:1px solid #191619;border-radius:5px;color:#17151a;background:#fbf9f5;box-shadow:1px 2px 0 #111}
+.trace-about-search:focus-within {outline:3px solid #d599ec;outline-offset:2px}
+.trace-about-search input {--desk-type-size:.84rem;flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;color:#17151a;background:transparent;font:500 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace}
+.trace-about-search>svg {width:17px;height:17px;color:#39343c}
+.trace-about-search button {display:grid;width:26px;height:30px;place-items:center;padding:0;border:0;color:#39343c;background:transparent;cursor:pointer}
+.trace-about-search button:hover {color:#8a3cb0}
+.trace-about-search button svg {width:17px;height:17px}
+.trace-ai-label {--desk-type-size:.78rem;display:flex;align-items:center;gap:6px;margin:clamp(16px,2.8vh,28px) 0 0;color:#75627e;font:500 12px/1.2 var(--font-site)}
+.trace-ai-label svg {width:15px;height:15px;color:#9b68af}
+.trace-profile-heading h2 {--desk-type-size:clamp(22px,2vw,25px);margin:0;color:#17151a;font:700 clamp(20px,2vw,25px)/1.2 var(--font-site)}
+.trace-profile-heading p {--desk-type-size:.82rem;display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:3px 0 0;color:#655b6b;font:500 12px/1.4 var(--font-site)}
+.trace-profile-heading i {width:4px;height:4px;border-radius:50%;background:#9b779f}
+.trace-profile-bio {--desk-type-size:.92rem;max-width:76ch;margin:0;color:#38343c;font:500 14px/1.38 var(--font-site)}
+.trace-overview-rule {height:1px;margin:9px 0 7px;background:#c9c6c8}
+.trace-overview-content>h3 {--desk-type-size:.95rem;margin:0;color:#17151a;font:600 15px/1.25 var(--font-site)}
+.trace-social-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 12px}
+.trace-social-card {display:flex;align-items:center;gap:11px;min-width:0;min-height:46px;padding:2px 0;border:0;border-radius:0;color:#302b33;background:transparent;text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s ease}
+.trace-social-card:hover {transform:translateY(-2px)}
+.trace-social-icon {display:grid;width:40px;height:40px;flex:none;place-items:center;border:2px solid transparent;border-radius:50%;color:#fff;background:#694b78}
+.trace-browser .trace-social-icon svg {width:23px;height:23px}
+.trace-social-card[data-social="linkedin"] .trace-social-icon {background:#0a66c2}
+.trace-social-card[data-social="email"] .trace-social-icon {border-color:#ef5a63;color:#e64d59;background:#fff7f5}
+.trace-social-card[data-social="github"] .trace-social-icon {background:#2868c7}
+.trace-social-card[data-social="tryhackme"] .trace-social-icon {background:#c92731}
+.trace-social-card[data-social="instagram"] .trace-social-icon {background:#bd3978}
+.trace-social-card[data-social="discord"] .trace-social-icon {background:#5865f2}
+.trace-social-card[data-social="telegram"] .trace-social-icon {background:#168ac4}
+.trace-social-copy {display:grid;min-width:0;gap:3px}
+.trace-social-copy strong {--desk-type-size:.98rem;overflow:hidden;color:#17151a;font:600 15px/1.15 var(--font-site);text-overflow:ellipsis;white-space:nowrap}
+.trace-social-copy small {--desk-type-size:.78rem;display:block;overflow:hidden;color:#554f59;font:500 12px/1.3 var(--font-site);overflow-wrap:anywhere;text-overflow:clip;white-space:normal}
 @media(max-width:560px) {
   .trace-tools {gap:4px;padding:8px}
   .trace-tools button {width:34px;min-width:34px;padding:0}
@@ -83,6 +123,19 @@
   .trace-suggestions button {padding:5px 8px;font-size:11px}
   .trace-results {max-height:35svh}
   .trace-result {padding:9px 11px}
+  .trace-page[data-overview=true] {padding:11px 11px 8px}
+  .trace-overview {gap:11px;padding-inline:0;--desk-type-size:.88rem}
+  .trace-overview-content {gap:9px}
+  .trace-ai-label {margin-top:15px}
+  .trace-profile-heading h2 {--desk-type-size:21px;font-size:21px}
+  .trace-profile-heading p {--desk-type-size:.72rem;gap:5px;font-size:9px}
+  .trace-profile-bio {--desk-type-size:.8rem;font-size:11px;line-height:1.4}
+  .trace-social-grid {grid-template-columns:1fr;gap:5px}
+  .trace-social-card {gap:9px;min-height:48px}
+  .trace-social-icon {width:37px;height:37px}
+  .trace-browser .trace-social-icon svg {width:21px;height:21px}
+  .trace-social-copy strong {--desk-type-size:.82rem;font-size:12px}
+  .trace-social-copy small {--desk-type-size:.7rem;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce) {
   .trace-suggestions button,.trace-result {transition:none}

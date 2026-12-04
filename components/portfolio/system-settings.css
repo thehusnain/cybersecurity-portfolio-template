@@ -37,3 +37,37 @@
 .sys-spider-control [aria-checked=true] i{background:var(--os-purple);justify-content:flex-end}
 .sys-clear-web{margin-top:18px;border:1px solid #594f58;padding:7px 14px;border-radius:4px}
 .sys-clear-web:disabled{opacity:.45}
+
+/* Clean paper surfaces replace the heavy desktop-skin layers inside Settings. */
+.book-window.utility-window.settings-window{--os-purple:#77627e;background:#f7f1e5!important;color:#403745;border:2px solid #99859b!important;border-radius:13px!important;box-shadow:0 18px 44px #3324382e,3px 4px 0 #a38ea6!important;width:min(980px,94vw)!important;height:min(600px,89svh);font:500 13px/1.45 var(--font-site)}
+.settings-window .book-title{position:relative;background:linear-gradient(90deg,#e8dbe7,#f3e7dd 68%,#e2ecdf);border:0;border-bottom:1px solid #c8b5c7;padding:0 62px;text-align:center;color:#453849;font:700 17px/1.25 var(--font-site)!important}
+.settings-window .desk-drag{padding:13px 0}
+.settings-window .book-title:before{left:16px;width:12px;height:12px;border:1px solid #987d98;background:#f8efe2;box-shadow:20px 0 0 -1px #c5d7bd,20px 0 0 0 #789376,40px 0 0 -1px #f0d6c4,40px 0 0 0 #bc8e81}
+.book-window.settings-window>[data-slot=dialog-close]{right:10px;top:8px;width:31px;height:31px;color:#56445a;background:#f4e0dc;border:1px solid #c9a8a8;border-radius:8px}
+.settings-window>[data-slot=dialog-close] svg{width:17px;height:17px;stroke-width:1.8}
+.sys-settings{gap:13px;padding:15px 17px 17px;background:#fbf7ee url('/assets/desktop/paper-pixel-atlas.svg') repeat;background-size:96px 96px}
+.sys-settings nav{gap:5px;padding:7px 10px 7px 0;border-right:1px solid #d9ced3}
+.sys-settings nav button{min-height:39px;padding:9px 12px;color:#5c505f;border:1px solid transparent;border-radius:8px;font-size:11px;text-align:left;transition:background-color .14s,border-color .14s,transform .14s}
+.sys-settings nav button:hover{background:#f1e8ed;border-color:#e0d1dd;transform:translateX(1px)}
+.sys-settings nav button[aria-pressed=true]{color:#4e3f55;background:#e9dfea;border-color:#c9b8ce;box-shadow:inset 3px 0 #816d88}
+.sys-settings h2{margin:0 0 4px;color:#423746;font:700 17px/1.2 var(--font-heading)}
+.sys-settings p,.sys-settings small{color:#655b67;font:500 11px/1.45 var(--font-site)}
+.sys-personalize,.sys-about{padding:12px 13px;background:#fffaf1;border:1px solid #e1d7cd;border-radius:11px;box-shadow:0 3px 0 #eee5d8}
+.paper-choices{gap:9px;margin:13px 0}
+.paper-choices button{gap:4px;padding:6px;border:1px solid #ded3d1;border-radius:9px;background:#f7f0e7;font-size:10px;color:#4b404d;transition:transform .14s,border-color .14s,box-shadow .14s}
+.paper-choices button:hover{border-color:#bca5bf;transform:translateY(-2px);box-shadow:0 4px 9px #46384916}.paper-choices button[aria-pressed=true]{border:2px solid var(--os-purple);box-shadow:0 0 0 2px #e9dfeb}
+.paper-sample{height:clamp(62px,11svh,100px);border:1px solid #d8cec4;border-radius:5px}
+.paper-choices b{top:5px;right:5px;width:19px;height:19px;background:#6f9a75;border:2px solid #fffaf1;font-size:11px}
+.sys-personalize footer{gap:10px;padding-top:7px}.sys-personalize output{color:#526b56;font-size:10px}.sys-personalize footer button{min-width:105px;padding:7px 12px;color:#3e5845;background:#e5efdf;border:1px solid #bfd0b9;border-radius:7px;box-shadow:0 2px 0 #c6d6bf;font:700 11px var(--font-site);transition:transform .14s,background-color .14s}
+.sys-personalize footer button:hover{background:#dcebd6;transform:translateY(-1px)}.sys-personalize footer button:active{transform:translateY(1px);box-shadow:0 1px 0 #c6d6bf}
+.sys-about header{gap:11px}.os-shield{width:54px;border:1px solid #d5c5dc;background-color:#eee4ee;border-radius:10px}.sys-about dl{margin-top:17px}.sys-about dl div{gap:10px;padding:8px 4px 8px 0;border-color:#e8ded5}.sys-about dt{color:#483e4b;font-size:11px}.sys-about dt small{color:#7b7078;font-size:9px}.sys-about dd{color:#65566a;font-size:10px}.sys-about>p{margin-top:10px;font-size:9px}.sys-about a{color:#755c7b}
+.sys-spider{max-width:none;padding:13px;background:#fffaf1;border:1px solid #e1d7cd;border-radius:11px;box-shadow:0 3px 0 #eee5d8}.sys-spider-control{margin:13px 0 10px;padding:10px 0;border-color:#e0d6d3}.sys-spider-control button{border-radius:7px}.sys-spider-control i{background:#c8bec8}.sys-spider-control [aria-checked=true] i{background:#6f9a75}.sys-spider>p{max-width:62ch}.sys-clear-web{padding:7px 11px;color:#5c4a61;background:#eee4ed;border:1px solid #d3c3d5;border-radius:7px;font:600 10px var(--font-site)}
+.sys-settings button:focus-visible{outline-color:#578468;outline-offset:2px}
+
+@media(max-height:660px){
+  .paper-choices{gap:6px;margin:7px 0}
+  .paper-choices button{gap:2px;padding:4px}
+  .paper-sample{height:clamp(44px,8.5svh,56px)}
+  .sys-personalize footer{padding:4px}
+}
+@media(max-width:650px){.book-window.utility-window.settings-window{width:94vw!important;height:min(670px,88svh)}.settings-window .book-title{font-size:15px!important}.settings-window .desk-drag{padding:11px 0}.sys-settings{gap:8px;padding:9px;background-size:96px 96px}.sys-settings nav{gap:3px;padding:0 0 6px}.sys-settings nav button{min-height:34px;padding:7px 10px;font-size:10px}.sys-personalize,.sys-about{padding:10px}.paper-choices{gap:6px;margin:9px 0}.paper-sample{height:clamp(48px,8svh,68px)}.sys-personalize footer button{min-width:80px}.sys-about dl div{gap:5px}.sys-about dd{font-size:10px}}

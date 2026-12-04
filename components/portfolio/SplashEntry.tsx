@@ -61,7 +61,7 @@ export function SplashEntry({children}:{children:ReactNode}){
     const paper=resolveWallpaper(saved);
     applyWallpaper(paper);
     const picture=new Image();
-    picture.src='/assets/desktop/wallpapers/'+paper.id+'.webp';
+    picture.src=paper.asset;
     const finish=()=>{
       if(!live)return;
       setReady(true);

@@ -24,6 +24,7 @@ export function useDesktopSounds(volume:number){
   const greeting=useRef<Howl|null>(null);
   const spider=useRef<Howl|null>(null);
   const previous=useRef<Partial<Record<KeyFamily,number>>>({});
+  const lastTypingStrike=useRef(0);
 
   useEffect(()=>{
     const button=new Howl({src:['/sounds/click.wav']});
@@ -71,10 +72,20 @@ export function useDesktopSounds(volume:number){
     board.rate(.97+Math.random()*.06,id);
   }
 
+  const playTypingKey=useCallback(()=>{
+    const now=performance.now();
+    if(now-lastTypingStrike.current<118)return;
+    lastTypingStrike.current=now;
+    strike('letter');
+  },[volume]);
+
   function onClickCapture(event:MouseEvent){
     if(volume===0||!(event.target instanceof Element))return;
-    const control=event.target.closest('button,summary');
-    if(control?.matches('[data-opening-sound]:not(:disabled),[data-slot="dialog-close"]:not(:disabled)'))click.current?.play();
+    const control=event.target.closest('button,summary,a,[role="button"]');
+    if(control?.matches('[data-opening-sound]:not(:disabled),[data-slot="dialog-close"]:not(:disabled)')){
+      const id=click.current?.play();
+      if(id!==undefined)click.current?.rate(.76,id);
+    }
   }
 
   function onInputCapture(event:FormEvent){
@@ -94,5 +105,5 @@ export function useDesktopSounds(volume:number){
   function onKeyDownCapture(event:KeyboardEvent){
     if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.target instanceof HTMLTextAreaElement&&event.target.matches('[data-enter-sends]:read-write'))strike('enter');
   }
-  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce};
+  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce,playTypingKey};
 }

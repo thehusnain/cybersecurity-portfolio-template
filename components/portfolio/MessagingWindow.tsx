@@ -9,7 +9,8 @@ import hostPortrait from '../../Pixel Art Portrait in Suit.png';
 import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 
-type SentNote={body:string;sender:string;time:Date};
+type SentNote={body:string;sender:string;time:Date;replyTime:Date};
+const acknowledgement='Thank you for reaching out. I’ve received your message and will get back to you as soon as possible.';
 const time=(date:Date)=>date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function HostAvatar(){
   return <span className="im-avatar im-host" aria-hidden="true"><Image src={hostPortrait} alt="" unoptimized/></span>;
@@ -45,14 +46,17 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
         setError(response.status===429?'Too many messages. Try again in a minute.':response.status===400?'Check your name, email, and message.':'Your message could not be saved. Your draft is still here.');
         return;
       }
-      setNotes(previous=>[...previous,{body,sender:name.trim()||'You',time:new Date()}]);setMessage('');submission.current=null;
+      setNotes(previous=>[...previous,{body,sender:name.trim(),time:new Date(),replyTime:new Date()}]);setMessage('');submission.current=null;
     }catch{setError('Delivery could not be confirmed. Your draft is still here.')}
     finally{setBusy(false)}
   }
   return <>
     <div className="im-thread" ref={history} role="log" aria-label="Message history">
       <div className="im-row"><HostAvatar/><div><small>Husnain Fiaz · {time(opened)}</small>{typing?<span className="im-dots" role="img" aria-label="Typing"><i/><i/><i/></span>:<p>Hey! 👋 Drop me a message!</p>}</div></div>
-      {notes.map((note,i)=><div className="im-row outgoing" key={i}><div><small>{note.sender} · {time(note.time)} · Delivered to inbox</small><p>{note.body}</p></div></div>)}
+      {notes.map((note,i)=><div className="im-message-pair" key={i}>
+        <div className="im-row outgoing"><div><small>{note.sender} · {time(note.time)} · Delivered to inbox</small><p>{note.body}</p></div></div>
+        <div className="im-row"><HostAvatar/><div><small>Husnain Fiaz · {time(note.replyTime)}</small><p>{acknowledgement}</p></div></div>
+      </div>)}
     </div>
     <form className="im-composer" onSubmit={send}>
       <div className="im-identity">

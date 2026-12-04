@@ -23,7 +23,7 @@ export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=
   const [panel,setPanel]=useState<Panel|null>(null),[now,setNow]=useState<Date|null>(null);
   const [connection,setConnection]=useState('Checking connection…'),[offline,setOffline]=useState(false);
   const [weather,setWeather]=useState<Current|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const root=useRef<HTMLDivElement>(null),lastVolume=useRef(.7);
+  const root=useRef<HTMLDivElement>(null),lastVolume=useRef(.7),requestedLocation=useRef(false);
   useEffect(()=>{
     let timer:ReturnType<typeof setTimeout>;
     const tick=()=>{const date=new Date();setNow(date);timer=setTimeout(tick,1000-(date.getTime()%1000)+5)};
@@ -40,11 +40,6 @@ export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=
     document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
     return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
   },[panel]);
-  // Wait until the visitor has entered the desktop; cancel the Strict Mode trial mount.
-  useEffect(()=>{
-    const timer=window.setTimeout(()=>{void locate()},0);
-    return ()=>window.clearTimeout(timer);
-  },[]);
   async function locate(){
     if(!navigator.geolocation){setError('Location is unavailable in this browser.');return}
     setBusy(true);setError('');
@@ -65,17 +60,24 @@ export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=
   const buttons=[['Weather','weather'],['Volume','volume'],['Wi-Fi','wifi']] as const;
   return <div className="system-tray" ref={root} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setPanel(null)}}>
     {buttons.map(([label,icon])=><div className="tray-anchor" key={label}>
-      <button data-opening-sound={panel!==label?true:undefined} type="button" className="tray-icon" aria-label={label} aria-expanded={panel===label} onClick={()=>setPanel(panel===label?null:label)}>
-        <span className="tray-art" data-inactive={(label==='Volume'&&volume===0)||(label==='Wi-Fi'&&offline)}>
+      <button data-opening-sound={panel!==label?true:undefined} type="button" className="tray-icon" aria-label={label} aria-expanded={panel===label} onClick={()=>{
+        const opening=panel!==label;
+        setPanel(opening?label:null);
+        if(opening&&label==='Weather'&&!weather&&!busy&&!requestedLocation.current){
+          requestedLocation.current=true;
+          void locate();
+        }
+      }}>
+        <span className="tray-art" data-icon={icon} data-inactive={(label==='Volume'&&volume===0)||(label==='Wi-Fi'&&offline)}>
           <DesktopGlyph name={icon}/>
         </span>
         <span className="tray-label">{label}{label==='Weather'&&weather&&<small> {Math.round(weather.temperature_2m)}°</small>}</span>
       </button>
       {panel===label&&<section className={'tray-pop tray-'+(label==='Wi-Fi'?'network':label.toLowerCase())} aria-label={label+' settings'}>
-        {label==='Wi-Fi'&&<><div className="network-mark" data-offline={offline}>{offline?<WifiOff/>:<Wifi/>}</div><div><h2>Connection</h2><p role="status"><i data-offline={offline}/>{connection}</p></div></>}
-        {label==='Volume'&&<><header><h2>Volume</h2><output>{Math.round(volume*100)}%</output></header><div className="volume-controls"><button type="button" aria-label={volume?'Mute sound':'Unmute sound'} onClick={()=>{if(volume){lastVolume.current=volume;onVolume(0)}else onVolume(lastVolume.current)}}><Speaker size={20}/></button><input type="range" min="0" max="100" value={Math.round(volume*100)} aria-label="Portfolio volume" aria-valuetext={Math.round(volume*100)+' percent'} onChange={e=>onVolume(Number(e.target.value)/100)}/></div></>}
-        {label==='Weather'&&<>{weather?<><header><WeatherIcon size={34}/><div><strong>{Math.round(weather.temperature_2m)}°C</strong><small>{sky}</small></div><button disabled={busy} onClick={locate}>{busy?'Updating…':'Refresh'}</button></header><dl>{[['Humidity',weather.relative_humidity_2m+'%'],['Precip',weather.precipitation+' mm'],['Wind',Math.round(weather.wind_speed_10m)+' km/h']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:<><strong>Local weather</strong><p role="status">{busy?'Finding your local weather…':''}</p>{!busy&&error&&<button onClick={locate}>Try again</button>}</>}
-          {error&&<p role="status">{error}</p>}</>}
+        {label==='Wi-Fi'&&<><div className="network-mark" data-offline={offline}>{offline?<WifiOff size={23}/>:<Wifi size={23}/>}</div><div className="network-copy"><small>NETWORK STATUS</small><h2>Connection</h2><p role="status"><i data-offline={offline}/>{connection}</p><span>{offline?'Check your internet connection.':'Your browser is connected to the web.'}</span></div></>}
+        {label==='Volume'&&<><header className="tray-title-row"><span className="tray-title-icon"><Speaker size={18}/></span><div><small>SOUND SETTINGS</small><h2>Volume</h2></div><output>{Math.round(volume*100)}%</output></header><div className="volume-controls"><button type="button" aria-label={volume?'Mute sound':'Unmute sound'} onClick={()=>{if(volume){lastVolume.current=volume;onVolume(0)}else onVolume(lastVolume.current)}}><Speaker size={19}/></button><input type="range" min="0" max="100" value={Math.round(volume*100)} aria-label="Portfolio volume" aria-valuetext={Math.round(volume*100)+' percent'} onChange={e=>onVolume(Number(e.target.value)/100)}/></div><p className="tray-hint">Drag the slider to set desktop sound.</p></>}
+        {label==='Weather'&&<>{weather?<><header className="weather-heading"><span className="weather-mark"><WeatherIcon size={26}/></span><div><small>LOCAL FORECAST</small><strong>{Math.round(weather.temperature_2m)}°C</strong><span>{sky}</span></div><button disabled={busy} onClick={locate}>{busy?'Updating…':'Refresh'}</button></header><dl>{[['Humidity',weather.relative_humidity_2m+'%'],['Precip',weather.precipitation+' mm'],['Wind',Math.round(weather.wind_speed_10m)+' km/h']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:<div className="weather-empty"><span className="weather-mark"><CloudSun size={25}/></span><div><small>LOCAL FORECAST</small><strong>Weather nearby</strong><p role="status">{busy?'Finding your local forecast…':error||'Allow location to see current conditions.'}</p>{!busy&&error&&<button onClick={locate}>Try again</button>}</div></div>}
+          {weather&&error&&<p role="status" className="tray-hint">{error}</p>}</>}
       </section>}
     </div>)}
     <div className="tray-anchor clock-anchor">
