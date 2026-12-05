@@ -28,7 +28,7 @@ type Folder=typeof folders[number][0];
 function ChapterIcon({id}:{id:"projects"|"internships"}){
   return <DesktopGlyph className="chapter-icon" name={id}/>;
 }
-function Desktop({choose,launch,playTypingKey}:{choose:(id:Folder)=>void;launch:(id:DeskApp)=>void;playTypingKey:()=>void}){
+function Desktop({choose,launch,playTypingKey,typingEnabled,stopTypingSounds}:{choose:(id:Folder)=>void;launch:(id:DeskApp)=>void;playTypingKey:()=>void;typingEnabled:boolean;stopTypingSounds:()=>void}){
   return <main id="main" className="book-desktop">
     <nav className="desktop-shortcuts" aria-label="Desktop shortcuts">{([
       {title:'About Me',icon:'about',open:()=>choose('about')},
@@ -40,7 +40,7 @@ function Desktop({choose,launch,playTypingKey}:{choose:(id:Folder)=>void;launch:
       {title:'Search',icon:'search',open:()=>launch('web')},
       {title:'TryHackMe',icon:'tryhackme',open:()=>launch('tryhackme')}
     ] as const).map(app=><button data-opening-sound data-icon={app.icon} key={app.title} onClick={app.open}><DesktopGlyph className="shortcut-icon" name={app.icon}/><span>{app.title}</span></button>)}</nav>
-    <TerminalIntro playTypingKey={playTypingKey}/>
+    <TerminalIntro playTypingKey={playTypingKey} typingEnabled={typingEnabled} stopTypingSounds={stopTypingSounds}/>
     <img className="desktop-portrait" src="/assets/desktop/husnain-pixel-portrait.png" width="240" height="346" alt="Pixel portrait of Husnain in his black and red Fsociety hoodie" draggable={false}/>
   </main>;
 }
@@ -51,9 +51,9 @@ function Credentials({inspect}:{inspect:Inspect}){
   const count=2;
   return <section className="chapter credentials" id="certifications"><div className="reading">
     <header className="credential-heading"><span className="credential-heading-mark"><Award size={21}/></span><div className="credential-heading-copy"><small>CREDENTIALS</small><h2>Certificate album<span>.</span></h2></div><span className="credential-total"><strong>{records.length}</strong><small>ON FILE</small></span></header>
-    <div className="filter-list" aria-label="Certificate categories">{filters.map(item=><button key={item} aria-pressed={item===filter} onClick={()=>{setFilter(item);setOffset(0)}}>{item==='CTF certificates'?'CTFs':item}</button>)}</div>
+    <div className="filter-list" aria-label="Certificate categories">{filters.map(item=><button data-opening-sound key={item} aria-pressed={item===filter} onClick={()=>{setFilter(item);setOffset(0)}}>{item==='CTF certificates'?'CTFs':item}</button>)}</div>
     <div key={filter+offset} className="album-spread">{records.slice(offset,offset+count).map((record,index)=><button data-opening-sound data-category={record.category} className="document" key={record.title} onClick={()=>inspect(record)}><span className="paper"><img src={asset(record.image)} alt="" loading="lazy"/><span className="credential-paper-shimmer" aria-hidden="true"/><span className="credential-seal" aria-hidden="true"><BadgeCheck size={17}/></span></span><span className="credential-meta-line"><span className="credential-category"><Award size={12}/>{record.category==='CTF certificates'?'CTF certificate':record.category}</span><span className="credential-number">{String(offset+index+1).padStart(2,'0')} / {String(records.length).padStart(2,'0')}</span></span><strong>{record.title}</strong><span className="credential-issuer">{record.meta}</span><span className="credential-open">Inspect credential <ArrowUpRight size={14}/></span></button>)}{records.slice(offset,offset+count).length===1&&<div className="album-end" aria-hidden="true">✦</div>}</div>
-    <div className="shelf-controls"><span aria-live="polite">{offset+1}–{Math.min(records.length,offset+count)} of {records.length}</span><div><button aria-label="Previous certificates" disabled={!offset} onClick={()=>setOffset(offset-count)}>←</button><button aria-label="Next certificates" disabled={offset+count>=records.length} onClick={()=>setOffset(offset+count)}>→</button></div></div>
+    <div className="shelf-controls"><span aria-live="polite">{offset+1}–{Math.min(records.length,offset+count)} of {records.length}</span><div><button data-opening-sound aria-label="Previous certificates" disabled={!offset} onClick={()=>setOffset(offset-count)}>←</button><button data-opening-sound aria-label="Next certificates" disabled={offset+count>=records.length} onClick={()=>setOffset(offset+count)}>→</button></div></div>
   </div></section>;
 }
 const projectArtwork=[
@@ -88,7 +88,7 @@ function Competitions({inspect}:{inspect:Inspect}){
   });
   return <section className="chapter competition" id="ctfs"><div className="reading">
     <header className="ctf-heading"><div className="ctf-heading-mark"><Flag size={21}/></div><div><small>COMPETITION ARCHIVE · {ctfs.length} ENTRIES</small><h2>CTF field log<span>.</span></h2><p>Challenges, team runs, placements, and proof from the field.</p></div></header>
-    <div className="ctf-toolbar"><div className="ctf-filters" role="group" aria-label="Filter competitions">{(['All','Ranked','Participation'] as const).map(option=><button key={option} type="button" aria-pressed={filter===option} onClick={()=>setFilter(option)}>{option}</button>)}</div><span className="ctf-count">{visible.length} field notes</span></div>
+    <div className="ctf-toolbar"><div className="ctf-filters" role="group" aria-label="Filter competitions">{(['All','Ranked','Participation'] as const).map(option=><button data-opening-sound key={option} type="button" aria-pressed={filter===option} onClick={()=>setFilter(option)}>{option}</button>)}</div><span className="ctf-count">{visible.length} field notes</span></div>
     <div className="ctf-list">{visible.map(record=>{const marker=resultArtwork(record.result,Boolean(record.certificate));const Marker=marker.Icon;return <details className="ctf-card" data-ctf-kind={marker.kind} key={record.title}>
       <summary data-opening-sound><span className="ctf-card-mark"><Marker size={20} strokeWidth={2.1}/></span><span className="ctf-card-title"><strong>{record.title}</strong><small>{record.meta}{record.meta.toLowerCase().includes(record.team.toLowerCase())?null:<> <i/> {record.team}</>}</small></span><span className="ctf-result">{record.result}</span><ChevronRight className="ctf-chevron" size={16}/></summary>
       <div className="ctf-details"><p>{record.description??record.meta}</p>
@@ -97,7 +97,7 @@ function Competitions({inspect}:{inspect:Inspect}){
         {record.image&&record.image!==record.certificate?.image&&<button data-opening-sound onClick={()=>inspect(record)}><FolderOpen size={15}/> Open evidence</button>}
         {record.gallery?.filter(image=>image!==record.certificate?.image).map((image,i)=><button data-opening-sound key={image} onClick={()=>inspect({...record,title:`${record.title} · Exhibit ${i+1}`,image,original:image})}><ExternalLink size={14}/> Exhibit {i+1}</button>)}
       </div></div>
-    </details>})}{!visible.length&&<div className="ctf-empty"><Trophy size={21}/><strong>No entries in this field log view</strong><button onClick={()=>setFilter('All')}>Show all entries</button></div>}</div>
+    </details>})}{!visible.length&&<div className="ctf-empty"><Trophy size={21}/><strong>No entries in this field log view</strong><button data-opening-sound onClick={()=>setFilter('All')}>Show all entries</button></div>}</div>
   </div></section>;
 }
 function Work(){
@@ -116,7 +116,7 @@ export function Portfolio(){
   const [evidence,setEvidence]=useState<Evidence|null>(null),[zoom,setZoom]=useState(false);
   const [utility,setUtility]=useState<DeskApp|null>(null);
   const [volume,setVolume]=useState(.7);
-  const {startGreeting,playPounce,playTypingKey,...sounds}=useDesktopSounds(volume);
+  const {startGreeting,playPounce,playTypingKey,stopTypingSounds,playMessageSent,...sounds}=useDesktopSounds(volume);
   useEffect(()=>{
     const saved=localStorage.getItem('sheriff-desk-volume');
     if(saved!==null&&Number.isFinite(Number(saved)))setVolume(Math.max(0,Math.min(1,Number(saved))));
@@ -141,7 +141,7 @@ export function Portfolio(){
   function close(){setFolder(null);history.replaceState(null,'',location.pathname+location.search)}
   return <div className="pixel-site book-site" {...sounds}><a className="skip-link" href="#main">Skip to portfolio</a><WebSpider onPounce={playPounce}/>
     <header className="desk-toolbar" aria-label="System tray"><SystemTray volume={volume} onVolume={adjustVolume}/></header>
-    <Desktop choose={choose} launch={setUtility} playTypingKey={playTypingKey}/>
+    <Desktop choose={choose} launch={setUtility} playTypingKey={playTypingKey} typingEnabled={!folder&&!utility&&!evidence} stopTypingSounds={stopTypingSounds}/>
     <nav className="desktop-dock" aria-label="Desktop utilities">
       {(['settings','cipher'] as const).map(app=><button data-opening-sound data-app={app} className="dock-icon" key={app} aria-label={appTitles[app]} title={appTitles[app]} onClick={()=>setUtility(app)}><DesktopGlyph name={app}/><span>{appTitles[app]}</span></button>)}
       <MusicPlayer volume={volume}/>
@@ -150,7 +150,7 @@ export function Portfolio(){
     {utility==='cipher'&&<MessageCipher/>}{utility==='web'&&<TraceBrowser volume={volume} visit={choose}/>}{utility==='settings'&&<SystemSettings/>}
     {utility==='tryhackme'&&<div className="tryhackme-app"><iframe src="/assets/desktop/tryhackme-thehusnain-profile.html" title="TryHackMe profile snapshot for thehusnain" onPointerEnter={()=>document.documentElement.classList.add('fly-over-iframe')} onPointerLeave={()=>document.documentElement.classList.remove('fly-over-iframe')}/><a href="https://tryhackme.com/p/thehusnain" target="_blank" rel="noreferrer">Open full TryHackMe profile ↗</a></div>}
     </DialogContent></Dialog>
-    <MessagingWindow startGreeting={startGreeting} open={folder==='contact'} onClose={close} restoreFocus={()=>deskOpener.current?.focus({preventScroll:true})}/>
+    <MessagingWindow startGreeting={startGreeting} playMessageSent={playMessageSent} open={folder==='contact'} onClose={close} restoreFocus={()=>deskOpener.current?.focus({preventScroll:true})}/>
     <Dialog open={folder!==null&&folder!=='contact'} onOpenChange={open=>{if(!open)close()}}><DialogContent className={folder==='about'?'journal-dialog':'book-window'} onCloseAutoFocus={e=>{e.preventDefault();deskOpener.current?.focus({preventScroll:true})}}>
       <DialogTitle className={folder==='about'?'sr-only':'book-title'}><DeskTitle>{folder==='about'?'Husnain Fiaz’s field book':folders.find(([id])=>id===folder)?.[1]}</DeskTitle></DialogTitle><DialogDescription className="sr-only">Browse the chapters of Husnain’s cybersecurity portfolio.</DialogDescription>
 

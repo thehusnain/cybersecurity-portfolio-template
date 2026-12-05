@@ -18,7 +18,7 @@ function HostAvatar(){
 
 type StartGreeting=()=>void|(()=>void);
 
-function Conversation({startGreeting}:{startGreeting:StartGreeting}){
+function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onEmailChange}:{startGreeting:StartGreeting;playMessageSent:()=>void;name:string;email:string;onNameChange:(value:string)=>void;onEmailChange:(value:string)=>void}){
   const [typing,setTyping]=useState(true);
   useEffect(()=>{
     const stop=startGreeting();
@@ -26,7 +26,7 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
     return ()=>{clearTimeout(timer);stop?.()};
   },[startGreeting]);
   const [opened]=useState(()=>new Date());
-  const [name,setName]=useState(''),[email,setEmail]=useState(''),[message,setMessage]=useState('');
+  const [message,setMessage]=useState('');
   const [notes,setNotes]=useState<SentNote[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const submission=useRef<{content:string;id:string}|null>(null);
   const history=useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
         setError(response.status===429?'Too many messages. Try again in a minute.':response.status===400?'Check your name, email, and message.':'Your message could not be saved. Your draft is still here.');
         return;
       }
-      setNotes(previous=>[...previous,{body,sender:name.trim(),time:new Date(),replyTime:new Date()}]);setMessage('');submission.current=null;
+      setNotes(previous=>[...previous,{body,sender:name.trim(),time:new Date(),replyTime:new Date()}]);setMessage('');submission.current=null;playMessageSent();
     }catch{setError('Delivery could not be confirmed. Your draft is still here.')}
     finally{setBusy(false)}
   }
@@ -60,8 +60,8 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
     </div>
     <form className="im-composer" onSubmit={send}>
       <div className="im-identity">
-        <input name="name" aria-label="Full name" placeholder="Full Name" autoComplete="name" required readOnly={busy} pattern=".*\S.*" maxLength={64} value={name} onChange={e=>setName(e.target.value)}/>
-        <input name="email" aria-label="Reply email" placeholder="Email" type="email" autoComplete="email" required readOnly={busy} maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/>
+        <input name="name" aria-label="Full name" placeholder="Full Name" autoComplete="name" required readOnly={busy} pattern=".*\S.*" maxLength={64} value={name} onChange={e=>onNameChange(e.target.value)}/>
+        <input name="email" aria-label="Reply email" placeholder="Email" type="email" autoComplete="email" required readOnly={busy} maxLength={254} value={email} onChange={e=>onEmailChange(e.target.value)}/>
       </div>
       <div className="im-compose-row">
         <span className="im-avatar im-guest" aria-hidden="true"><Image src="/assets/desktop/chat-guest.png" width={64} height={64} alt="" unoptimized/></span>
@@ -75,10 +75,12 @@ function Conversation({startGreeting}:{startGreeting:StartGreeting}){
     </form>
   </>;
 }
-export function MessagingWindow({open,onClose,restoreFocus,startGreeting}:{open:boolean;startGreeting:StartGreeting;onClose:()=>void;restoreFocus:()=>void}){
+export function MessagingWindow({open,onClose,restoreFocus,startGreeting,playMessageSent}:{open:boolean;startGreeting:StartGreeting;playMessageSent:()=>void;onClose:()=>void;restoreFocus:()=>void}){
+  const [name,setName]=useState('');
+  const [email,setEmail]=useState('');
   return <Dialog open={open} onOpenChange={next=>{if(!next)onClose()}}><DialogContent className="im-window" onCloseAutoFocus={e=>{e.preventDefault();restoreFocus()}}>
     <DialogTitle className="im-title"><DeskTitle><HostAvatar/><span>Husnain Fiaz</span></DeskTitle></DialogTitle>
     <DialogDescription className="sr-only">Send a private note to Husnain Fiaz. Enter your name, reply email, and message.</DialogDescription>
-    {open&&<Conversation startGreeting={startGreeting}/>}
+    {open&&<Conversation startGreeting={startGreeting} playMessageSent={playMessageSent} name={name} email={email} onNameChange={setName} onEmailChange={setEmail}/>}
   </DialogContent></Dialog>
 }

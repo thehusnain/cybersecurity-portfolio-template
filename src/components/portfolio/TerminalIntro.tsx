@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import './terminal-intro.css';
 
 const command='cat about.txt';
@@ -9,14 +9,19 @@ const bioIntro='I’m a BSCS student interested in cybersecurity. I explore web 
 const teamName='Fsociety pk';
 const biography=bioIntro+teamName+'.';
 
-export function TerminalIntro({playTypingKey}:{playTypingKey:()=>void}){
+export function TerminalIntro({playTypingKey,typingEnabled,stopTypingSounds}:{playTypingKey:()=>void;typingEnabled:boolean;stopTypingSounds:()=>void}){
   const [commandLength,setCommandLength]=useState(0);
   const [outputStarted,setOutputStarted]=useState(false);
   const [nameLength,setNameLength]=useState(0);
   const [bioLength,setBioLength]=useState(0);
   const typingSound=useRef(playTypingKey);
+  const soundEnabled=useRef(typingEnabled);
 
   useEffect(()=>{typingSound.current=playTypingKey},[playTypingKey]);
+  useLayoutEffect(()=>{
+    soundEnabled.current=typingEnabled;
+    if(!typingEnabled)stopTypingSounds();
+  },[typingEnabled,stopTypingSounds]);
   useEffect(()=>{
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer=0,alive=true,commandIndex=0,nameIndex=0,bioIndex=0;
@@ -28,12 +33,12 @@ export function TerminalIntro({playTypingKey}:{playTypingKey:()=>void}){
     if(motion.matches){finish();return}
     const typeBio=()=>{
       if(!alive)return;
-      bioIndex++;setBioLength(bioIndex);typingSound.current();
+      bioIndex++;setBioLength(bioIndex);if(soundEnabled.current)typingSound.current();
       if(bioIndex<biography.length)timer=window.setTimeout(typeBio,33);
     };
     const typeName=()=>{
       if(!alive)return;
-      nameIndex++;setNameLength(nameIndex);typingSound.current();
+      nameIndex++;setNameLength(nameIndex);if(soundEnabled.current)typingSound.current();
       if(nameIndex<name.length)timer=window.setTimeout(typeName,78);
       else timer=window.setTimeout(typeBio,190);
     };
@@ -43,7 +48,7 @@ export function TerminalIntro({playTypingKey}:{playTypingKey:()=>void}){
     };
     const typeCommand=()=>{
       if(!alive)return;
-      commandIndex++;setCommandLength(commandIndex);typingSound.current();
+      commandIndex++;setCommandLength(commandIndex);if(soundEnabled.current)typingSound.current();
       if(commandIndex<command.length)timer=window.setTimeout(typeCommand,66);
       else timer=window.setTimeout(startOutput,360);
     };

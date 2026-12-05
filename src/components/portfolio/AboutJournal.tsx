@@ -784,7 +784,7 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
         <button
           key={tab.id}
           type="button"
-          data-opening-sound
+          data-opening-sound="page-turn"
           className={'journal-tab '+tab.tone}
           aria-current={(turning?targetLeaf:activeLeaf)===tab.id?'page':undefined}
           onClick={()=>goToLeaf(tab.id)}
@@ -800,7 +800,7 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
         <button
           key={tab.id}
           type="button"
-          data-opening-sound
+          data-opening-sound="page-turn"
           className={'journal-mobile-tab '+tab.tone}
           aria-current={(turning?targetLeaf:activeLeaf)===tab.id?'page':undefined}
           onClick={()=>goToLeaf(tab.id)}
@@ -841,7 +841,7 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
           {!turning&&activeLeaf===1&&(
             <button
               type="button"
-              data-opening-sound
+              data-opening-sound="page-turn"
               className="journal-corner-flip is-next"
               onClick={()=>goToLeaf(2)}
               aria-label="Flip forward to achievements spread"
@@ -853,7 +853,7 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
           {!turning&&activeLeaf===2&&(
             <button
               type="button"
-              data-opening-sound
+              data-opening-sound="page-turn"
               className="journal-corner-flip is-prev"
               onClick={()=>goToLeaf(1)}
               aria-label="Flip back to about & lab notes spread"
@@ -880,7 +880,7 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
           {!turning&&<div className="journal-mobile-pager">
             <button
               type="button"
-              data-opening-sound
+              data-opening-sound="page-turn"
               className="journal-corner-flip is-prev"
               onClick={()=>goToLeaf(leaf===1?4:leaf-1)}
               aria-label="Previous journal page"
@@ -889,7 +889,7 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
             </button>
             <button
               type="button"
-              data-opening-sound
+              data-opening-sound="page-turn"
               className="journal-corner-flip is-next"
               onClick={()=>goToLeaf(leaf===4?1:leaf+1)}
               aria-label="Next journal page"

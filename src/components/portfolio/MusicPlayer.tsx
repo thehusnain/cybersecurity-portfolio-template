@@ -54,11 +54,11 @@ export function MusicPlayer({volume}:{volume:number}){
         <div className="music-readout"><span aria-live="polite">{playing?'Playing':'Paused'}</span><span>{clock(elapsed)} / {clock(duration)}</span></div>
         <input className="music-seek" type="range" aria-label="Playback position" aria-valuetext={clock(elapsed)} min="0" max={duration||1} step=".1" value={Math.min(elapsed,duration)} disabled={!duration} onChange={e=>{if(audio.current){const t=Number(e.target.value);audio.current.currentTime=t;setElapsed(t)}}}/>
         <div className="music-controls">
-          <button type="button" aria-label="Previous track" onClick={()=>play(index-1)}><SkipBack/></button>
-          <button type="button" className="music-play" aria-label={playing?'Pause music':'Play music'} onClick={()=>playing?audio.current?.pause():play()}>{playing?<Pause/>:<Play/>}</button>
-          <button type="button" aria-label="Next track" onClick={()=>play(index+1)}><SkipForward/></button>
+          <button type="button" data-opening-sound aria-label="Previous track" onClick={()=>play(index-1)}><SkipBack/></button>
+          <button type="button" data-opening-sound className="music-play" aria-label={playing?'Pause music':'Play music'} onClick={()=>playing?audio.current?.pause():play()}>{playing?<Pause/>:<Play/>}</button>
+          <button type="button" data-opening-sound aria-label="Next track" onClick={()=>play(index+1)}><SkipForward/></button>
         </div>
-        <ol className="music-tracks" aria-label="Tracks">{tracks.map((item,i)=><li key={item.file}><button type="button" aria-current={index===i?'true':undefined} onClick={()=>play(i)}><span>{item.title}</span><small>{item.style}</small></button></li>)}</ol>
+        <ol className="music-tracks" aria-label="Tracks">{tracks.map((item,i)=><li key={item.file}><button type="button" data-opening-sound aria-current={index===i?'true':undefined} onClick={()=>play(i)}><span>{item.title}</span><small>{item.style}</small></button></li>)}</ol>
         {error&&<p role="status" className="music-error">{error}</p>}
       </PopoverContent>
     </Popover>

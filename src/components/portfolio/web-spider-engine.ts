@@ -54,6 +54,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   };
   type LetterAnchor={position:V;range:Range;inkX:number;inkY:number};
   let letters:LetterAnchor[]=[];
+  let anchorTimer:ReturnType<typeof setTimeout>|undefined;
   function placeLetters(){
     for(const letter of letters){
       const box=letter.range.getBoundingClientRect();
@@ -72,7 +73,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     letters=[];
     const ink=makeCanvas(192,192).getContext('2d',{willReadFrequently:true})!;
     // Choose an opaque pixel of the glyph rather than the center of its line box.
-    for(const label of document.querySelectorAll('.desk-copy h1,.desk-byline,.bio-copy,.desktop-shortcuts button span')){
+    for(const label of document.querySelectorAll('.terminal-command,.desk-copy h1,.desk-byline,.bio-copy,.desktop-shortcuts button span')){
       const style=getComputedStyle(label);
       const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
       for(let node=walker.nextNode();node;node=walker.nextNode()){
@@ -133,6 +134,12 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   listen(window,'portfolio:clear-web',clear);
   listen(window,'resize',resize,{passive:true});
   listen(window,'scroll',placeLetters,{passive:true});
+  const copy=document.querySelector('.desk-copy');
+  const anchorObserver=copy?new MutationObserver(()=>{
+    if(anchorTimer)clearTimeout(anchorTimer);
+    anchorTimer=setTimeout(sampleAnchors,260);
+  }):null;
+  anchorObserver?.observe(copy!,{subtree:true,childList:true,characterData:true});
   listen(window,'pointerdown',((e:PointerEvent)=>{coarseInput=e.pointerType==='touch';if(!coarseInput||(e.target as Element).closest(CONTROL))return;px=fx=e.clientX;py=fy=e.clientY;inside=true;overControl=false;lastMove=clock;if(clock-lastTap<.35)pounce();lastTap=clock;holdTimer=setTimeout(()=>{clear();navigator.vibrate?.(30);},650);}) as EventListener,{passive:true});
   const endHold=()=>{if(holdTimer)clearTimeout(holdTimer);};listen(window,'pointerup',endHold);listen(window,'pointercancel',endHold);listen(window,'touchmove',endHold,{passive:true});
   listen(document,'visibilitychange',()=>{active=!document.hidden;last=performance.now();});
@@ -253,5 +260,5 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     raf=requestAnimationFrame(frame);
   };
   resize();void document.fonts.ready.then(()=>{if(!disposed)resize()});raf=requestAnimationFrame(frame);
-  return()=>{disposed=true;cancelAnimationFrame(raf);if(holdTimer)clearTimeout(holdTimer);photo.onload=null;listeners.forEach(fn=>fn());ctx.clearRect(0,0,canvas.width,canvas.height);};
+  return()=>{disposed=true;cancelAnimationFrame(raf);if(holdTimer)clearTimeout(holdTimer);if(anchorTimer)clearTimeout(anchorTimer);anchorObserver?.disconnect();photo.onload=null;listeners.forEach(fn=>fn());ctx.clearRect(0,0,canvas.width,canvas.height);};
 }

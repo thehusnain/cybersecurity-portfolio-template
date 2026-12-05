@@ -23,30 +23,40 @@ export function useDesktopSounds(volume:number){
   const keyboard=useRef<Howl|null>(null);
   const greeting=useRef<Howl|null>(null);
   const spider=useRef<Howl|null>(null);
+  const pageTurn=useRef<Howl|null>(null);
+  const messageSent=useRef<Howl|null>(null);
   const previous=useRef<Partial<Record<KeyFamily,number>>>({});
   const lastTypingStrike=useRef(0);
+  const introTypingMuted=useRef(false);
 
   useEffect(()=>{
     const button=new Howl({src:['/sounds/click.wav']});
     const board=new Howl({src:['/sounds/key-bank.wav'],sprite:sprites});
     const phrase=new Howl({src:['/sounds/keyboard-phrase.wav']});
     const scuttle=new Howl({src:['/sounds/spider-pounce.wav']});
+    const paper=new Howl({src:['/sounds/page-flip.wav'],preload:true});
+    const sent=new Howl({src:['/sounds/message-send.mp3'],preload:true});
     spider.current=scuttle;
     click.current=button;
     keyboard.current=board;
     greeting.current=phrase;
+    pageTurn.current=paper;
+    messageSent.current=sent;
     return ()=>{
-      button.unload();board.unload();phrase.unload();scuttle.unload();
+      button.unload();board.unload();phrase.unload();scuttle.unload();paper.unload();sent.unload();
       spider.current=null;
       click.current=null;keyboard.current=null;greeting.current=null;
+      pageTurn.current=null;messageSent.current=null;
     };
   },[]);
 
   useEffect(()=>{
     spider.current?.volume(volume*.5);
-    click.current?.volume(volume*.72);
+    click.current?.volume(volume*.82);
     keyboard.current?.volume(volume*.48);
     greeting.current?.volume(volume*.42);
+    pageTurn.current?.volume(volume*.72);
+    messageSent.current?.volume(volume*.58);
   },[volume]);
 
   const startGreeting=useCallback(()=>{
@@ -73,18 +83,36 @@ export function useDesktopSounds(volume:number){
   }
 
   const playTypingKey=useCallback(()=>{
+    if(introTypingMuted.current)return;
     const now=performance.now();
     if(now-lastTypingStrike.current<118)return;
     lastTypingStrike.current=now;
     strike('letter');
   },[volume]);
 
+  const stopTypingSounds=useCallback(()=>{
+    introTypingMuted.current=true;
+    keyboard.current?.stop();
+  },[]);
+
+  const playMessageSent=useCallback(()=>{
+    const sound=messageSent.current;
+    if(sound&&sound.volume()>0)sound.play();
+  },[]);
+
   function onClickCapture(event:MouseEvent){
-    if(volume===0||!(event.target instanceof Element))return;
+    if(!(event.target instanceof Element))return;
     const control=event.target.closest('button,summary,a,[role="button"]');
     if(control?.matches('[data-opening-sound]:not(:disabled),[data-slot="dialog-close"]:not(:disabled)')){
+      stopTypingSounds();
+      if(volume===0)return;
+      if(control.getAttribute('data-opening-sound')==='page-turn'){
+        const id=pageTurn.current?.play();
+        if(id!==undefined)pageTurn.current?.rate(.96+Math.random()*.08,id);
+        return;
+      }
       const id=click.current?.play();
-      if(id!==undefined)click.current?.rate(.76,id);
+      if(id!==undefined)click.current?.rate(.96+Math.random()*.08,id);
     }
   }
 
@@ -105,5 +133,5 @@ export function useDesktopSounds(volume:number){
   function onKeyDownCapture(event:KeyboardEvent){
     if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.target instanceof HTMLTextAreaElement&&event.target.matches('[data-enter-sends]:read-write'))strike('enter');
   }
-  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce,playTypingKey};
+  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce,playTypingKey,stopTypingSounds,playMessageSent};
 }
