@@ -5,7 +5,7 @@ import {Send} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {DeskTitle} from './DeskApps';
 import Image from 'next/image';
-import hostPortrait from '../../Pixel Art Portrait in Suit.png';
+import hostPortrait from '@/assets/portraits/message-avatar.png';
 import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 

@@ -8,7 +8,7 @@ Keep Ping Me compact and cyber themed. Its heading is 32px on desktop and 28px o
 
 ## Typography and color
 
-Use the shared text stack defined in `app/fonts.css` for body text, headings, controls and portfolio windows. Keep hierarchy through size, weight and spacing; do not add MatrixType or a separate heading face. Caveat Brush remains the local fallback when the preferred Westfalia face is unavailable.
+Use the shared text stack defined in `src/app/fonts.css` for body text, headings, controls and portfolio windows. Keep hierarchy through size, weight and spacing; do not add MatrixType or a separate heading face. Caveat Brush remains the local fallback when the preferred Westfalia face is unavailable.
 
 Dark: background #101111, surface #191a1a, raised #222323, text #faf8f2, secondary #d2cfca, accent #ff8c82. Red: background #250e10, surface #361417, raised #471c20, text #fff5ee, secondary #eed4cd, accent #ffb3a1. Shared text tokens against these theme surfaces have a minimum computed contrast of 7.00:1 in dark and 8.40:1 in red. The certificate and CTF chapters inherit background, surface, border and text colors from the global theme, including red mode.
 
@@ -25,7 +25,7 @@ The last three chapters share a fine vertical thread and the same theme tokens w
 
 ## Files and lifecycle
 
-`portfolio.tsx` owns page composition, theme navigation, Lenis and shared evidence dialogs. `StorySections.tsx` owns project, internship and contact sections; `story-motion.css` contains their scoped styles. `links.tsx` shares social and project link controls.
+`src/components/portfolio/portfolio.tsx` owns page composition, theme navigation, Lenis and shared evidence dialogs. `story-choreography.ts` coordinates project, internship and contact motion; `story-motion.css` contains scoped styles. `links.tsx` shares social and project link controls.
 
 Each GSAP scene uses matchMedia and a scoped context, reverting timelines, transforms, triggers and listeners on preference changes or unmount. The static layout is complete before JavaScript runs. Reduced motion skips these timelines and shows all records. Native document flow and aspect ratios determine layout; transforms carry the motion instead of repeatedly animating layout dimensions.
 

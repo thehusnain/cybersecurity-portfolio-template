@@ -49,7 +49,7 @@ next-env.d.ts
 /outputs/
 /work/
 
-# Local design prompts; keep implementation and DESIGN.md in the repository.
+# Local design prompts; keep implementation and docs/project/DESIGN.md in the repository.
 /certificate-display.txt
 /pfp-hover-prompt.txt
 

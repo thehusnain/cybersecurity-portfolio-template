@@ -8,7 +8,7 @@ Vertical document scroll should bring each of the 18 certificates to the center 
 
 ## Changes on disk
 
-- `components/portfolio/archive-scroll.ts` maps a bounded stretch of document scrolling to record position. The shared controller also handles arrows and horizontal drag. The galleries no longer consume vertical wheel events. Category changes reset the certificate collection to its first item.
+- `src/components/portfolio/archive-scroll.ts` maps a bounded stretch of document scrolling to record position. The shared controller also handles arrows and horizontal drag. The galleries no longer consume vertical wheel events. Category changes reset the certificate collection to its first item.
 - `CertificateRibbon.tsx` and `certificate-ring-motion.ts` use the real certificate records. `CtfRibbon.tsx` and `ctf-shelf-motion.ts` use one case per competition. Record controls, evidence dialogs and original document links are present.
 - `archive-world.ts`, `FoundryBackdrop.tsx` and `foundry-backdrop.css` add a Three.js camera path, bronze seal, rails, and cloth standards to the existing courtyard. The still plates provide the fallback when WebGL is unavailable. The portfolio uses reduced-motion poses.
 - The previous pass added the eight projects from `projects.txt` alongside WebRekon and VulnSpectra, and added the Build for Campus second-place award for VenueRelay.

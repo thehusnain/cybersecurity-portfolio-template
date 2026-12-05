@@ -2,16 +2,21 @@
 
 An interactive desktop portfolio with a field journal, certificate album, CTF results, project archive and private messaging.
 
+Application code is grouped in `src/`; framework, package-manager and deployment configuration stays at the repository root. `public/` holds served media, and `design/` keeps non-runtime source art and references.
+
 | Directory | Contents |
 | --- | --- |
-| `app/` | Next.js pages, global styles and two thin server-side inbox proxy routes |
-| `components/portfolio/` | Desktop apps, interactions and portfolio content in `data.ts` |
+| `src/app/` | Next.js routes, global styles and the server-side inbox proxy routes |
+| `src/assets/portraits/` | Images imported by the application bundle |
+| `src/components/portfolio/` | Desktop apps, interactions and portfolio content |
+| `src/components/ui/` | Shared interface primitives |
+| `src/hooks/`, `src/lib/` | Shared hooks and application utilities |
 | `public/assets/` | Certificates, CTF evidence, achievements, internships and desktop assets. Desktop content is grouped into `icons/`, `toolkit/`, `tray/` and `wallpapers/`. |
 | `public/fonts/` | Active self-hosted typeface fallback and its license |
 | `public/sounds/` | User interface, keyboard and interaction audio |
-| `design/` | Design references, artwork studies and source recordings |
+| `design/` | References, source artwork in `source-art/`, artwork studies and source recordings |
 | `tooling/sites/` | Optional starter integrations for Cloudflare and Sites |
-| `docs/` | Deployment guide and historical handoff |
+| `docs/` | Deployment and handoff material, with project guidance grouped in `docs/project/` |
 
 ## Local development
 

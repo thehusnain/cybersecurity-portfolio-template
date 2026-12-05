@@ -4,22 +4,13 @@
     "ignoreFiles": [],
     "ignoreValues": [
       {
-        "rule": "overused-font",
-        "value": "inter",
+        "rule": "side-tab",
+        "value": "*",
         "files": [
-          "app/fonts.css"
+          "src/components/portfolio/field-book.css"
         ],
-        "createdAt": "2026-12-03T05:38:57.372Z",
-        "reason": "Portfolio typography decision: this declaration loads Inter Tight for desktop controls alongside Newsreader journal headings."
-      },
-      {
-        "rule": "overused-font",
-        "value": "geist mono",
-        "files": [
-          "components/portfolio/certificate-ribbon.css"
-        ],
-        "createdAt": "2026-12-03T08:44:11.113Z",
-        "reason": "Certificate ribbon uses monospace for compact counts, labels and navigation; Newsreader carries its headings."
+        "createdAt": "2026-12-04T09:26:58.285Z",
+        "reason": "Intentional center seam: this border separates the facing scrapbook page across the open book spread and aligns with the binder rings; it is not a one-sided accent on a rounded component."
       }
     ]
   }
