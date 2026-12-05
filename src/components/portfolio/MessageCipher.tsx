@@ -31,7 +31,9 @@ async function deriveKey(passphrase:string,salt:Uint8Array){
   const api=globalThis.crypto;
   if(!api?.subtle)throw new Error('AES-GCM needs a secure browser context, such as HTTPS or localhost.');
   const material=await api.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']);
-  return api.subtle.deriveKey({name:'PBKDF2',salt,iterations:210_000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const safeSalt=new Uint8Array(salt.length);
+  safeSalt.set(salt);
+  return api.subtle.deriveKey({name:'PBKDF2',salt:safeSalt,iterations:210_000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function aesGcm(value:string,passphrase:string,mode:Mode){
   const api=globalThis.crypto;

@@ -12,7 +12,7 @@ type Wallpaper=typeof wallpapers[number];
 
 export const wallpaperKey='sheriff-desk-paper-v3';
 export function resolveWallpaper(id:string|null|undefined){
-  return wallpapers.find(paper=>paper.id===id||paper.previous===id)??wallpapers[0];
+  return wallpapers.find(paper=>paper.id===id||('previous' in paper&&paper.previous===id))??wallpapers[0];
 }
 export function applyWallpaper(paper:Wallpaper){
   const root=document.documentElement;
