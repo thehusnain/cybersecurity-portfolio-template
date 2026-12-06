@@ -17,10 +17,12 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {category:'Training',title:'Certified Threat Intelligence & Governance Analyst',meta:'Red Team Leaders · February 2026',image:'ctfs/readteamcertificate.webp'},
 {category:'Training',title:'Linux Unhatched',meta:'Cisco Networking Academy · August 2026',image:'certificates/linux-unhatched.webp'},
 {category:'Training',title:'Networking Basics',meta:'Cisco Networking Academy · June 2026',image:'certificates/Networking-Basic-From-CISCO.webp'},
+{category:'Training',title:'Introduction to Cybersecurity',meta:'Cisco Networking Academy · 21 November 2025',image:'certificates/cisco-intro-to-cys.png',original:'certificates/intro-to-cys.pdf'},
 {category:'Training',title:'Pre Security',meta:'TryHackMe · February 2026',image:'certificates/presecuirty.webp'},
 {category:'Training',title:'CSDF IT Battle',meta:'Center for Cyber Security & Digital Forensics · June 2026',image:'certificates/CCSDF_Certificate_CCSDF-2026-IT-CH-190.webp'},
 {category:'Training',title:'Cyber Security Fundamentals',meta:'Secure Dev Labs · Webinar participation',image:'certificates/webinar.webp'},
 {category:'CTF certificates',...l3mon},
+{category:'CTF certificates',title:'HackTheWeb CTF 2026',meta:'Husnain Fiaz · 93rd place · 5 December 2026',image:'ctfs/hacktheweb-ctf.webp',original:'ctfs/hacktheweb-ctf.pdf'},
 {category:'CTF certificates',title:'BrunnerCTF 2026',meta:'Fsociety · 212th place',image:'ctfs/ctfs--brunner-ctf--certificate.webp'},
 {category:'CTF certificates',title:'boroCTF 2026',meta:'Fsociety · 76th in the Open Division',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp'},
 {category:'CTF certificates',title:'Kali Team CTF',meta:'Fsociety · August 2026',image:'ctfs/ctfs--kali-team-ctf--certificate.webp'},
@@ -36,6 +38,12 @@ export const deferredPlacementCertificateTitles=new Set([
 export type Ctf=Evidence&{team:string;result:string;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[
 {...l3mon,team:'Fsociety',result:'Participation',certificate:l3mon},
+{
+  title:'HackTheWeb CTF 2026',meta:'5 December 2026',team:'Husnain Fiaz',result:'93rd place',
+  description:'Placed 93rd in the HackTheWeb CTF 2026 web security competition.',
+  image:'ctfs/hacktheweb-ctf.webp',original:'ctfs/hacktheweb-ctf.pdf',
+  certificate:{title:'HackTheWeb CTF 2026',meta:'Husnain Fiaz · 93rd place',image:'ctfs/hacktheweb-ctf.webp',original:'ctfs/hacktheweb-ctf.pdf'}
+},
 {
   title:'Pointer Overflow CTF',meta:'27 September – 6 December 2026',team:'Husnain · Solo',result:'69 solves',
   description:'Earned the participant and solver certificate with 8,648 points across 69 solves.',
