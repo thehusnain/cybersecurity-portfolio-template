@@ -2,28 +2,21 @@
 import {useState} from 'react';
 import {setSpiderEnabled,useSpiderEnabled} from './WebSpider';
 import {certificates,ctfs} from './data';
-
-import {applyWallpaper,resolveWallpaper,wallpaperKey,wallpapers} from './wallpapers';
-
+import {seasonValues,type Season} from './seasonal-types';
+import {THEMES} from './themes';
+import {SeasonIcon} from './SeasonIcon';
 import {usePortfolioContent} from './PortfolioContent';
-export function SystemSettings(){
+export function SystemSettings({season,onSeason}:{season:Season|null;onSeason:(value:Season|null)=>void}){
   const {projects}=usePortfolioContent();
   const [section,setSection]=useState<'Personalize'|'Spider'|'About OS'>('Personalize');
   const spiderEnabled=useSpiderEnabled();
-  const [selected,setSelected]=useState(()=>resolveWallpaper(document.documentElement.dataset.deskPaper));
-  const [feedback,setFeedback]=useState('');
-  function save(){
-    applyWallpaper(selected);
-    try{localStorage.setItem(wallpaperKey,selected.id);setFeedback('Wallpaper saved.')}
-    catch{setFeedback('Applied for this visit.')}
-  }
   return <div className="sys-settings">
     <nav aria-label="Settings sections">{(['Personalize','Spider','About OS'] as const).map(name=><button data-opening-sound key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>{name}</button>)}</nav>
     {section==='Personalize'?<section className="sys-personalize" aria-label="Personalize">
-      <h2>Desktop appearance</h2><p>Choose a wallpaper for your desktop.</p>
-      <div className="paper-choices" role="group" aria-label="Wallpapers">
-        {wallpapers.map(paper=><button key={paper.id} aria-pressed={selected===paper} onClick={()=>{setSelected(paper);setFeedback('')}}><span className="paper-sample" style={{backgroundImage:'url('+paper.asset+')'}}/><span>{paper.name}</span>{selected===paper&&<b aria-hidden="true">✓</b>}</button>)}
-      </div><footer><output aria-live="polite">{feedback}</output><button onClick={save}>Save</button></footer>
+      <h2>Seasonal desktop</h2><p>Choose a season to change the scenery and its weather.</p>
+      <div className="paper-choices season-choices" role="group" aria-label="Seasonal themes">
+        {seasonValues.map(value=><button type="button" data-season={value} key={value} aria-pressed={season===value} onClick={()=>onSeason(value)}><span className="paper-sample" style={{backgroundImage:`url(${THEMES[value].background})`}}/><span className="season-choice-label"><SeasonIcon season={value} size={15}/>{THEMES[value].label}</span>{season===value&&<b aria-hidden="true">✓</b>}</button>)}
+      </div><footer><output aria-live="polite">{season?THEMES[season].label:'Default'} theme active</output>{season&&<button className="theme-reset" onClick={()=>onSeason(null)}>Restore default</button>}</footer>
     </section>:section==='Spider'?<section className="sys-spider" aria-label="Spider settings">
       <h2>Spider companion</h2>
       <div className="sys-spider-control"><label htmlFor="spider-companion">Show the spider</label>

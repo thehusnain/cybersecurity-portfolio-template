@@ -1,5 +1,5 @@
 /* Paper desktop and field journal. */
-.book-site{--ink:#352c3c;--paper:#f5f0e5;--violet:#bdaacb;--muted:#65596a;--accent:#9e5163;--surface:#f8f3e8;--line:#826f87;--text:var(--ink);--bg:var(--paper);display:flex;flex-direction:column;min-height:100svh;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(#a48f951b .75px,transparent .8px);background-size:4px 4px}
+.book-site{--ink:var(--season-ink,#352c3c);--paper:#f5f0e5;--violet:#bdaacb;--muted:var(--season-muted,#65596a);--accent:var(--season-accent,#9e5163);--surface:#f8f3e8;--line:#826f87;--text:var(--ink);--bg:var(--paper);display:flex;flex-direction:column;min-height:100svh;color:var(--ink);background-color:transparent;background-image:none}
 .desktop-bar,.desk-toolbar{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(18px,3.4vw,66px);font-size:14px}
 .desktop-bar{border-bottom:1px solid #78697b4a}.desktop-bar .px-brand{color:var(--ink)}.desktop-bar .px-brand span{color:#795f7b}.desktop-bar .px-brand i{filter:brightness(.55)}
 .book-desktop{width:100%;display:flex;align-items:center;flex:1;min-height:560px;position:relative}
@@ -8,8 +8,8 @@
 .desktop-shortcuts button:hover{background:#e6dce6;border:1px dashed #89738e}
 .chapter-icon{image-rendering:pixelated;display:block;width:43px;height:auto}.desktop-shortcuts .chapter-icon{width:56px;height:56px}
 .desktop-intro{display:grid;grid-template-columns:minmax(235px,1fr) minmax(260px,.86fr);align-items:center;gap:clamp(20px,4vw,74px);width:min(850px,calc(100% - 270px));margin:50px auto 60px;padding-left:32px;transform:translateX(46px)}
-.desk-byline,.desk-role{color:#634f69}.desk-byline{font-size:16px}.pixel-site #home h1{font:400 clamp(64px,7.4vw,134px)/1.04 var(--font-heading);margin:4px 0 6px;color:#302836;letter-spacing:-.045em}
-.pixel-site #home h1 span{color:#ad6470}.desk-role{font-size:clamp(15px,1.3vw,20px);line-height:1.4}.desk-bio{margin:18px 0 21px;max-width:40ch;font-size:15px;line-height:1.55;color:#524755}.desk-bio a{text-decoration:underline;text-underline-offset:3px}
+.desk-byline,.desk-role{color:var(--season-muted,#634f69);text-shadow:0 1px 2px var(--season-halo,#fffcf4)}.desk-byline{font-size:16px}.pixel-site #home h1{font:400 clamp(64px,7.4vw,134px)/1.04 var(--font-heading);margin:4px 0 6px;color:var(--season-ink,#302836);letter-spacing:-.045em;text-shadow:0 1px 2px var(--season-halo,#fffcf4)}
+.pixel-site #home h1 span{color:var(--season-accent,#ad6470)}.desk-role{font-size:clamp(15px,1.3vw,20px);line-height:1.4}.desk-bio{margin:18px 0 21px;max-width:40ch;font-size:15px;line-height:1.55;color:var(--season-muted,#524755);text-shadow:0 1px 2px var(--season-halo,#fffcf4)}.desk-bio a{text-decoration:underline;text-underline-offset:3px}
 
 
 
@@ -101,20 +101,14 @@
   .desktop-portrait {position:relative;align-self:flex-end;right:-12px;margin-top:auto;width:auto;height:clamp(200px,45svh,450px);max-width:80%}
 }
 
-.book-site.pixel-site {
-  background: #e6e8e5 var(--system-wallpaper,url('/assets/desktop/wallpapers/signal-map.svg')) center / cover no-repeat;
-}
+.book-site.pixel-site {background:transparent}
 html[data-paper-tone=dark] .book-site {--ink:#edf6ed;--text:var(--ink)}
 html[data-paper-tone=dark] .book-site :is(#home h1,.desktop-shortcuts button,.tray-clock){color:#f4f6eb;text-shadow:0 1px 3px #071512}
 html[data-paper-tone=dark] .book-site #home h1 span{color:#e7ad73}
 html[data-paper-tone=dark] .book-site :is(.desk-byline,.desk-role){color:#dce7df}
 
 html[data-paper-tone=dark] .desktop-shortcuts button:hover{background:#b6d6be22;border-color:#86998c}
-@media(max-width:680px){
-  .book-site.pixel-site{background-position:65% center}
-  html[data-paper-tone=dark] .book-site.pixel-site{background-image:linear-gradient(90deg,#06101899,transparent 82%),var(--system-wallpaper)}
-  html[data-paper-tone=light] .book-site.pixel-site{background-image:linear-gradient(90deg,#fbf6eb99,transparent 82%),var(--system-wallpaper)}
-}
+@media(max-width:680px){.season-background{background-position:58% center}}
 
 .book-site .desktop-shortcuts button,
 .desk-byline {
@@ -163,7 +157,7 @@ html[data-paper-tone=dark] .desktop-bio { --team-ink: #8cf0a8; }
   width:100%;min-width:0;min-height:92px;padding:7px 3px;gap:5px;
   align-content:center;justify-items:center;line-height:1.2;text-align:center;border-radius:6px;
 }
-.book-site {--glyph-ink:#14565d;--icon-ink:#302c38;--icon-halo:#fffcf4}
+.book-site {--glyph-ink:var(--season-accent,#14565d);--icon-ink:var(--season-ink,#302c38);--icon-halo:var(--season-halo,#fffcf4)}
 html[data-paper-tone=dark] .book-site {--glyph-ink:#a8e8d8;--icon-ink:#faf5e9;--icon-halo:#19151b}
 .desktop-glyph {
   display:block;flex:none;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
@@ -181,6 +175,7 @@ html[data-paper-tone=dark] .book-site .desktop-shortcuts button:is(:hover,:focus
 }
 .desktop-shortcuts .desktop-glyph,.desk-toolbar .tray-art,.music-launch .desktop-glyph {color:var(--glyph-ink)}
 .desktop-glyph.shortcut-icon {width:72px;height:72px}
+.desktop-shortcuts button[data-icon="messages"] .desktop-glyph.shortcut-icon{transform:scale(1.55)}
 .desktop-shortcuts button[data-icon="ctf"] .desktop-glyph,.desktop-shortcuts button[data-icon="tryhackme"] .desktop-glyph {image-rendering:auto;border-radius:0;background:transparent;outline:0;box-shadow:none}
 .desktop-shortcuts button[data-icon="tryhackme"] .desktop-glyph {filter:drop-shadow(0 1px 1px #f4f0e6)}
 .desktop-glyph.chapter-icon {width:36px;height:36px}

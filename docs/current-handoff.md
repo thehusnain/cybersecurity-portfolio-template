@@ -29,7 +29,7 @@ Inspect each checkout separately with `git -C frontend status --short` and `git 
 | INBOX_API_URL | Frontend server | Local API origin or the Render HTTPS origin. The last known deployed API origin is https://portfolio-backend-c34z.onrender.com |
 | MONGODB_URI, MONGODB_DB | Backend | Atlas credentials and database name |
 | PORTFOLIO_ADMIN_PASSWORD | Backend | Password for the owner account, sheriff |
-| PORTFOLIO_VISIT_KEY | Both servers | Matching secret for forwarding opted-in visitor IPs |
+| PORTFOLIO_VISIT_KEY | Both servers | Matching secret for authenticating anonymous visit-count requests |
 | RESEND_API_KEY, CONTACT_FROM_EMAIL | Backend | Optional owner notifications via Resend with a verified sender |
 
 The local files are `frontend/.env.local` and `backend/.env`. Example files contain the variable names. Keep actual credentials in the local files or hosting dashboards. Render and Vercel do not inherit the local files.
@@ -58,7 +58,7 @@ The main route in `src/app/page.tsx` composes PortfolioContent, SplashEntry, and
 
 - **Inbox.** The browser posts to the same-origin frontend route. The server proxy forwards to Render or the local API. backend/src/messages.ts validates the fields. store.ts saves to Atlas, deduplicates retries by request ID and rate-limits submissions. The owner reads the full message in the authenticated Inbox. SQLite is available for disposable local testing; the owner chose Atlas for the normal preview.
 - **Notification.** A saved message queues an alert to husnain.offsec@gmail.com. notifications.ts sends a notification without the message body or visitor details. The worker checks while the service runs, with failed claims eligible for retry after five minutes. Inbox saves succeed independently of the provider. Provider idempotency keys protect repeated delivery attempts.
-- **Owner desk.** The unlisted /sh3!ff-c0ntr0l route proxies to backend/src/admin.ts and dashboard.ts. Sign in as sheriff with PORTFOLIO_ADMIN_PASSWORD (use the value inside any enclosing quotes in the local file). Successful sign-in issues a four-hour HttpOnly session cookie. The dashboard covers status, inbox/archive, projects, achievements, and visitor logs.
+- **Owner desk.** The unlisted /sh3!ff-c0ntr0l route proxies to backend/src/admin.ts and dashboard.ts. Sign in as sheriff with PORTFOLIO_ADMIN_PASSWORD (use the value inside any enclosing quotes in the local file). Successful sign-in issues a four-hour HttpOnly session cookie. The dashboard covers status, inbox/archive, projects, achievements, and anonymous visitor totals.
 - **Public content and logs.** The public catalog endpoint supplies project and achievement edits. Visitor logging requires the owner’s switch and a visitor’s explicit consent. The Vercel server forwards the platform-reported IP to Render using the shared key. The backend retains visit timestamps and IPs for seven days. Sensitive values should never appear in browser code, commits, screenshots, or handoff notes.
 
 ## Verification and remaining integration work

@@ -1,0 +1,44 @@
+.book-site.pixel-site{position:relative;isolation:isolate}
+.season-background{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#ebe8df center / cover no-repeat;image-rendering:pixelated}
+.season-background:not([data-season]){image-rendering:auto}
+.season-background[data-season]{background-position:center;background-size:cover}
+.wallpaper-web-anchor{position:absolute;width:11px;height:11px;border:1px solid #83f0bd;border-radius:50%;opacity:0;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #83f0bd26,0 0 12px #83f0bd9c}
+.wallpaper-web-anchor::before,.wallpaper-web-anchor::after{position:absolute;content:"";background:#b4ffda;opacity:.72}
+.wallpaper-web-anchor::before{top:4px;left:-4px;width:17px;height:1px}
+.wallpaper-web-anchor::after{top:-4px;left:4px;width:1px;height:17px}
+.season-background[data-season=spring] .wallpaper-web-anchor{border-color:#f6b9d1;box-shadow:0 0 0 3px #f6b9d126,0 0 12px #f6b9d17a}
+.season-background[data-season=spring] .wallpaper-web-anchor::before,.season-background[data-season=spring] .wallpaper-web-anchor::after{background:#ffe5ef}
+.season-background[data-season=summer] .wallpaper-web-anchor{border-color:#9ee5f2;box-shadow:0 0 0 3px #9ee5f226,0 0 12px #9ee5f27a}
+.season-background[data-season=summer] .wallpaper-web-anchor::before,.season-background[data-season=summer] .wallpaper-web-anchor::after{background:#dcfbff}
+.season-background[data-season=autumn] .wallpaper-web-anchor{border-color:#ffe0a0;box-shadow:0 0 0 3px #ffe0a026,0 0 12px #ffe0a07a}
+.season-background[data-season=autumn] .wallpaper-web-anchor::before,.season-background[data-season=autumn] .wallpaper-web-anchor::after{background:#fff0c8}
+.season-background[data-season=winter] .wallpaper-web-anchor{border-color:#c5eaff;box-shadow:0 0 0 3px #c5eaff26,0 0 12px #c5eaff8c}
+.season-background[data-season=winter] .wallpaper-web-anchor::before,.season-background[data-season=winter] .wallpaper-web-anchor::after{background:#e5f6ff}
+html[data-season] .book-site .desktop-shortcuts button,
+html[data-season] .book-site .desktop-dock :is(.dock-icon,.music-launch),
+html[data-season] .book-site .desk-toolbar :is(.tray-icon,.tray-clock,.tray-label,.tray-date){
+  color:var(--icon-ink);
+  text-shadow:0 1px 2px var(--icon-halo),0 0 6px var(--icon-halo);
+}
+html[data-season=winter] .book-site .desktop-shortcuts button,
+html[data-season=winter] .book-site .desktop-dock :is(.dock-icon,.music-launch),
+html[data-season=winter] .book-site .desk-toolbar :is(.tray-icon,.tray-clock,.tray-label,.tray-date){
+  color:#f6f8ff;
+  text-shadow:0 1px 3px #070e1ef2,0 0 8px #070e1ecc;
+}
+html[data-season=winter] .book-site .desktop-shortcuts button[data-icon=tryhackme] .desktop-glyph{
+  filter:brightness(0) invert(.95) drop-shadow(0 1px 3px #070e1ee6);
+}
+html[data-season=winter] .book-site .desktop-shortcuts button[data-icon=projects] .desktop-glyph,
+html[data-season=winter] .book-site .desk-toolbar .tray-art:is([data-icon=weather],[data-icon=volume]) .desktop-glyph{
+  filter:drop-shadow(0 0 2px #f4f8ffeb) drop-shadow(0 1px 4px #070e1ee6);
+}
+html[data-season=winter] .book-site .desktop-dock .desktop-glyph{
+  filter:drop-shadow(0 0 2px #f2f7ff99) drop-shadow(0 2px 4px #070e1ed9);
+}
+.theme-reset{display:block;margin-top:.65rem;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.season-choices .paper-sample{background-size:cover;background-position:center}
+@media(max-width:680px){
+  .season-background[data-season]{background-position:66% center}
+  .season-background:not([data-season]){background-position:72% center}
+}

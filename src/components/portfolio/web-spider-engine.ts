@@ -17,10 +17,10 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   const photo=new Image();photo.src='/assets/spider/jumping-spider.png';
   let W=innerWidth,H=innerHeight,K=.16,dpr=1,raf=0,last=performance.now(),clock=0,loaded=false,disposed=false,active=true;
   let px=W*.7,py=H*.6,fx=px,fy=py,fh=0,inside=false,overControl=false,coarseInput=false,lastMove=0,landed=0,flyAlpha=0;
-  let x=W*.82,y=-120,heading=Math.PI/2,vx=0,vy=0,sway=0,quiet=0,sleep=0,jumpHeight=0,landing=0,intro=true,lastAttach=0;
+  let x=Math.max(90,W-627*K-28),y=-900*K,heading=Math.PI/2,vx=0,vy=0,sway=0,quiet=0,sleep=0,jumpHeight=0,landing=0,intro=true,lastAttach=0;
   let lastAnchor:V|null=null;
   let jump:{start:V;end:V;t:number;duration:number;height:number}|null=null;
-  const introStart=performance.now();
+  let introProgress=0;
   let ropes:Rope[]=[],drops:Drop[]=[],anchors:V[]=[],legs:Leg[]=[],holdTimer:ReturnType<typeof setTimeout>|undefined,lastTap=0;
   const body=makeCanvas(1254,1254),head=makeCanvas(1254,1254),spider=makeCanvas(500,500);
   const listeners:(()=>void)[]=[];
@@ -50,7 +50,8 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
       const path=coords.map(([xx,yy])=>point(side?1254-xx:xx,yy)),rig=makeStrip(path),hip=bodyPoint(path[0]),rest=bodyPoint(path[2]);let {a,b}=rig;
       const reach=dist(hip,rest);if(a+b<1.15*reach){const ratio=1.15*reach/(a+b);a*=ratio;b*=ratio;}
       const foot=world(rest);legs.push({hip,rest,a,b,side:side?1:-1,group:(i+side)%2,foot,from:{...foot},to:{...foot},step:1,duration:.15,strip:rig.strip,split:rig.split});
-    });loaded=true;canvas.dataset.ready='true';
+    });
+    x=Math.max(90,W-627*K-28);y=-900*K;heading=Math.PI/2;loaded=true;canvas.dataset.ready='true';
   };
   type LetterAnchor={position:V;range:Range;inkX:number;inkY:number};
   let letters:LetterAnchor[]=[];
@@ -66,7 +67,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=`${W}px`;canvas.style.height=`${H}px`;
     ropes=[];lastAnchor=null;canvas.dataset.threads='0';
     const t=clamp(W/H<1?clamp(W/480,.78,1.1):H<560?Math.max(.68,H/620):Math.min(W/1440,H/810),.6,1.25);K=1.3*t*.12;
-    if(!intro){x=clamp(x,90,W-90);y=clamp(y,80,H-80);}else{x=W*.82;}
+    if(!intro){x=clamp(x,90,W-90);y=clamp(y,80,H-80);}
     sampleAnchors();
   };
   function sampleAnchors(){
@@ -104,7 +105,13 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
       }
     }
     placeLetters();
-    anchors=letters.map(letter=>letter.position);
+    anchors=[
+      ...letters.map(letter=>letter.position),
+      ...Array.from(document.querySelectorAll<HTMLElement>('[data-web-anchor]'),el=>{
+        const box=el.getBoundingClientRect();
+        return point(box.left+box.width/2,box.top+box.height/2);
+      })
+    ];
     canvas.dataset.anchors=String(anchors.length);
   }
   const rope=(a:V,b:V)=>{
@@ -135,11 +142,13 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   listen(window,'resize',resize,{passive:true});
   listen(window,'scroll',placeLetters,{passive:true});
   const copy=document.querySelector('.desk-copy');
-  const anchorObserver=copy?new MutationObserver(()=>{
+  const background=document.querySelector('.season-background');
+  const anchorObserver=new MutationObserver(()=>{
     if(anchorTimer)clearTimeout(anchorTimer);
     anchorTimer=setTimeout(sampleAnchors,260);
-  }):null;
-  anchorObserver?.observe(copy!,{subtree:true,childList:true,characterData:true});
+  });
+  if(copy)anchorObserver.observe(copy,{subtree:true,childList:true,characterData:true});
+  if(background)anchorObserver.observe(background,{attributes:true,attributeFilter:['data-season'],childList:true});
   listen(window,'pointerdown',((e:PointerEvent)=>{coarseInput=e.pointerType==='touch';if(!coarseInput||(e.target as Element).closest(CONTROL))return;px=fx=e.clientX;py=fy=e.clientY;inside=true;overControl=false;lastMove=clock;if(clock-lastTap<.35)pounce();lastTap=clock;holdTimer=setTimeout(()=>{clear();navigator.vibrate?.(30);},650);}) as EventListener,{passive:true});
   const endHold=()=>{if(holdTimer)clearTimeout(holdTimer);};listen(window,'pointerup',endHold);listen(window,'pointercancel',endHold);listen(window,'touchmove',endHold,{passive:true});
   listen(document,'visibilitychange',()=>{active=!document.hidden;last=performance.now();});
@@ -184,7 +193,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     }
     g.globalAlpha=1;
     const spinner=world(point(-450,0));
-    const origin=intro?point(x,-2):lastAnchor;
+    const origin=intro?point(x,0):lastAnchor;
     if(origin){
       const length=dist(origin,spinner);
       g.globalAlpha=intro?1:.8;
@@ -233,7 +242,12 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
       fx+=((px+Math.sin(clock*23.1)*2.2*(1-landed))-fx)*follow;fy+=((py+Math.sin(clock*29.3+.7)*2.2*(1-landed))-fy)*follow;
       if(dist(old,point(fx,fy))/dt>60)fh=Math.atan2(fy-old.y,fx-old.x);
       const previous=point(x,y),oldHeading=heading;
-      if(intro){const u=(now-introStart)/1000-3,v=clamp(u/2.3),drop=1-(1-v)**2.4;y=mix(-760*K,H*.43,drop);x=W*(W<821?.72:.82)+(u>2.3?Math.sin((u-2.3)*1.8)*8*Math.exp(-(u-2.3)*.5):0);if(u>2.3)y+=14*Math.exp(-(u-2.3)*3.2)*Math.sin((u-2.3)*6.5);if(u>3.6){intro=false;landing=1;vibrate(point(x,y),140,2);canvas.dataset.state='following';}}
+      if(intro){
+        introProgress=clamp(introProgress+dt/1.7);
+        const ease=1-(1-introProgress)**3;
+        x=Math.max(90,W-627*K-28);y=mix(-900*K,H*.43,ease);
+        if(introProgress===1){intro=false;landing=1;vibrate(point(x,y),140,2);canvas.dataset.state='following';}
+      }
       else if(jump){jump.t+=dt;const t=clamp(jump.t/jump.duration),e=t<.5?2*t*t:1-(-2*t+2)**2/2;x=mix(jump.start.x,jump.end.x,e);y=mix(jump.start.y,jump.end.y,e);jumpHeight=Math.sin(t*Math.PI)*jump.height;if(t===1){jump=null;jumpHeight=0;landing=1;vibrate(point(x,y),140,3);canvas.dataset.state='following';}}
       else if(inside&&!overControl){const distance=Math.hypot(fx-x,fy-y),angle=Math.atan2(fy-y,fx-x),delta=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading));heading+=delta*(1-Math.exp(-8*dt));const speed=Math.min(760,Math.max(0,(distance-560*K)*4)),e=1-Math.exp(-10*dt);vx=mix(vx,Math.cos(angle)*speed,e);vy=mix(vy,Math.sin(angle)*speed,e);x=clamp(x+vx*dt,10,W-10);y=clamp(y+vy*dt,10,H-10);}
       else{vx*=Math.exp(-10*dt);vy*=Math.exp(-10*dt);}
@@ -260,5 +274,5 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     raf=requestAnimationFrame(frame);
   };
   resize();void document.fonts.ready.then(()=>{if(!disposed)resize()});raf=requestAnimationFrame(frame);
-  return()=>{disposed=true;cancelAnimationFrame(raf);if(holdTimer)clearTimeout(holdTimer);if(anchorTimer)clearTimeout(anchorTimer);anchorObserver?.disconnect();photo.onload=null;listeners.forEach(fn=>fn());ctx.clearRect(0,0,canvas.width,canvas.height);};
+  return()=>{disposed=true;cancelAnimationFrame(raf);if(holdTimer)clearTimeout(holdTimer);if(anchorTimer)clearTimeout(anchorTimer);anchorObserver.disconnect();photo.onload=null;listeners.forEach(fn=>fn());ctx.clearRect(0,0,canvas.width,canvas.height);};
 }

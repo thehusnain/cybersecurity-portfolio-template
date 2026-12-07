@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ArrowDownToLine, ArrowUpRight, Camera, House, Mic, Search, Sparkles} from 'lucide-react';
 import {Howl} from 'howler';
-import {FaDiscord,FaEnvelope,FaGithub,FaInstagram,FaLinkedinIn,FaTelegramPlane} from 'react-icons/fa';
+import {FaDiscord,FaGithub,FaInstagram,FaLinkedinIn,FaTelegramPlane} from 'react-icons/fa';
 import {SiTryhackme} from 'react-icons/si';
 import {DesktopGlyph} from './DesktopGlyph';
 import {certificates, ctfs, deferredPlacementCertificateTitles, internships} from './data';
@@ -21,7 +21,6 @@ type Destination = typeof records[number]['id'];
 
 const socialLinks=[
   {id:'linkedin',name:'LinkedIn',detail:'Connect with Husnain professionally.',href:'https://www.linkedin.com/in/thehusnainfiaz/',Icon:FaLinkedinIn},
-  {id:'email',name:'Email',detail:'Get in touch with Husnain.',href:'mailto:husnain.offsec@gmail.com',Icon:FaEnvelope},
   {id:'github',name:'GitHub',detail:'Explore code and project work.',href:'https://github.com/thehusnain',Icon:FaGithub},
   {id:'tryhackme',name:'TryHackMe',detail:'Practice security labs and rooms.',href:'https://tryhackme.com/p/thehusnain',Icon:SiTryhackme},
   {id:'instagram',name:'Instagram',detail:'Follow @sheiff.offsec.',href:'https://www.instagram.com/sheiff.offsec/',Icon:FaInstagram},

@@ -20,5 +20,6 @@ export default function RootLayout({children}:{children:React.ReactNode}) {
     <style>{`@font-face{font-family:'Westfalia Web';src:${fontSource};font-style:normal;font-weight:100 900;font-display:swap}`}</style>
     <link rel="preload" href={fontUrl ?? '/fonts/caveat-brush/caveat-brush.woff2'} as="font" type={'font/'+(extension ?? 'woff2')} crossOrigin="anonymous"/>
     <link rel="preload" as="image" href="/assets/desktop/splash-shield.png"/>
+    <link rel="preload" as="image" href="/assets/desktop/wallpapers/luminous-cyber-security-pixel-wall.webp" fetchPriority="high"/>
   </head><body>{children}<Script src="/assets/desktop/firefly-pointer.js" strategy="afterInteractive"/></body></html>;
 }

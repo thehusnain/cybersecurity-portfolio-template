@@ -1,4 +1,4 @@
-button.splash-entry,.splash-privacy{--splash-surface:#d9f1e7;--splash-ink:#164c4b;--splash-muted:#49635e;--splash-pixel-pattern:repeating-conic-gradient(from 90deg,rgba(168,232,216,.4) 0 25%,transparent 0 50%),linear-gradient(rgba(20,86,93,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(20,86,93,.08) 1px,transparent 1px)}
+button.splash-entry{--splash-surface:#d9f1e7;--splash-ink:#164c4b;--splash-muted:#49635e;--splash-pixel-pattern:repeating-conic-gradient(from 90deg,rgba(168,232,216,.4) 0 25%,transparent 0 50%),linear-gradient(rgba(20,86,93,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(20,86,93,.08) 1px,transparent 1px)}
 button.splash-entry{position:fixed;inset:0;z-index:1000;width:100%;height:100%;margin:0;padding:16px;border:0;border-radius:0;background-color:var(--splash-surface);background-image:var(--splash-pixel-pattern);background-size:48px 48px,24px 24px,24px 24px;color:var(--splash-ink);cursor:pointer;display:grid;place-items:center;text-align:center;opacity:1;overflow:hidden;transition:opacity .65s ease}
 button.splash-entry[data-leaving=true]{opacity:0;pointer-events:none}
 
@@ -11,5 +11,3 @@ button.splash-entry[data-leaving=true]{opacity:0;pointer-events:none}
 .splash-entry:focus-visible .splash-hint{text-decoration:underline;text-underline-offset:4px}
 @keyframes splash-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.splash-orbit::before{animation:none}.splash-entry{transition:none!important}}
-
-.splash-privacy{position:fixed;z-index:1001;bottom:20px;left:50%;transform:translateX(-50%);width:min(90vw,38rem);padding:8px;text-align:center;color:var(--splash-ink);background-color:var(--splash-surface);background-image:var(--splash-pixel-pattern);background-size:48px 48px,24px 24px,24px 24px;font:16px/1.4 var(--font-site)}

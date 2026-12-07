@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 const glyphs={
   about:'/assets/desktop/icons/about-me.png?v=1',
-  messages:'/assets/desktop/icons/messages-svgrepo-com.svg',
+  messages:'/assets/desktop/icons/message-svgrepo-com.svg',
   projects:'/assets/desktop/icons/projects-svgrepo.svg',
   ctf:'/assets/desktop/icons/ctf-transparent.png',
   internship:'/assets/desktop/icons/internships.png?v=1',

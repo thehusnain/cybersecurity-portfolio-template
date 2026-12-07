@@ -33,6 +33,7 @@ import {
   SiWireshark,
 } from 'react-icons/si';
 import {asset,type Evidence} from './data';
+import {MusicTrackMark,musicTracks} from './MusicTracks';
 import './about-journal.css';
 
 type JournalAchievement={
@@ -99,12 +100,6 @@ const achievements:JournalAchievement[]=[
   },
 ];
 
-const tracks=[
-  {title:'Packet Drift',file:'packet-drift',sub:'Pulse synth'},
-  {title:'Night Relay',file:'night-relay',sub:'Ambient lab'},
-  {title:'Desk Chimes',file:'desk-chimes',sub:'Focus chimes'},
-];
-
 const toolkit=[
   {id:'linux',name:'Linux',note:'Daily OS & bash labs',color:'#24292f',kind:'si' as const},
   {id:'burp',name:'Burp Suite',note:'Intercept & replay HTTP',color:'#ff6633',kind:'si' as const},
@@ -157,18 +152,18 @@ function Spread1Left({
   onTogglePlay:()=>void;
   onStepTrack:(delta:number)=>void;
 }){
-  const current=tracks[trackIndex];
+  const current=musicTracks[trackIndex];
   return <section className="journal-page journal-left" aria-label="About me">
     <PageHoles/>
     <div className="journal-scrap-top">
-      <span className="journal-dark-tag">About Me</span>
+      <span className="journal-dark-tag rooftop">About Me</span>
       <div className="journal-date-doodle">
         <span className="journal-date-text">Cyber alias · pwn!</span>
         <svg viewBox="0 0 48 22" aria-hidden="true"><path d="M3 10c14-8 25-6 37 5m-7-7 8 7-9 2"/></svg>
         <span className="journal-handle-stamp">@sheriff</span>
       </div>
-      <div className="journal-mini-player" aria-label="Journal background music">
-        <img src="/assets/desktop/icons/music-cd.svg" alt="" className="journal-mini-art" data-spinning={playing?'true':'false'}/>
+      <div className="journal-mini-player" aria-label="Journal music player">
+        <MusicTrackMark track={current} className="journal-mini-art" spinning={playing}/>
         <div className="journal-mini-meta">
           <strong title={current.title}>{current.title}</strong>
           <div className="journal-mini-controls">
@@ -184,7 +179,7 @@ function Spread1Left({
 
     <div className="journal-left-collage">
       <div className="journal-scrap journal-polaroid-wrap">
-        <figure className="journal-portrait-card">
+        <figure className="journal-portrait-card rooftop">
           <span className="journal-pin-badge" aria-hidden="true"><ShieldCheck/></span>
           <div className="journal-plaid-frame">
             <img src="/assets/desktop/husnain-pixel-portrait.png" alt="Pixel portrait of Husnain in his Fsociety hoodie"/>
@@ -201,7 +196,7 @@ function Spread1Left({
         </div>
       </div>
 
-      <article className="journal-scrap journal-bio-torn">
+      <article className="journal-scrap journal-bio-torn rooftop">
         <span className="journal-tape tape-top-right" aria-hidden="true"/>
         <h2 tabIndex={-1} ref={headingRef}>Hi, I’m <em>Husnain</em>.</h2>
         <p>
@@ -223,7 +218,7 @@ function Spread1Left({
     </svg>
 
     <div className="journal-left-bottom">
-      <div className="journal-scrap journal-mini-polaroid edu-card">
+      <div className="journal-scrap journal-mini-polaroid edu-card rooftop">
         <span className="journal-crest-badge edu" aria-hidden="true"><Terminal/></span>
         <div className="journal-mini-polaroid-img">
           <img src="/assets/desktop/journal-linux-lab.webp" alt="Lamplit Linux cybersecurity lab workstation with a terminal and penguin sticker"/>
@@ -244,7 +239,7 @@ function Spread1Left({
         </svg>
       </div>
 
-      <a className="journal-scrap journal-mini-polaroid ctf-card" href="https://fsocietypk.tech" target="_blank" rel="noreferrer">
+      <a className="journal-scrap journal-mini-polaroid ctf-card rooftop" href="https://fsocietypk.tech" target="_blank" rel="noreferrer">
         <span className="journal-crest-badge ctf" aria-hidden="true"><Flag/></span>
         <div className="journal-mini-polaroid-img alt">
           <img src="/assets/desktop/journal-ctf-crew.webp" alt="Capture the Flag squad desk with laptops, packet graphs, and a red CTF flag"/>
@@ -280,7 +275,7 @@ function Spread1Right({
     </svg>
 
     <div className="journal-right-hero">
-      <div className="journal-scrap journal-lab-photo">
+      <div className="journal-scrap journal-lab-photo rooftop">
         <span className="journal-paperclip" aria-hidden="true"/>
         <img src="/assets/desktop/journal-web-lab.webp" alt="Lamplit web lab desk with a browser and terminal open"/>
         <figcaption>From my web lab</figcaption>
@@ -291,19 +286,19 @@ function Spread1Right({
         <svg viewBox="0 0 64 42" aria-hidden="true"><path d="M58 6C38 4 22 14 10 31m-1-10-1 11 11-2"/></svg>
       </div>
 
-      <div className="journal-scrap journal-luggage-tag">
+      <div className="journal-scrap journal-luggage-tag rooftop">
         <span>How I study<br/>web security</span>
       </div>
     </div>
 
-    <div className="journal-scrap journal-torn-note">
+    <div className="journal-scrap journal-torn-note rooftop">
       <p>
         <strong>One click, one round trip:</strong> when I sign in, I pause the request in Burp Suite and trace the session cookie back to the server.
       </p>
     </div>
 
     <div className="journal-right-mosaic">
-      <div className="journal-scrap journal-vintage-frame">
+      <div className="journal-scrap journal-vintage-frame rooftop">
         <div className="journal-frame-inner">
           <div className="journal-route-strip" aria-label="Request flow: Browser to Burp Suite to Server">
             <span><Globe aria-hidden="true"/> Browser</span>
@@ -360,7 +355,7 @@ function Spread1Right({
           </p>
         </div>
 
-        <div className="journal-scrap journal-mascot-polaroid">
+        <div className="journal-scrap journal-mascot-polaroid rooftop">
           <span className="journal-tape tape-mini" aria-hidden="true"/>
           <img src="/assets/pixel/core.png" alt="Cybersecurity core pixel emblem"/>
           <span>CTF Mode · 2026</span>
@@ -409,7 +404,7 @@ function Spread2Left({inspect}:{inspect:(record:Evidence)=>void}){
     <div className="journal-s2-cluster-a">
       <button
         type="button"
-        className="journal-scrap journal-proof-polaroid tilt-left"
+        className="journal-scrap journal-proof-polaroid tilt-left rooftop"
         data-opening-sound
         onClick={()=>inspectItem(first)}
         aria-label={`Open ${first.kind}: ${first.title}`}
@@ -419,7 +414,7 @@ function Spread2Left({inspect}:{inspect:(record:Evidence)=>void}){
         <span className="journal-proof-caption"><ScanSearch aria-hidden="true"/> {first.kind}</span>
       </button>
 
-      <article className="journal-scrap journal-note-scrap note-blush">
+      <article className="journal-scrap journal-note-scrap note-blush rooftop">
         <div className="journal-rank-pill">
           <AwardIcon icon={first.icon}/>
           <span>{first.rank}<sup>{first.suffix}</sup> place</span>
@@ -459,7 +454,7 @@ function Spread2Left({inspect}:{inspect:(record:Evidence)=>void}){
     </div>
 
     <div className="journal-s2-cluster-b">
-      <article className="journal-scrap journal-note-scrap note-grid">
+      <article className="journal-scrap journal-note-scrap note-grid rooftop">
         <span className="journal-tape tape-corner" aria-hidden="true"/>
         <div className="journal-rank-pill sage">
           <AwardIcon icon={second.icon}/>
@@ -472,7 +467,7 @@ function Spread2Left({inspect}:{inspect:(record:Evidence)=>void}){
 
       <button
         type="button"
-        className="journal-scrap journal-proof-polaroid tilt-right"
+        className="journal-scrap journal-proof-polaroid tilt-right rooftop"
         data-opening-sound
         onClick={()=>inspectItem(second)}
         aria-label={`Open ${second.kind}: ${second.title}`}
@@ -557,7 +552,7 @@ function Spread2Right({inspect}:{inspect:(record:Evidence)=>void}){
     </div>
 
     <div className="journal-s2-cluster-c">
-      <article className="journal-scrap journal-vintage-card">
+      <article className="journal-scrap journal-vintage-card rooftop">
         <div className="journal-rank-pill maroon">
           <AwardIcon icon={third.icon}/>
           <span>{third.rank}<sup>{third.suffix}</sup> place</span>
@@ -569,7 +564,7 @@ function Spread2Right({inspect}:{inspect:(record:Evidence)=>void}){
 
       <button
         type="button"
-        className="journal-scrap journal-proof-polaroid tilt-right-strong"
+        className="journal-scrap journal-proof-polaroid tilt-right-strong rooftop"
         data-opening-sound
         onClick={()=>inspectItem(third)}
         aria-label={`Open ${third.kind}: ${third.title}`}
@@ -604,7 +599,7 @@ function Spread2Right({inspect}:{inspect:(record:Evidence)=>void}){
     <div className="journal-s2-cluster-d">
       <button
         type="button"
-        className="journal-scrap journal-proof-polaroid badge-card tilt-left-strong"
+        className="journal-scrap journal-proof-polaroid badge-card tilt-left-strong rooftop"
         data-opening-sound
         onClick={()=>inspectItem(fourth)}
         aria-label={`Open ${fourth.kind}: ${fourth.title}`}
@@ -614,7 +609,7 @@ function Spread2Right({inspect}:{inspect:(record:Evidence)=>void}){
         <span className="journal-proof-caption"><Bug aria-hidden="true"/> {fourth.kind}</span>
       </button>
 
-      <article className="journal-scrap journal-note-scrap note-kraft">
+      <article className="journal-scrap journal-note-scrap note-kraft rooftop">
         <div className="journal-rank-pill">
           <AwardIcon icon={fourth.icon}/>
           <span>{fourth.rank}<sup>{fourth.suffix}</sup> place</span>
@@ -653,7 +648,7 @@ function Spread2Right({inspect}:{inspect:(record:Evidence)=>void}){
   </section>;
 }
 
-export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
+export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evidence)=>void}){
   const [open,setOpen]=useState(false);
   const [leaf,setLeaf]=useState(1);
   const [compact,setCompact]=useState(false);
@@ -687,10 +682,12 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
     if(turnTimer.current!==null)clearTimeout(turnTimer.current);
   },[]);
 
+  useEffect(()=>{if(audioRef.current)audioRef.current.volume=volume},[volume,open]);
+
   function togglePlay(){
     const el=audioRef.current;
     if(!el)return;
-    const src='/assets/desktop/'+tracks[trackIndex].file+'.mp3';
+    const src='/musics/'+musicTracks[trackIndex].file+'.mp3';
     if(el.getAttribute('src')!==src)el.src=src;
     if(playing){
       el.pause();
@@ -700,11 +697,11 @@ export function AboutJournal({inspect}:{inspect:(record:Evidence)=>void}){
   }
 
   function stepTrack(delta:number){
-    const next=(trackIndex+delta+tracks.length)%tracks.length;
+    const next=(trackIndex+delta+musicTracks.length)%musicTracks.length;
     setTrackIndex(next);
     const el=audioRef.current;
     if(!el)return;
-    el.src='/assets/desktop/'+tracks[next].file+'.mp3';
+    el.src='/musics/'+musicTracks[next].file+'.mp3';
     if(playing)void el.play().catch(()=>{setPlaying(false)});
   }
 

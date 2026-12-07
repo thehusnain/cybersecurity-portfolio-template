@@ -86,6 +86,14 @@ export function MessageCipher(){
   const [output,setOutput]=useState('');
   const [busy,setBusy]=useState(false);
   const [feedback,setFeedback]=useState<Feedback|null>(null);
+  const dispatches=['MEET AT THE CLOCK TOWER','THE RAVEN CARRIES THE KEY','LOOK BENEATH THE THIRD STONE'];
+  const [dispatch,setDispatch]=useState(0);
+  function intercept(){
+    const nextShift=3+(dispatch*4)%22;
+    setAlgorithm('caesar');setShift(nextShift);setMode('decrypt');
+    setMessage(rotateLetters(dispatches[dispatch%dispatches.length],nextShift));
+    setOutput('');setFeedback(null);setDispatch(dispatch+1);
+  }
   const action=actionName(algorithm,mode);
   const actionProgress=algorithm==='base64'?(mode==='encrypt'?'Encoding':'Decoding'):(mode==='encrypt'?'Encrypting':'Decrypting');
   const sourceLabel=algorithm==='base64'?(mode==='encrypt'?'Source text':'Encoded text'):(mode==='encrypt'?'Message':'Ciphertext');
@@ -121,9 +129,9 @@ export function MessageCipher(){
     <header className="cipher-topbar">
       <div className="cipher-identity">
         <span className="cipher-emblem"><Binary size={22}/></span>
-        <div><small>CYBERSECURITY TOOLKIT · 01</small><h2>Message workbench</h2><p>Encrypt, decode, and inspect text in your browser.</p></div>
+        <div><h2>Dispatch decoder</h2><p>Intercept a coded dispatch or write your own.</p></div>
       </div>
-      <span className="cipher-local"><i/>LOCAL ONLY</span>
+      <button type="button" className="cipher-intercept" disabled={busy} onClick={intercept}>Intercept a dispatch ↗</button>
     </header>
 
     <div className="cipher-controls">
@@ -144,6 +152,10 @@ export function MessageCipher(){
       {algorithm==='caesar'&&<label className="cipher-shift" htmlFor="cipher-shift"><span>SHIFT <output>{shift}</output></span><input id="cipher-shift" disabled={busy} type="range" min="1" max="25" value={shift} onChange={event=>{setShift(Number(event.target.value));setOutput('');setFeedback(null)}}/></label>}
     </div>
 
+    {algorithm==='caesar'&&<div className="cipher-tape" aria-label={`Caesar alphabet shifted by ${shift}`}>
+      <span>Alphabet</span><code>ABCDEFGHIJKLMNOPQRSTUVWXYZ</code>
+      <span>Shift +{shift}</span><code key={shift}>{rotateLetters('ABCDEFGHIJKLMNOPQRSTUVWXYZ',shift)}</code>
+    </div>}
     <div className="cipher-panels" aria-busy={busy}>
       <section className="cipher-panel cipher-input-panel">
         <header><span><i/>SOURCE</span><button type="button" disabled={busy||(!message&&!output)} onClick={()=>{setMessage('');setOutput('');setFeedback(null)}}>Clear</button></header>

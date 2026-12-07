@@ -1,0 +1,33 @@
+.seasonal-fx-layer,.three-seasonal-layer,.winter-snow-layer{position:fixed;inset:0;z-index:0;width:100vw;height:100vh;overflow:hidden;pointer-events:none}
+.seasonal-fx-layer canvas,.three-seasonal-canvas{position:absolute!important;inset:0;display:block;width:100%!important;height:100%!important;pointer-events:none}
+.book-site{z-index:1}
+.book-site>.desk-toolbar,.book-site>.book-desktop{position:relative;z-index:1}
+
+.three-seasonal-layer.effects-test-effect-canvas,.seasonal-fx-layer.effects-test-effect-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.effects-test-effect-canvas canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+
+.book-site>.winter-snow-layer{z-index:45}
+.winter-snow-layer canvas{display:block;width:100%;height:100%}
+.book-site:has(.winter-snow-layer)>.desk-toolbar{z-index:3}
+.book-site:has(.winter-snow-layer)>.desk-toolbar:has([aria-expanded=true]){z-index:88}
+.season-drift{position:absolute;top:-32px;width:var(--size);height:var(--size);background:url('/assets/sprites/botanical-specimens.webp') 0 0 / 400% 300%;animation:season-drift var(--fall-time) var(--delay) linear infinite}
+@keyframes season-drift{
+  0%{transform:translate(-20px,0) rotate(-24deg)}
+  38%{transform:translate(42px,38vh) rotate(48deg) rotateY(52deg)}
+  72%{transform:translate(5px,77vh) rotate(-32deg) rotateY(146deg)}
+  100%{transform:translate(58px,calc(100vh + 55px)) rotate(51deg) rotateY(212deg)}
+}
+@media(prefers-reduced-motion:reduce){.season-drift{display:none}}
+.winter-snow-layer.effects-test-effect-canvas{position:absolute;width:100%;height:100%}
+.book-site>.desk-toolbar:has(.tray-season){z-index:100}
+.book-site:has(.winter-snow-layer)>.book-desktop{isolation:isolate}
+.three-seasonal-layer[data-season=summer] .season-drift:nth-child(4n){
+  width:4px;height:4px;border-radius:50%;background:#fff2a5;box-shadow:0 0 5px 2px #fff1a6aa;
+  top:calc(var(--size) * 2);animation:firefly-hover var(--fall-time) var(--delay) ease-in-out infinite alternate;
+}
+@keyframes firefly-hover{
+  0%{transform:translate(-22px,22vh);opacity:.18}
+  38%{transform:translate(25px,33vh);opacity:.88}
+  67%{transform:translate(8px,30vh);opacity:.24}
+  100%{transform:translate(46px,45vh);opacity:.92}
+}
