@@ -1,22 +1,15 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Local pixel and scrapbook artwork. */
-import {useEffect,useRef,useState} from 'react';
+import {createContext,useContext,useEffect,useId,useRef,useState} from 'react';
 import {
-  Award,
   Bug,
   Camera,
   ChevronLeft,
   ChevronRight,
-  Crosshair,
-  Flag,
-  Globe,
-  KeyRound,
-  Lock,
   Pause,
   Play,
   Radar,
   ScanSearch,
-  Shield,
   ShieldCheck,
   SkipBack,
   SkipForward,
@@ -33,7 +26,9 @@ import {
   SiWireshark,
 } from 'react-icons/si';
 import {asset,type Evidence} from './data';
+import {playMusic} from './music-playback';
 import {MusicTrackMark,musicTracks} from './MusicTracks';
+import {playPeelSound,unlockPeelSound} from './tape-peel-audio';
 import './about-journal.css';
 
 type JournalAchievement={
@@ -42,7 +37,6 @@ type JournalAchievement={
   suffix:string;
   title:string;
   meta:string;
-  story:string;
   kind:string;
   image:string;
   original?:string;
@@ -52,11 +46,10 @@ type JournalAchievement={
 const achievements:JournalAchievement[]=[
   {
     id:'campus',
-    rank:'02',
+    rank:'2',
     suffix:'nd',
     title:'Build for Campus Hackathon 2026',
     meta:'Fsociety · PAF-IAST × Timetablr · 26 Nov 2026',
-    story:'Second place for Fsociety at PAF-IAST × Timetablr.',
     kind:'Award certificate',
     image:'certificates/build-for-campus-2026.webp',
     original:'certificates/2nd - Husnain Fiaz (Fsociety).pdf',
@@ -64,11 +57,10 @@ const achievements:JournalAchievement[]=[
   },
   {
     id:'ignite',
-    rank:'04',
+    rank:'4',
     suffix:'th',
     title:'Digital Pakistan Cybersecurity Hackathon',
     meta:'Ignite · September 2026',
-    story:'Fourth place at Ignite’s cybersecurity hackathon; event photo saved.',
     kind:'Event photo',
     image:'achievements/ignite.png',
     original:'achievements/ignite.png',
@@ -76,11 +68,10 @@ const achievements:JournalAchievement[]=[
   },
   {
     id:'poctf',
-    rank:'07',
+    rank:'7',
     suffix:'th',
     title:'Pointer Overflow CTF 2026',
     meta:'Solo · 69 solves · Sep – Dec 2026',
-    story:'Solo participant and solver, recorded on the event certificate.',
     kind:'Solver certificate',
     image:'ctfs/pointer-overflow-2026-certificate.webp',
     original:'ctfs/POCTF-2026.pdf',
@@ -92,7 +83,6 @@ const achievements:JournalAchievement[]=[
     suffix:'th',
     title:'Hack4Bug CTF',
     meta:'Meoww Team · 2026',
-    story:'Meoww Team finished 13th; the player badge is the event proof.',
     kind:'Player badge',
     image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp',
     original:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp',
@@ -133,518 +123,350 @@ function AwardIcon({icon}:{icon:JournalAchievement['icon']}){
   }
 }
 
-function PageHoles(){
-  return <div className="journal-holes" aria-hidden="true">
-    {Array.from({length:6},(_,i)=><span key={i}/>)}
+function MusicSlip({trackIndex,playing,onTogglePlay,onStepTrack}:MusicProps){
+  const track=musicTracks[trackIndex];
+  return <div className="journal-mini-player" role="group" aria-label="Journal music player">
+    <MusicTrackMark track={track} className="journal-mini-art" spinning={playing}/>
+    <div className="journal-mini-meta">
+      <strong title={track.title}>{track.title}</strong>
+      <div className="journal-mini-controls">
+        <button type="button" data-opening-sound onClick={()=>onStepTrack(-1)} aria-label="Previous track"><SkipBack/></button>
+        <button type="button" data-opening-sound onClick={onTogglePlay} aria-label={playing?'Pause music':'Play music'}>{playing?<Pause/>:<Play/>}</button>
+        <button type="button" data-opening-sound onClick={()=>onStepTrack(1)} aria-label="Next track"><SkipForward/></button>
+      </div>
+    </div>
   </div>;
 }
 
-function Spread1Left({
-  headingRef,
-  trackIndex,
-  playing,
-  onTogglePlay,
-  onStepTrack,
-}:{
-  headingRef?:React.RefObject<HTMLHeadingElement|null>;
+type MusicProps={
   trackIndex:number;
   playing:boolean;
   onTogglePlay:()=>void;
   onStepTrack:(delta:number)=>void;
+};
+
+type Strip='left'|'right'|'center';
+const JournalVolume=createContext(0);
+type Pull={progress:number;tipX:number;tipY:number;fromLeft:boolean};
+
+function PeelStrip({strip,label,peeled,buttonRef,onPeel}:{
+  strip:Strip;label:string;peeled:boolean;buttonRef:(el:HTMLButtonElement|null)=>void;onPeel:()=>void;
 }){
-  const current=musicTracks[trackIndex];
-  return <section className="journal-page journal-left" aria-label="About me">
-    <PageHoles/>
-    <div className="journal-scrap-top">
-      <span className="journal-dark-tag rooftop">About Me</span>
-      <div className="journal-date-doodle">
-        <span className="journal-date-text">Cyber alias · pwn!</span>
-        <svg viewBox="0 0 48 22" aria-hidden="true"><path d="M3 10c14-8 25-6 37 5m-7-7 8 7-9 2"/></svg>
-        <span className="journal-handle-stamp">@sheriff</span>
-      </div>
-      <div className="journal-mini-player" aria-label="Journal music player">
-        <MusicTrackMark track={current} className="journal-mini-art" spinning={playing}/>
-        <div className="journal-mini-meta">
-          <strong title={current.title}>{current.title}</strong>
-          <div className="journal-mini-controls">
-            <button type="button" data-opening-sound onClick={()=>onStepTrack(-1)} aria-label="Previous track"><SkipBack/></button>
-            <button type="button" data-opening-sound onClick={onTogglePlay} aria-label={playing?'Pause music':'Play music'}>
-              {playing?<Pause/>:<Play/>}
-            </button>
-            <button type="button" data-opening-sound onClick={()=>onStepTrack(1)} aria-label="Next track"><SkipForward/></button>
-          </div>
-        </div>
-      </div>
-    </div>
+  const volume=useContext(JournalVolume);
+  const curlId=useId();
+  const [pull,setPull]=useState<Pull|null>(null);
+  const drawing=useRef<SVGSVGElement>(null);
+  const settleFrame=useRef(0);
+  useEffect(()=>()=>cancelAnimationFrame(settleFrame.current),[]);
+  const drag=useRef<{
+    id:number;startX:number;startY:number;distance:number;inverse:DOMMatrix;
+    fromLeft?:boolean;sounded:number;lastSound:number;
+  }|null>(null);
 
-    <div className="journal-left-collage">
-      <div className="journal-scrap journal-polaroid-wrap">
-        <figure className="journal-portrait-card rooftop">
-          <span className="journal-pin-badge" aria-hidden="true"><ShieldCheck/></span>
-          <div className="journal-plaid-frame">
-            <img src="/assets/desktop/husnain-pixel-portrait.png" alt="Pixel portrait of Husnain in his Fsociety hoodie"/>
-          </div>
-          <svg className="journal-flag" viewBox="0 0 30 30" aria-hidden="true">
-            <circle cx="15" cy="15" r="14" fill="#075134"/>
-            <path d="M16 6a9 9 0 1 0 8 13A8 8 0 0 1 16 6Z" fill="#fff9e9"/>
-            <path d="m21 6 .8 2.4h2.5l-2 1.5.7 2.4-2-1.5-2 1.5.8-2.4-2-1.5h2.5Z" fill="#fff9e9"/>
-          </svg>
-        </figure>
-        <div className="journal-country-arrow">
-          <svg viewBox="0 0 140 30" aria-hidden="true"><path d="M128 1c-1 13-17 21-48 25m8-1-8 1 2-8"/></svg>
-          <span>My home country: <strong>Pakistan</strong></span>
-        </div>
-      </div>
+  function advance(progress:number,tipX:number,tipY:number,fromLeft:boolean){
+    setPull({progress,tipX,tipY,fromLeft});
+    if(progress>=1){
+      drag.current=null;
+      onPeel();
+    }
+  }
 
-      <article className="journal-scrap journal-bio-torn rooftop">
-        <span className="journal-tape tape-top-right" aria-hidden="true"/>
-        <h2 tabIndex={-1} ref={headingRef}>Hi, I’m <em>Husnain</em>.</h2>
-        <p>
-          I’m a Computer Science student focused on cybersecurity and web security. I practise in my Linux lab and compete in CTFs with{' '}
-          <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer">Fsociety pk</a>.
-        </p>
-        <p className="journal-bio-sub">
-          I trace web requests, inspect packet captures, and document what I learn.
-        </p>
-        <span className="journal-tape tape-bottom-left" aria-hidden="true"/>
-      </article>
-    </div>
+  function move(e:React.PointerEvent<HTMLButtonElement>){
+    const gesture=drag.current;
+    if(!gesture||gesture.id!==e.pointerId)return;
+    const dx=e.clientX-gesture.startX;
+    const dy=e.clientY-gesture.startY;
+    // A small dead zone lets someone press the end and hold it still.
+    const progress=Math.max(0,Math.min(1,(Math.hypot(dx,dy)-3)/gesture.distance));
+    if(progress===0&&!pull)return;
+    const point=new DOMPoint(dx,dy,0,0).matrixTransform(gesture.inverse);
+    gesture.fromLeft??=point.x>=0;
+    if(progress-gesture.sounded>=.025||progress===1){
+      playPeelSound(gesture.sounded,progress,e.timeStamp-gesture.lastSound,volume);
+      gesture.sounded=progress;
+      gesture.lastSound=e.timeStamp;
+    }
+    advance(progress,(gesture.fromLeft?0:100)+point.x,15+point.y,gesture.fromLeft);
+  }
 
-    {/* Subtle scrapbook background doodles & embossed cyber stamp */}
-    <svg className="journal-sketch sketch-s1l-spark" viewBox="0 0 58 30" aria-hidden="true">
-      <path d="M6 16c9-8 18-8 27 0"/>
-      <path d="M40 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/>
-      <circle cx="14" cy="8" r="1.5" className="sketch-fill"/>
+  function settle(){
+    drag.current=null;
+    if(!pull||pull.progress>=1)return;
+    cancelAnimationFrame(settleFrame.current);
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      setPull(null);
+      return;
+    }
+    const start=performance.now();
+    const pose=pull;
+    const edge=pose.fromLeft?0:100;
+    function frame(now:number){
+      const remaining=Math.pow(1-Math.min(1,(now-start)/180),2);
+      setPull(remaining?{
+        progress:pose.progress*remaining,
+        tipX:edge+(pose.tipX-edge)*remaining,
+        tipY:15+(pose.tipY-15)*remaining,
+        fromLeft:pose.fromLeft,
+      }:null);
+      if(remaining)settleFrame.current=requestAnimationFrame(frame);
+    }
+    settleFrame.current=requestAnimationFrame(frame);
+  }
+
+  const fraction=pull?.progress??0;
+  const seam=(pull?.fromLeft?fraction:1-fraction)*100;
+  // Two curved edges give the lifted tape a crease and a visible paper back.
+  const tipX=pull?.tipX??seam;
+  const tipY=pull?.tipY??15;
+  const bendX=(seam+tipX)/2;
+  const bendY=Math.min(15,tipY)-18*Math.sin(fraction*Math.PI/2);
+  // Turn the free edge across the direction of travel, including vertical pulls.
+  // One unit of height in this wide viewBox is about half a horizontal unit.
+  const angle=Math.atan2((tipY-bendY)*.5,tipX-bendX);
+  const winding=tipX>=seam?1:-1;
+  const edgeX=Math.sin(angle)*5*winding;
+  const edgeY=-Math.cos(angle)*10*winding;
+  const flap=`M ${seam} 2 Q ${bendX} ${bendY-10} ${tipX+edgeX} ${tipY+edgeY}
+    L ${tipX-edgeX} ${tipY-edgeY} Q ${bendX} ${bendY+10} ${seam} 28 Z`;
+
+  return <button type="button" ref={buttonRef}
+    className={'journal-strip strip-'+strip} data-peeled={peeled} data-pulling={fraction>0}
+    style={{'--cut-left':(pull?.fromLeft?fraction*100:0)+'%','--cut-right':(pull&&!pull.fromLeft?fraction*100:0)+'%'} as React.CSSProperties}
+    aria-label={'Peel '+(strip==='center'?'':strip+' ')+'tape from '+label}
+    aria-describedby="journal-peel-instructions"
+    aria-disabled={peeled} tabIndex={peeled?-1:0}
+    onPointerDown={e=>{
+      if(!e.isPrimary||e.button!==0||peeled||drag.current)return;
+      const matrix=drawing.current?.getScreenCTM();
+      if(!matrix)return;
+      if(volume>0)unlockPeelSound();
+      cancelAnimationFrame(settleFrame.current);
+      setPull(null);
+      drag.current={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+        distance:Math.max(54,e.currentTarget.offsetWidth*1.4),inverse:matrix.inverse(),
+        sounded:0,lastSound:e.timeStamp};
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }}
+    onPointerMove={move}
+    onPointerUp={e=>{
+      if(drag.current?.id!==e.pointerId)return;
+      const {startX,startY,distance}=drag.current;
+      if(Math.hypot(e.clientX-startX,e.clientY-startY)>=distance+3)move(e);
+      else settle();
+    }}
+    onPointerCancel={settle} onLostPointerCapture={()=>{if(drag.current)settle()}}
+    onBlur={()=>{if(!peeled&&drag.current)settle()}}
+    onClick={e=>{
+      // Native keyboard and assistive activations have a zero click count.
+      if(e.detail!==0||peeled||drag.current)return;
+      if(volume>0)unlockPeelSound();
+      cancelAnimationFrame(settleFrame.current);
+      const next=Math.min(1,fraction+.25);
+      playPeelSound(fraction,next,140,volume);
+      advance(next,100-next*75,15-next*42,false);
+    }}
+  >
+    <span className="journal-tape-face" aria-hidden="true"/>
+    <svg ref={drawing} className="journal-tape-curl" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+      {fraction>0&&<><defs><linearGradient id={curlId} gradientUnits="userSpaceOnUse"
+        x1={seam} y1="15" x2={tipX} y2={tipY}>
+        <stop stopColor="#9e8b63"/><stop offset=".16" stopColor="#ebe1c7"/>
+        <stop offset=".45" stopColor="#f2e9d3"/><stop offset=".83" stopColor="#d0bf98"/>
+        <stop offset="1" stopColor="#e8ddbd"/>
+      </linearGradient></defs><path d={flap} fill={'url(#'+curlId+')'}/><path className="journal-tape-crease" d={'M '+seam+' 3 v24'}/></>}
     </svg>
+  </button>;
+}
 
-    <div className="journal-left-bottom">
-      <div className="journal-scrap journal-mini-polaroid edu-card rooftop">
-        <span className="journal-crest-badge edu" aria-hidden="true"><Terminal/></span>
-        <div className="journal-mini-polaroid-img">
-          <img src="/assets/desktop/journal-linux-lab.webp" alt="Lamplit Linux cybersecurity lab workstation with a terminal and penguin sticker"/>
-          <span className="journal-mini-badge">Linux Lab</span>
-        </div>
-        <strong>BSCS Student</strong>
-        <small>Govt. ANKS Degree College<br/>KTS</small>
-      </div>
+// The moving sheet carries its remaining fastener, so the second strip can be
+// peeled while the sheet hangs at an angle.
+function TapedPaper({className,label,children,single=false,underlay}:{
+  className:string;label:string;children:React.ReactNode;single?:boolean;underlay?:React.ReactNode;
+}){
+  const strips:Strip[]=single?['center']:['left','right'];
+  const [peeled,setPeeled]=useState<Strip[]>([]);
+  const fallen=peeled.length===strips.length;
+  const [mounting,setMounting]=useState(0);
+  const anchor=peeled[0]==='left'?'right':'left';
+  const buttons=useRef<Partial<Record<Strip,HTMLButtonElement|null>>>({});
 
-      <div className="journal-bridge-cluster">
-        <div className="journal-cyber-stamp" aria-hidden="true">
-          <ShieldCheck/>
-          <span>0x26</span>
-        </div>
-        <svg className="journal-dashed-bridge" viewBox="0 0 90 42" aria-hidden="true">
-          <path d="M4 28C24 6 42 36 62 18c8-7 15-8 22-4"/>
-          <path d="m77 10 8 4-6 6" className="solid-tip"/>
-        </svg>
-      </div>
+  useEffect(()=>{
+    if(!fallen)return;
+    const timer=window.setTimeout(()=>{
+      setMounting(count=>count+1);
+      setPeeled([]);
+    },1900);
+    return ()=>window.clearTimeout(timer);
+  },[fallen]);
 
-      <a className="journal-scrap journal-mini-polaroid ctf-card rooftop" href="https://fsocietypk.tech" target="_blank" rel="noreferrer">
-        <span className="journal-crest-badge ctf" aria-hidden="true"><Flag/></span>
-        <div className="journal-mini-polaroid-img alt">
-          <img src="/assets/desktop/journal-ctf-crew.webp" alt="Capture the Flag squad desk with laptops, packet graphs, and a red CTF flag"/>
-          <span className="journal-mini-badge">CTF Crew</span>
+  function peel(strip:Strip){
+    if(peeled.includes(strip))return;
+    setPeeled(current=>current.includes(strip)?current:[...current,strip]);
+    const other=strips.find(s=>s!==strip&&!peeled.includes(s));
+    if(other&&document.activeElement===buttons.current[strip])buttons.current[other]?.focus({preventScroll:true});
+  }
+
+  return <div className={'journal-mount '+className} data-hanging={!single&&peeled.length>0} data-anchor={anchor} data-fallen={fallen}>
+    {underlay&&<div className="journal-underprint" aria-hidden="true">{underlay}</div>}
+    <div key={mounting} className="journal-drop" data-returned={mounting>0}><div className="journal-hinge">
+      <div className="journal-mounted-content" inert={fallen}>{children}</div>
+      {strips.map(strip=><PeelStrip key={strip} strip={strip} label={label} peeled={peeled.includes(strip)}
+        buttonRef={el=>{buttons.current[strip]=el}} onPeel={()=>peel(strip)}/>)}
+    </div></div>
+  </div>;
+}
+
+function TerminalSketch(){
+  return <svg className="journal-drawing terminal-sketch" viewBox="0 0 170 53" aria-hidden="true">
+    <path d="m5 7 52-3 6 27-54 3z M10 11l42-3 4 19-43 3z M10 35l53-3 15 9-58 5L5 36z M8 39l12 9 58-5 M17 36l39-2 7 4-39 3z M20 16l4 3-4 3m8 0 8-1"/>
+    <path d="m63 24 9 1q7 0 6 8t8 7q8-2 5-10t6-8h11" strokeDasharray="2 3"/>
+    <path d="M110 19l19-1 1 9-20 1z M114 22h3m3-1h5 M132 23c5 0 8-3 10-7m-5 1 5-2 1 5"/>
+  </svg>;
+}
+
+function NetworkSketch(){
+  return <svg className="journal-drawing network-sketch" viewBox="0 0 174 56" aria-hidden="true">
+    <path d="m4 16 31-1 1 21-32 1z M6 20l26-1 M10 25l4 3-4 3m8-1h6 M16 38v4m-8 1 21-1"/>
+    <path d="m43 23 24-2m-5-3 6 3-4 4m5 5-25 2m4-3-5 3 5 3" strokeDasharray="3 2"/>
+    <path d="m76 11 23 2 2 26-25-2z M80 18l13 1m-13 5 8 1m-7 6 13 1 M103 25l26-1m-6-3 7 3-6 4"/>
+    <path d="m137 11 30 1-1 10h-30z M136 25h31l-1 10-31-1z M137 38l28 1-1 9-28-1z M140 16h4m-4 13h4m-4 14h4m13-26h5m-5 13h5m-6 13h5"/>
+  </svg>;
+}
+
+function FlagSketch(){
+  return <svg className="journal-drawing flag-sketch" viewBox="0 0 144 49" aria-hidden="true">
+    <path d="m6 34 19-12 22 7 22-14 25 9 21-12 23 9-23 15-21-8-22 14-24-9-21 11z M25 22l2 22m20-15 1 4m22-18 2 27m22-18v4m21-16v24" opacity=".55"/>
+    <path d="m31 32 6-2q15 11 27 0t18-5q9 4 15-3" strokeDasharray="2 3"/>
+    <path d="m99 25-1-21m1 1q7-4 13-1t11-1l-2 11q-5 3-11 0t-11 1 M96 26l6-2"/>
+  </svg>;
+}
+
+function CompassSketch(){
+  return <svg className="journal-drawing compass-sketch" viewBox="0 0 110 74" aria-hidden="true">
+    <g transform="rotate(12 52 37)">
+      <circle cx="52" cy="37" r="24" strokeDasharray="125 5 15 6"/>
+      <circle cx="52" cy="37" r="20.5" strokeWidth=".7"/>
+      <path d="m52 4 5 27 25 6-25 5-5 27-6-27-25-5 25-6z"/>
+      <path d="m52 4 0 33 5-6z M52 37l30 0-25 5z M52 37v32l-6-27z M52 37H21l25-6z" fill="currentColor" opacity=".65" stroke="none"/>
+      <path d="m33 18 14 9m23-9-10 13m10 25-12-11m-25 10 11-12" strokeWidth="1"/>
+      <circle cx="52" cy="37" r="2.4" fill="#f3eddb"/>
+    </g>
+    <path d="M4 51q7-9 20-5m61-28 12-4m-9 11 7-1" strokeDasharray="2 3"/>
+  </svg>;
+}
+
+function WebSketch(){
+  return <svg className="journal-drawing web-sketch" viewBox="0 0 105 74" aria-hidden="true">
+    <path d="M91 6 29 9m62-3L38 31m53-25L53 46M91 6 76 49m15-43 1 51"/>
+    <path d="M76 7q2 3 2 5 3 0 5 3 4-1 6 0l2 2 M59 8q4 4 4 11 7 0 9 7 8-2 12 1 5 1 8 5 M40 9q6 6 6 18 10 0 14 10 9-4 17 3 7-2 14 4"/>
+    <path d="M53 46q-3 4-4 11" strokeWidth=".8"/>
+    <g transform="rotate(16 48 61)">
+      <ellipse cx="48" cy="63" rx="3" ry="4.5" fill="currentColor"/>
+      <path d="m46 60-4-3-1-4m5 8-6-1-3-3m9 6-6 1-3 4m13-8 4-4v-3m-4 8 6-2 2-3m-8 7 6 1 3 4"/>
+    </g>
+  </svg>;
+}
+
+function Spread1Left({headingRef,...music}:MusicProps & {headingRef?:React.RefObject<HTMLHeadingElement|null>}){
+  return <section className="journal-page journal-left journal-profile" aria-label="About me">
+    <header className="journal-mast">
+      <span className="journal-ink-label">About me</span>
+      <span className="journal-alias">@sheriff</span>
+      <MusicSlip {...music}/>
+    </header>
+    <div className="journal-introduction">
+      <figure className="journal-portrait">
+        <div className="journal-photo-mat">
+          <div className="journal-portrait-window"><img draggable="false" src="/assets/desktop/husnain-pixel-portrait.png" alt="Husnain in his Fsociety hoodie"/></div>
+          <svg className="journal-flag" viewBox="0 0 30 30" aria-hidden="true"><path d="M16 5a10 10 0 1 0 9 15A9 9 0 0 1 16 5Z" fill="#fff8e6"/><path d="m22 6 1 2.6h2.7l-2.2 1.6.8 2.7-2.3-1.6-2.3 1.6.8-2.7-2.2-1.6h2.7Z" fill="#fff8e6"/></svg>
         </div>
-        <strong>Fsociety pk</strong>
-        <small>Cybersecurity &amp; CTF team</small>
+        <figcaption><svg viewBox="0 0 72 34" aria-hidden="true"><path d="M61 2c7 21-27 26-27 14 0-9 22-4 16 6-5 8-20 9-37 4m7-4-9 3 6 6"/></svg>From Pakistan</figcaption>
+      </figure>
+      <TapedPaper className="journal-bio" label="the bio note" underlay={<TerminalSketch/>}>
+        <div className="journal-bio-sheet">
+          <h2 tabIndex={-1} ref={headingRef}>Hi, I’m <em>Husnain.</em></h2>
+          <p>I’m a Computer Science student focused on cybersecurity and web security.</p>
+          <p>I inspect packet captures in my Linux lab, compete in CTFs with <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer">Fsociety pk</a>, and document what I learn.</p>
+        </div>
+      </TapedPaper>
+    </div>
+    <div className="journal-snapshots">
+      <figure className="journal-snapshot">
+        <div className="journal-print"><img src="/assets/desktop/journal-linux-lab.webp" alt="A lamplit Linux workstation"/><span>Linux lab</span></div>
+        <figcaption><strong>BSCS Student</strong>Govt. ANKS Degree College, KTS</figcaption>
+      </figure>
+      <svg className="journal-thread" viewBox="0 0 100 52" aria-hidden="true"><path d="M2 30c12 0 11 20 26 17S43 7 55 10c12 2 1 29-7 19-6-10 20-21 47-12"/></svg>
+      <a className="journal-snapshot" href="https://fsocietypk.tech" target="_blank" rel="noreferrer">
+        <div className="journal-print"><img src="/assets/desktop/journal-ctf-crew.webp" alt="The CTF crew’s desk"/><span>CTF crew</span></div>
+        <span className="journal-snapshot-caption"><strong>Fsociety pk ↗</strong>Cybersecurity &amp; CTF team</span>
       </a>
-
-      <span className="journal-margin-doodle left-doodle" aria-hidden="true"><KeyRound/></span>
     </div>
+    <div className="journal-profile-foot"><TerminalSketch/><CompassSketch/></div>
   </section>;
 }
 
-function Spread1Right({
-  activeTool,
-  onSelectTool,
-}:{
-  activeTool:string;
-  onSelectTool:(id:string)=>void;
-}){
-  const selectedTool=toolkit.find(t=>t.id===activeTool)??toolkit[1];
-  return <section className="journal-page journal-right journal-spread1-right" aria-label="Lab notes and toolkit">
-    <PageHoles/>
-    <div className="journal-grid-corner" aria-hidden="true"/>
-    <div className="journal-dot-corner" aria-hidden="true"/>
-    <span className="journal-margin-doodle right-top-doodle" aria-hidden="true"><Radar/></span>
-    <svg className="journal-sketch sketch-s1r-circuit" viewBox="0 0 60 36" aria-hidden="true">
-      <path d="M6 26h16l7-10h18"/>
-      <circle cx="6" cy="26" r="2.2"/>
-      <circle cx="50" cy="16" r="2.2"/>
-      <path d="M18 12l2 4 4 1-4 2-2 4-1-4-4-2 4-1 1-4Z"/>
-    </svg>
-
-    <div className="journal-right-hero">
-      <div className="journal-scrap journal-lab-photo rooftop">
-        <span className="journal-paperclip" aria-hidden="true"/>
-        <img src="/assets/desktop/journal-web-lab.webp" alt="Lamplit web lab desk with a browser and terminal open"/>
-        <figcaption>From my web lab</figcaption>
-      </div>
-
-      <div className="journal-lab-callout">
-        <span className="journal-kraft-badge">Web Lab · Burp &amp; Linux</span>
-        <svg viewBox="0 0 64 42" aria-hidden="true"><path d="M58 6C38 4 22 14 10 31m-1-10-1 11 11-2"/></svg>
-      </div>
-
-      <div className="journal-scrap journal-luggage-tag rooftop">
-        <span>How I study<br/>web security</span>
-      </div>
-    </div>
-
-    <div className="journal-scrap journal-torn-note rooftop">
-      <p>
-        <strong>One click, one round trip:</strong> when I sign in, I pause the request in Burp Suite and trace the session cookie back to the server.
-      </p>
-    </div>
-
-    <div className="journal-right-mosaic">
-      <div className="journal-scrap journal-vintage-frame rooftop">
-        <div className="journal-frame-inner">
-          <div className="journal-route-strip" aria-label="Request flow: Browser to Burp Suite to Server">
-            <span><Globe aria-hidden="true"/> Browser</span>
-            <svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 9c7-5 13-5 20 0m-4-4 5 4-5 3"/></svg>
-            <span><ScanSearch aria-hidden="true"/> Burp</span>
-            <svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 9c7-5 13-5 20 0m-4-4 5 4-5 3"/></svg>
-            <span><Lock aria-hidden="true"/> Server</span>
+function Spread1Right({activeTool,onSelectTool}:{activeTool:string;onSelectTool:(id:string)=>void}){
+  const selected=toolkit.find(t=>t.id===activeTool)??toolkit[1];
+  return <section className="journal-page journal-right journal-lab" aria-label="Lab notes and toolkit">
+    <figure className="journal-lab-figure">
+      <TapedPaper className="journal-lab-print" label="the lab photo" underlay={<NetworkSketch/>}>
+        <img draggable="false" src="/assets/desktop/journal-web-lab.webp" alt="A pixel illustration of Husnain’s web lab"/>
+        <span className="journal-ink-label">From my web lab</span>
+      </TapedPaper>
+      <figcaption><span className="journal-pencil-line" aria-hidden="true">↳</span> When I sign in, I pause the request in Burp Suite and trace the session cookie back to the server.</figcaption>
+    </figure>
+    <div className="journal-lab-bottom">
+      <section className="journal-experience">
+        <h2>Hands-on <em>security</em></h2>
+        <ul>
+          <li><ShieldCheck/><div><strong>Secured X Wave LLP</strong><small>Summer intern · Jul–Aug 2026</small></div></li>
+          <li><Bug/><div><strong>Secure Dev Labs</strong><small>Ethical hacking intern</small></div></li>
+          <li><Terminal/><div><strong>WebRekon &amp; VulnSpectra</strong><small>Recon &amp; security tooling</small></div></li>
+        </ul>
+        <NetworkSketch/>
+      </section>
+      <div className="journal-tools-column">
+        <section className="journal-tools">
+          <h3>My daily toolkit <span aria-hidden="true">↴</span></h3>
+          <div className="journal-tool-grid" role="group" aria-label="My daily toolkit">
+            {toolkit.map(tool=><button key={tool.id} type="button" aria-label={tool.name} aria-pressed={tool.id===selected.id}
+              title={tool.name} style={{'--tool-color':tool.color} as React.CSSProperties}
+              onFocus={()=>onSelectTool(tool.id)} onMouseEnter={()=>onSelectTool(tool.id)} onClick={()=>onSelectTool(tool.id)}><ToolkitGlyph id={tool.id}/></button>)}
           </div>
-          <ul className="journal-exp-list">
-            <li>
-              <ShieldCheck aria-hidden="true"/>
-              <div><strong>Secured X Wave LLP</strong><span>Summer Intern · Jul–Aug 2026</span></div>
-            </li>
-            <li>
-              <Bug aria-hidden="true"/>
-              <div><strong>Secure Dev Labs</strong><span>Ethical Hacking Intern</span></div>
-            </li>
-            <li>
-              <Terminal aria-hidden="true"/>
-              <div><strong>WebRekon &amp; VulnSpectra</strong><span>Recon &amp; security tooling</span></div>
-            </li>
-          </ul>
-        </div>
-        <span className="journal-ribbon-label">Hands-on Security</span>
-      </div>
-
-      <div className="journal-right-side-stack">
-        <div className="journal-toolkit-cluster">
-          <div className="journal-toolkit-head">
-            <span>My Daily Toolkit</span>
-            <svg viewBox="0 0 36 22" aria-hidden="true"><path d="M3 5c13-3 22 2 28 11m-7-1 8 2-1-8"/></svg>
-          </div>
-          <div className="journal-icon-cloud" role="list" aria-label="My daily toolkit">
-            {toolkit.map(tool=>(
-              <button
-                key={tool.id}
-                type="button"
-                role="listitem"
-                data-opening-sound
-                className="journal-tool-chip"
-                data-active={selectedTool.id===tool.id?'true':'false'}
-                style={{'--tool-color':tool.color} as React.CSSProperties}
-                onClick={()=>onSelectTool(tool.id)}
-                onMouseEnter={()=>onSelectTool(tool.id)}
-                aria-label={`${tool.name}: ${tool.note}`}
-                title={`${tool.name} — ${tool.note}`}
-              >
-                <ToolkitGlyph id={tool.id}/>
-              </button>
-            ))}
-          </div>
-          <p className="journal-tool-readout" aria-live="polite">
-            <strong>{selectedTool.name}:</strong> {selectedTool.note}
-          </p>
-        </div>
-
-        <div className="journal-scrap journal-mascot-polaroid rooftop">
-          <span className="journal-tape tape-mini" aria-hidden="true"/>
-          <img src="/assets/pixel/core.png" alt="Cybersecurity core pixel emblem"/>
-          <span>CTF Mode · 2026</span>
-        </div>
+          <p className="journal-tool-readout" aria-live="polite"><strong>{selected.name}</strong> · {selected.note}</p>
+        </section>
+        <div className="journal-core-stamp"><img src="/assets/pixel/core.png" alt=""/><span>CTF mode · 2026</span></div>
       </div>
     </div>
   </section>;
 }
 
-function Spread2Left({inspect}:{inspect:(record:Evidence)=>void}){
-  const first=achievements[0];
-  const second=achievements[1];
-  const inspectItem=(item:JournalAchievement)=>inspect({
-    title:item.title,
-    meta:`${item.kind} · ${item.meta}`,
-    image:item.image,
-    original:item.original,
-  });
-
-  return <section className="journal-page journal-left journal-spread2-left" aria-labelledby="journal-achievements-title">
-    <PageHoles/>
-
-    <div className="journal-scrap-top">
-      <span className="journal-dark-tag">Milestones</span>
-      <div className="journal-date-doodle">
-        <span className="journal-date-text">Collected · 2026</span>
-        <svg viewBox="0 0 48 22" aria-hidden="true"><path d="M3 12c14-9 26-7 37 4m-7-7 8 7-9 2"/></svg>
-        <span className="journal-handle-stamp">Verified</span>
-      </div>
-    </div>
-
-    <div className="journal-s2-heading-row">
-      <div className="journal-s2-heading">
-        <h2 id="journal-achievements-title">Achievements &amp; <em>awards</em></h2>
-        <span className="journal-s2-sub">Proofs pinned from competitions &amp; hackathons</span>
-      </div>
-      <svg className="journal-sketch sketch-s2l-shield" viewBox="0 0 76 54" aria-hidden="true">
-        <path d="M22 8c6 2 11 1 15-2 4 3 9 4 15 2 0 15-4 26-15 33C26 34 22 23 22 8Z"/>
-        <circle cx="37" cy="21" r="3.4"/>
-        <path d="M37 24.5v6.5"/>
-        <path d="M8 14c2-2 4-2 6 0M62 12l3 3m0-3-3 3"/>
-        <path d="M10 35c5-4 10-4 14 0" strokeDasharray="3 3"/>
-      </svg>
-    </div>
-
-    <div className="journal-s2-cluster-a">
-      <button
-        type="button"
-        className="journal-scrap journal-proof-polaroid tilt-left rooftop"
-        data-opening-sound
-        onClick={()=>inspectItem(first)}
-        aria-label={`Open ${first.kind}: ${first.title}`}
-      >
-        <span className="journal-tape tape-top-center" aria-hidden="true"/>
-        <img src={asset(first.image)} alt=""/>
-        <span className="journal-proof-caption"><ScanSearch aria-hidden="true"/> {first.kind}</span>
+function RecordPage({side,inspect}:{side:'left'|'right';inspect:(record:Evidence)=>void}){
+  const campus=side==='left';
+  const records=campus?achievements.slice(0,2):achievements.slice(2);
+  return <section className={'journal-page journal-'+side+' journal-records'} aria-label={campus?'Achievements and awards':'CTF and team records'}>
+    <header className="journal-record-heading">
+      <span className="journal-ink-label">{campus?'Milestones':'Competition log'}</span>
+      <span className="journal-record-year">2026</span>
+      <div className="journal-heading-art" aria-hidden="true">{campus?<CompassSketch/>:<WebSketch/>}</div>
+      <h2>{campus?<>Hackathon <em>awards</em></>:<>CTF <em>records</em></>}</h2>
+    </header>
+    {records.map((item,i)=><article className={'journal-record '+(i===0?'featured':'secondary')} key={item.id}>
+      <TapedPaper className="journal-proof-mount" label={item.title} single>
+      <button type="button" className={'journal-evidence print-'+item.id} data-opening-sound
+        onClick={()=>inspect({title:item.title,meta:item.kind+' · '+item.meta,image:item.image,original:item.original})}
+        aria-label={'Open '+item.kind+': '+item.title}>
+        <img src={asset(item.image)} alt=""/>
+        <span>{item.kind} <ScanSearch aria-hidden="true"/></span>
       </button>
-
-      <article className="journal-scrap journal-note-scrap note-blush rooftop">
-        <div className="journal-rank-pill">
-          <AwardIcon icon={first.icon}/>
-          <span>{first.rank}<sup>{first.suffix}</sup> place</span>
-        </div>
-        <h3>{first.title}</h3>
-        <p className="journal-note-meta">{first.meta}</p>
-        <p>{first.story}</p>
-      </article>
-    </div>
-
-    <div className="journal-s2-mid-band" aria-hidden="true">
-      <svg className="journal-sketch sketch-s2l-terminal" viewBox="0 0 84 56">
-        <rect x="6" y="8" width="58" height="38" rx="4"/>
-        <path d="M6 17h58"/>
-        <circle cx="12" cy="12.5" r="1.3" className="sketch-fill"/>
-        <circle cx="17" cy="12.5" r="1.3" className="sketch-fill"/>
-        <circle cx="22" cy="12.5" r="1.3" className="sketch-fill"/>
-        <path d="m14 25 5 4-5 4"/>
-        <path d="M23 33h14M14 39h28"/>
-        <circle cx="68" cy="36" r="8"/>
-        <path d="m74 42 6 6"/>
-      </svg>
-
-      <svg className="journal-s2-connector" viewBox="0 0 180 34">
-        <path d="M18 4c32 24 88 26 138 6"/>
-        <path d="m147 5 11 4-6 10" className="solid-tip"/>
-      </svg>
-
-      <svg className="journal-sketch sketch-s2l-lock" viewBox="0 0 78 54">
-        <path d="M21 23v-6c0-5.5 4-9.5 9-9.5s9 4 9 9.5v6"/>
-        <rect x="15" y="23" width="30" height="22" rx="4"/>
-        <circle cx="30" cy="32" r="2.6"/>
-        <path d="M30 34.8v4.5"/>
-        <path d="M51 16a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm5.5 5.5H72m-5 0v5m-5-5v3.5"/>
-        <path d="M7 18l3 2m-3 4 3-1"/>
-      </svg>
-    </div>
-
-    <div className="journal-s2-cluster-b">
-      <article className="journal-scrap journal-note-scrap note-grid rooftop">
-        <span className="journal-tape tape-corner" aria-hidden="true"/>
-        <div className="journal-rank-pill sage">
-          <AwardIcon icon={second.icon}/>
-          <span>{second.rank}<sup>{second.suffix}</sup> place</span>
-        </div>
-        <h3>{second.title}</h3>
-        <p className="journal-note-meta">{second.meta}</p>
-        <p>{second.story}</p>
-      </article>
-
-      <button
-        type="button"
-        className="journal-scrap journal-proof-polaroid tilt-right rooftop"
-        data-opening-sound
-        onClick={()=>inspectItem(second)}
-        aria-label={`Open ${second.kind}: ${second.title}`}
-      >
-        <span className="journal-paperclip" aria-hidden="true"/>
-        <img src={asset(second.image)} alt=""/>
-        <span className="journal-proof-caption"><Camera aria-hidden="true"/> {second.kind}</span>
-      </button>
-    </div>
-
-    <div className="journal-s2-bottom-doodles" aria-hidden="true">
-      <svg className="journal-sketch sketch-s2l-bug" viewBox="0 0 54 38">
-        <ellipse cx="27" cy="21" rx="8" ry="10"/>
-        <path d="M22 12c0-3 2.2-5 5-5s5 2 5 5"/>
-        <path d="M19 17h-7m7 5h-8m8 5h-6M35 17h7m-7 5h8m-8 5h6"/>
-        <path d="M23 7l-4-4M31 7l4-4M27 12v19"/>
-      </svg>
-      <svg className="journal-sketch sketch-s2l-packets" viewBox="0 0 112 36">
-        <rect x="6" y="10" width="20" height="15" rx="2"/>
-        <path d="M4 27h24"/>
-        <circle cx="56" cy="18" r="8"/>
-        <path d="M52 18h8m-4-4v8"/>
-        <rect x="86" y="7" width="18" height="22" rx="2"/>
-        <path d="M90 13h10M90 18h10M90 23h6"/>
-        <path d="M28 16c6-6 12-6 18 0" strokeDasharray="3 3"/>
-        <path d="m43 13 4 3-4 3"/>
-        <path d="M66 20c6 6 12 6 18 0" strokeDasharray="3 3"/>
-        <path d="m81 17 4 3-4 3"/>
-      </svg>
-      <svg className="journal-sketch sketch-s2l-cipher" viewBox="0 0 64 38">
-        <circle cx="22" cy="19" r="13"/>
-        <circle cx="22" cy="19" r="6"/>
-        <path d="M22 6v5M22 27v5M9 19h5M30 19h5M13 10l3.5 3.5M27.5 24.5L31 28"/>
-        <path d="M42 14h15M42 20h11M42 26h14" strokeDasharray="3 2"/>
-      </svg>
-    </div>
-  </section>;
-}
-
-function Spread2Right({inspect}:{inspect:(record:Evidence)=>void}){
-  const third=achievements[2];
-  const fourth=achievements[3];
-  const inspectItem=(item:JournalAchievement)=>inspect({
-    title:item.title,
-    meta:`${item.kind} · ${item.meta}`,
-    image:item.image,
-    original:item.original,
-  });
-
-  return <section className="journal-page journal-right journal-spread2-right" aria-label="CTF records and badges">
-    <PageHoles/>
-    <div className="journal-grid-corner" aria-hidden="true"/>
-
-    <div className="journal-s2-top-bar">
-      <div className="journal-route-strip wide" aria-label="Solve, compete, record it">
-        <span><Crosshair aria-hidden="true"/> Solve</span>
-        <svg viewBox="0 0 32 14" aria-hidden="true"><path d="M2 9c8-5 17-5 26 0m-4-4 5 4-5 3"/></svg>
-        <span><ShieldCheck aria-hidden="true"/> Compete</span>
-        <svg viewBox="0 0 32 14" aria-hidden="true"><path d="M2 9c8-5 17-5 26 0m-4-4 5 4-5 3"/></svg>
-        <span><Award aria-hidden="true"/> Record it</span>
+      </TapedPaper>
+      <div className="journal-record-copy">
+        <span className="journal-rank"><AwardIcon icon={item.icon}/>{item.rank}<sup>{item.suffix}</sup> place</span>
+        <h3>{item.title}</h3>
+        <p>{item.meta}</p>
       </div>
-
-      <div className="journal-scrap journal-stamp-sticker" aria-hidden="true">
-        <Flag/>
-        <span>69 Solves</span>
-      </div>
-    </div>
-
-    <div className="journal-s2-heading-row">
-      <div className="journal-s2-heading">
-        <h2>CTF &amp; team <em>records</em></h2>
-        <span className="journal-s2-sub">Solo &amp; squad runs saved with event badges</span>
-      </div>
-      <svg className="journal-sketch sketch-s2r-flag" viewBox="0 0 76 54" aria-hidden="true">
-        <path d="M18 46V10"/>
-        <path d="M18 12c11-4 20 5 32 0v18c-12 5-21-4-32 0"/>
-        <path d="M26 20h10M26 25h14"/>
-        <path d="M55 18c-2 0-3 1-3 3v3c0 1.5-1.5 2-2.5 2 1 0 2.5.5 2.5 2v3c0 2 1 3 3 3"/>
-        <path d="M64 18c2 0 3 1 3 3v3c0 1.5 1.5 2 2.5 2-1 0-2.5.5-2.5 2v3c0 2-1 3-3 3"/>
-        <path d="M12 46h12"/>
-      </svg>
-    </div>
-
-    <div className="journal-s2-cluster-c">
-      <article className="journal-scrap journal-vintage-card rooftop">
-        <div className="journal-rank-pill maroon">
-          <AwardIcon icon={third.icon}/>
-          <span>{third.rank}<sup>{third.suffix}</sup> place</span>
-        </div>
-        <h3>{third.title}</h3>
-        <p className="journal-note-meta">{third.meta}</p>
-        <p>{third.story}</p>
-      </article>
-
-      <button
-        type="button"
-        className="journal-scrap journal-proof-polaroid tilt-right-strong rooftop"
-        data-opening-sound
-        onClick={()=>inspectItem(third)}
-        aria-label={`Open ${third.kind}: ${third.title}`}
-      >
-        <span className="journal-tape tape-top-center" aria-hidden="true"/>
-        <img src={asset(third.image)} alt=""/>
-        <span className="journal-proof-caption"><Shield aria-hidden="true"/> {third.kind}</span>
-      </button>
-    </div>
-
-    <div className="journal-s2-mid-band right" aria-hidden="true">
-      <svg className="journal-sketch sketch-s2r-packets" viewBox="0 0 112 36">
-        <rect x="6" y="10" width="20" height="15" rx="2"/>
-        <path d="M4 27h24"/>
-        <circle cx="56" cy="18" r="8"/>
-        <path d="M52 18h8m-4-4v8"/>
-        <rect x="86" y="7" width="18" height="22" rx="2"/>
-        <path d="M90 13h10M90 18h10M90 23h6"/>
-        <path d="M28 16c6-6 12-6 18 0" strokeDasharray="3 3"/>
-        <path d="m43 13 4 3-4 3"/>
-        <path d="M66 20c6 6 12 6 18 0" strokeDasharray="3 3"/>
-        <path d="m81 17 4 3-4 3"/>
-      </svg>
-      <svg className="journal-sketch sketch-s2r-key" viewBox="0 0 74 34">
-        <circle cx="16" cy="17" r="7"/>
-        <circle cx="16" cy="17" r="2.5" className="sketch-fill"/>
-        <path d="M23 17h26m-7 0v6m-6-6v4.5"/>
-        <path d="M56 10l3 3m0-3-3 3M63 21l2 2m0-2-2 2"/>
-      </svg>
-    </div>
-
-    <div className="journal-s2-cluster-d">
-      <button
-        type="button"
-        className="journal-scrap journal-proof-polaroid badge-card tilt-left-strong rooftop"
-        data-opening-sound
-        onClick={()=>inspectItem(fourth)}
-        aria-label={`Open ${fourth.kind}: ${fourth.title}`}
-      >
-        <span className="journal-tape tape-mini" aria-hidden="true"/>
-        <img src={asset(fourth.image)} alt=""/>
-        <span className="journal-proof-caption"><Bug aria-hidden="true"/> {fourth.kind}</span>
-      </button>
-
-      <article className="journal-scrap journal-note-scrap note-kraft rooftop">
-        <div className="journal-rank-pill">
-          <AwardIcon icon={fourth.icon}/>
-          <span>{fourth.rank}<sup>{fourth.suffix}</sup> place</span>
-        </div>
-        <h3>{fourth.title}</h3>
-        <p className="journal-note-meta">{fourth.meta}</p>
-        <p>{fourth.story}</p>
-      </article>
-    </div>
-
-    <div className="journal-s2-bottom-bar">
-      <svg className="journal-sketch sketch-s2r-radar" viewBox="0 0 68 54" aria-hidden="true">
-        <circle cx="32" cy="27" r="20"/>
-        <circle cx="32" cy="27" r="12" strokeDasharray="3 3"/>
-        <circle cx="32" cy="27" r="4"/>
-        <path d="M32 7v40M12 27h40"/>
-        <path d="m32 27 14-12"/>
-        <circle cx="42" cy="18" r="2.2" className="sketch-fill"/>
-        <path d="M55 12l4-3m0 6 4 0"/>
-      </svg>
-
-      <div className="journal-s2-footer-hint">
-        <ScanSearch aria-hidden="true"/>
-        <span>Click any pinned polaroid to inspect the full proof</span>
-      </div>
-
-      <svg className="journal-sketch sketch-s2r-cookie" viewBox="0 0 74 52" aria-hidden="true">
-        <path d="M12 14h34a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4Z"/>
-        <path d="m10 17 19 13 19-13"/>
-        <path d="M54 11c4 0 7 3 7 7s-3 7-7 7-7-3-7-7"/>
-        <circle cx="57" cy="16" r="1.2" className="sketch-fill"/>
-        <circle cx="62" cy="20" r="1.2" className="sketch-fill"/>
-        <path d="M14 45h22" strokeDasharray="3 3"/>
-      </svg>
-    </div>
+    </article>)}
+    <footer className="journal-record-foot">{campus?<FlagSketch/>:<><NetworkSketch/><span><ScanSearch aria-hidden="true"/> Select a print to view the original</span></>}</footer>
   </section>;
 }
 
@@ -659,15 +481,20 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
   const [playing,setPlaying]=useState(false);
   const [activeTool,setActiveTool]=useState('burp');
 
+  const compactMode=useRef(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const audioRef=useRef<HTMLAudioElement>(null);
   const turnTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
 
   useEffect(()=>{
-    const media=window.matchMedia('(max-width: 700px)');
+    const media=window.matchMedia('(max-width: 700px), (max-height: 475px)');
     const sync=()=>{
+      if(media.matches===compactMode.current)return;
+      compactMode.current=media.matches;
+      if(turnTimer.current!==null)clearTimeout(turnTimer.current);
+      setTurning(false);
+      setLeaf(current=>media.matches?(current===1?1:3):(current<=2?1:2));
       setCompact(media.matches);
-      if(!media.matches)setLeaf(prev=>prev>2?2:prev);
     };
     sync();
     media.addEventListener('change',sync);
@@ -692,7 +519,7 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
     if(playing){
       el.pause();
     }else{
-      void el.play().catch(()=>{setPlaying(false)});
+      void playMusic(el).catch(()=>{setPlaying(false)});
     }
   }
 
@@ -702,7 +529,7 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
     const el=audioRef.current;
     if(!el)return;
     el.src='/musics/'+musicTracks[next].file+'.mp3';
-    if(playing)void el.play().catch(()=>{setPlaying(false)});
+    if(playing)void playMusic(el).catch(()=>{setPlaying(false)});
   }
 
   const activeLeaf=!compact&&leaf>2?2:leaf;
@@ -748,8 +575,8 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
     switch(slot){
       case 's1l': return <Spread1Left headingRef={heading} trackIndex={trackIndex} playing={playing} onTogglePlay={togglePlay} onStepTrack={stepTrack}/>;
       case 's1r': return <Spread1Right activeTool={activeTool} onSelectTool={setActiveTool}/>;
-      case 's2l': return <Spread2Left inspect={inspect}/>;
-      case 's2r': return <Spread2Right inspect={inspect}/>;
+      case 's2l': return <RecordPage side="left" inspect={inspect}/>;
+      case 's2r': return <RecordPage side="right" inspect={inspect}/>;
     }
   };
 
@@ -767,8 +594,10 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
 
   const compactSlot=(n:number):'s1l'|'s1r'|'s2l'|'s2r'=>n===1?'s1l':n===2?'s1r':n===3?'s2l':'s2r';
 
-  return <div className="journal-binder" data-leaf={activeLeaf} data-turn={turnDirection} data-turning={turning} data-compact={compact?'true':'false'}>
+  return <JournalVolume.Provider value={volume}><div className="journal-binder" data-leaf={activeLeaf} data-turn={turnDirection} data-turning={turning} data-compact={compact?'true':'false'}>
+    <span id="journal-peel-instructions" className="sr-only">Hold and drag to peel. With a keyboard, press Enter or Space four times.</span>
     <audio
+      data-portfolio-music="journal"
       ref={audioRef}
       preload="none"
       onPlaying={()=>setPlaying(true)}
@@ -822,7 +651,7 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
 
           {turning&&<div
             className={'journal-flip-leaf '+(turnDirection==='forward'?'is-forward':'is-back')}
-            aria-hidden="true"
+            aria-hidden="true" inert
             onAnimationEnd={e=>{
               if(e.target===e.currentTarget)finishTurnRef.current();
             }}
@@ -865,7 +694,7 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
           </div>
           {turning&&<div
             className={'journal-flip-leaf-mobile '+(turnDirection==='forward'?'is-forward':'is-back')}
-            aria-hidden="true"
+            aria-hidden="true" inert
             onAnimationEnd={e=>{
               if(e.target===e.currentTarget)finishTurnRef.current();
             }}
@@ -897,5 +726,5 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
         </>}
       </div>
     </div>
-  </div>;
+  </div></JournalVolume.Provider>;
 }

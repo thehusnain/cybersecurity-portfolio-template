@@ -1,6 +1,8 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Local evidence previews have matching original downloads. */
-import {useEffect,useRef,useState} from 'react';
+import {useDeskPreference,saveDeskPreference} from './desk-preferences';
+import {saveWallpaper,useDesktopWallpaper,type DesktopWallpaper} from './desktop-wallpapers';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {DesktopGlyph} from './DesktopGlyph';
 import {Accessibility,ArrowUpRight,Award,BadgeCheck,ChevronRight,Code2,Crosshair,ExternalLink,FileText,Fingerprint,Flag,FolderOpen,KeyRound,Network,Radar,ScanSearch,ShieldCheck,Trophy,Workflow} from 'lucide-react';
@@ -123,20 +125,24 @@ function Work(){
 export function Portfolio(){
   const [evidence,setEvidence]=useState<Evidence|null>(null),[zoom,setZoom]=useState(false);
   const [season,setSeason]=useState<Season|null>(null);
+  const wallpaper=useDesktopWallpaper();
+  const guideSpeaking=useRef(false);
+  const setGuideSpeaking=useCallback((value:boolean)=>{guideSpeaking.current=value},[]);
   const music=useRef<MusicControls>(null);
   const [utility,setUtility]=useState<DeskApp|null>(null);
-  const [volume,setVolume]=useState(.7);
+  const savedVolume=Number(useDeskPreference('sheriff-desk-volume','0.7'));
+  const volume=Number.isFinite(savedVolume)?Math.max(0,Math.min(1,savedVolume)):.7;
   const {startGreeting,playPounce,playMessageSent,playIncoming,playTypingKey,...sounds}=useDesktopSounds(volume);
-  useEffect(()=>{
-    const saved=localStorage.getItem('sheriff-desk-volume');
-    if(saved!==null&&Number.isFinite(Number(saved)))setVolume(Math.max(0,Math.min(1,Number(saved))));
-  },[]);
   useEffect(()=>{applySeasonTheme(season)},[season]);
   function chooseSeason(value:Season|null){
     setSeason(value);
     music.current?.selectSeason(value);
   }
-  function adjustVolume(level:number){setVolume(level);localStorage.setItem('sheriff-desk-volume',String(level))}
+  function chooseWallpaper(value:DesktopWallpaper){
+    saveWallpaper(value);
+    if(season)chooseSeason(null);
+  }
+  function adjustVolume(level:number){saveDeskPreference('sheriff-desk-volume',String(level))}
   const [folder,setFolder]=useState<Folder|null>(null);
   const opener=useRef<HTMLElement|null>(null),deskOpener=useRef<HTMLElement|null>(null);
   const inspect:Inspect=record=>{opener.current=document.activeElement as HTMLElement;setZoom(false);setEvidence(record)};
@@ -154,16 +160,16 @@ export function Portfolio(){
     setFolder(id);if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
   }
   function close(){setFolder(null);history.replaceState(null,'',location.pathname+location.search)}
-  return <div className="pixel-site book-site" {...sounds}><a className="skip-link" href="#main">Skip to portfolio</a><ThemeBackground season={season}/>{season && (season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}<WebSpider onPounce={playPounce}/>
+  return <div className="pixel-site book-site" data-dark-wallpaper={!season&&wallpaper.dark||undefined} {...sounds}><a className="skip-link" href="#main">Skip to portfolio</a><ThemeBackground season={season} defaultWallpaper={wallpaper}/>{season && (season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}<WebSpider speaking={guideSpeaking} onPounce={playPounce}/>
     <header className="desk-toolbar" aria-label="System tray"><SystemTray volume={volume} onVolume={adjustVolume} season={season} onSeason={chooseSeason}/></header>
     <Desktop choose={choose} launch={setUtility}/>
     <nav className="desktop-dock" aria-label="Desktop utilities">
       {(['settings','cipher'] as const).map(app=><button data-opening-sound data-app={app} className="dock-icon" key={app} aria-label={appTitles[app]} title={appTitles[app]} onClick={()=>setUtility(app)}><DesktopGlyph name={app}/><span>{appTitles[app]}</span></button>)}
       <MusicPlayer ref={music} volume={volume}/>
     </nav>
-    <DesktopGuide busy={Boolean(utility||folder||evidence)} playIncoming={playIncoming} playTypingKey={playTypingKey}/>
+    <DesktopGuide onSpeaking={setGuideSpeaking} busy={Boolean(utility||folder||evidence)} playIncoming={playIncoming} playTypingKey={playTypingKey}/>
     <Dialog open={!!utility} onOpenChange={open=>{if(!open)setUtility(null)}}><DialogContent className={'book-window utility-window'+(utility==='settings'?' settings-window':utility==='cipher'?' cipher-window':utility==='web'?' trace-window':utility==='tryhackme'?' tryhackme-window':'')}><DialogTitle className="book-title"><span data-falls={utility==='web'?true:undefined}><DeskTitle>{utility==='settings'?'System Settings':utility&&appTitles[utility]}</DeskTitle></span></DialogTitle><DialogDescription className="sr-only">Desktop application</DialogDescription>
-    {utility==='cipher'&&<MessageCipher/>}{utility==='web'&&<TraceBrowser volume={volume} visit={choose}/>}{utility==='settings'&&<SystemSettings season={season} onSeason={chooseSeason}/>}
+    {utility==='cipher'&&<MessageCipher/>}{utility==='web'&&<TraceBrowser volume={volume} visit={choose}/>}{utility==='settings'&&<SystemSettings wallpaper={wallpaper} onWallpaper={chooseWallpaper}/>}
     {utility==='tryhackme'&&<div className="tryhackme-app"><iframe src="/assets/desktop/tryhackme-thehusnain-profile.html" title="TryHackMe profile snapshot for thehusnain" onPointerEnter={()=>document.documentElement.classList.add('fly-over-iframe')} onPointerLeave={()=>document.documentElement.classList.remove('fly-over-iframe')}/><a href="https://tryhackme.com/p/thehusnain" target="_blank" rel="noreferrer">Open full TryHackMe profile ↗</a></div>}
     </DialogContent></Dialog>
     <MessagingWindow startGreeting={startGreeting} playMessageSent={playMessageSent} open={folder==='contact'} onClose={close} restoreFocus={()=>deskOpener.current?.focus({preventScroll:true})}/>

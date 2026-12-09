@@ -12,7 +12,7 @@ const point=(x:number,y:number):V=>({x,y});
 const makeCanvas=(w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const CONTROL='a,button,input,textarea,select,[role="button"],[role="dialog"],[data-slot="dialog-overlay"],[data-no-spider]';
 
-export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
+export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpeaking:()=>boolean){
   const ctx=canvas.getContext('2d')!;
   const photo=new Image();photo.src='/assets/spider/jumping-spider.png';
   let W=innerWidth,H=innerHeight,K=.16,dpr=1,raf=0,last=performance.now(),clock=0,loaded=false,disposed=false,active=true;
@@ -127,13 +127,13 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   const clear=()=>{for(const r of ropes){r.fade=.99;for(const bead of r.beads){const p=ropeAt(r,bead.u);drops.push({...p,vx:(Math.random()-.5)*50,vy:0,r:bead.r,age:0});}r.beads=[];}vibrate(point(x,y),Math.max(W,H),12);lastAnchor=null;lastAttach=clock;canvas.dataset.threads='0';canvas.dataset.cleared=String(clock);};
   const ropeAt=(r:Rope,u:number)=>{const f=clamp(u)*12,i=Math.min(11,Math.floor(f));return point(mix(r.points[i].x,r.points[i+1].x,f-i),mix(r.points[i].y,r.points[i+1].y,f-i));};
   const pounce=()=>{
-    if(intro||jump||!inside||overControl)return;
+    if(isSpeaking()||intro||jump||!inside||overControl)return;
     const angle=Math.atan2(fy-y,fx-x),mouth=360*K,target=point(fx-Math.cos(angle)*mouth,fy-Math.sin(angle)*mouth),distance=Math.min(360*K,dist(point(x,y),target)),a=Math.atan2(target.y-y,target.x-x);
     heading=angle;jump={start:point(x,y),end:point(clamp(x+Math.cos(a)*distance,10,W-10),clamp(y+Math.sin(a)*distance,10,H-10)),t:0,duration:clamp(distance/1100,.28,.6),height:clamp(distance*.3,22,130)};quiet=0;sleep=0;canvas.dataset.state='jumping';onPounce();
   };
   listen(window,'pointermove',((e:PointerEvent)=>{
     if(e.pointerType==='touch')return;inside=true;overControl=!!(e.target as Element).closest(CONTROL);px=e.clientX;py=e.clientY;lastMove=clock;
-    if(sleep>.6&&!jump){jump={start:point(x,y),end:point(x,y),t:0,duration:.3,height:26};vibrate(point(x,y),90,1.5);}sleep=0;
+    if(sleep>.6&&!jump&&!isSpeaking()){jump={start:point(x,y),end:point(x,y),t:0,duration:.3,height:26};vibrate(point(x,y),90,1.5);}sleep=0;
   }) as EventListener,{passive:true});
   listen(document,'pointerout',((e:PointerEvent)=>{if(!e.relatedTarget)inside=false;}) as EventListener);
   listen(document,'click',((e:MouseEvent)=>{if(coarseInput||(e.target as Element).closest(CONTROL))return;px=e.clientX;py=e.clientY;inside=true;overControl=false;pounce();}) as EventListener);
@@ -242,6 +242,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
       fx+=((px+Math.sin(clock*23.1)*2.2*(1-landed))-fx)*follow;fy+=((py+Math.sin(clock*29.3+.7)*2.2*(1-landed))-fy)*follow;
       if(dist(old,point(fx,fy))/dt>60)fh=Math.atan2(fy-old.y,fx-old.x);
       const previous=point(x,y),oldHeading=heading;
+      const speaking=isSpeaking();
       if(intro){
         introProgress=clamp(introProgress+dt/1.7);
         const ease=1-(1-introProgress)**3;
@@ -249,12 +250,13 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
         if(introProgress===1){intro=false;landing=1;vibrate(point(x,y),140,2);canvas.dataset.state='following';}
       }
       else if(jump){jump.t+=dt;const t=clamp(jump.t/jump.duration),e=t<.5?2*t*t:1-(-2*t+2)**2/2;x=mix(jump.start.x,jump.end.x,e);y=mix(jump.start.y,jump.end.y,e);jumpHeight=Math.sin(t*Math.PI)*jump.height;if(t===1){jump=null;jumpHeight=0;landing=1;vibrate(point(x,y),140,3);canvas.dataset.state='following';}}
+      else if(speaking){vx=0;vy=0;sleep=0;}
       else if(inside&&!overControl){const distance=Math.hypot(fx-x,fy-y),angle=Math.atan2(fy-y,fx-x),delta=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading));heading+=delta*(1-Math.exp(-8*dt));const speed=Math.min(760,Math.max(0,(distance-560*K)*4)),e=1-Math.exp(-10*dt);vx=mix(vx,Math.cos(angle)*speed,e);vy=mix(vy,Math.sin(angle)*speed,e);x=clamp(x+vx*dt,10,W-10);y=clamp(y+vy*dt,10,H-10);}
       else{vx*=Math.exp(-10*dt);vy*=Math.exp(-10*dt);}
       if(jump||intro){vx=(x-previous.x)/Math.max(dt,.001);vy=(y-previous.y)/Math.max(dt,.001);}sway=mix(sway,clamp(-(heading-oldHeading)/Math.max(dt,.001)*.08,-.35,.35),1-Math.exp(-6*dt));landing=Math.max(0,landing-dt*4);
       updateRig(dt);const resting=!intro&&!jump&&Math.hypot(vx,vy)<25&&still>.25&&legs.every(l=>l.step>=1);quiet=clamp(quiet+dt*(resting?3.2:-6));sleep=clamp(sleep+dt*(resting&&still>8?1/1.6:-5));
       const spinner=world(point(-450,0));
-      if(!intro&&clock-lastAttach>.45){
+      if(!speaking&&!intro&&clock-lastAttach>.45){
         let nearest:V|undefined,best=Infinity;
         for(const anchor of anchors){
 
@@ -269,7 +271,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
         }
       }
       updateRopes(dt);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-      drawSilk(ctx);drawSpider();if(coarseInput)drawFly();canvas.dataset.state=sleep>.6?'sleeping':intro?'arriving':jump?'jumping':'following';canvas.dataset.x=x.toFixed(1);canvas.dataset.y=y.toFixed(1);
+      drawSilk(ctx);drawSpider();if(coarseInput)drawFly();canvas.dataset.state=intro?'arriving':jump?'jumping':speaking?'speaking':sleep>.6?'sleeping':'following';canvas.dataset.x=x.toFixed(1);canvas.dataset.y=y.toFixed(1);
     }
     raf=requestAnimationFrame(frame);
   };

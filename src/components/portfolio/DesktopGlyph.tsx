@@ -10,6 +10,7 @@ const glyphs={
   search:'/assets/desktop/icons/tor-browser.png',
   settings:'/assets/desktop/icons/settings-gear.svg',
   cipher:'/assets/desktop/icons/key-password.svg',
+  theme:'/assets/desktop/icons/paint.png',
   weather:'/assets/desktop/icons/weather-svgrepo-com.svg',
   volume:'/assets/desktop/icons/volume-svgrepo-com.svg',
   wifi:'/assets/desktop/icons/wifi-computer-svgrepo-com.svg',

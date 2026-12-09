@@ -71,14 +71,6 @@
   .sys-personalize footer{padding:4px}
 }
 @media(max-width:650px){.book-window.utility-window.settings-window{width:94vw!important;height:min(670px,88svh)}.settings-window .book-title{font-size:15px!important}.settings-window .desk-drag{padding:11px 0}.sys-settings{gap:8px;padding:9px;background-size:96px 96px}.sys-settings nav{gap:3px;padding:0 0 6px}.sys-settings nav button{min-height:34px;padding:7px 10px;font-size:10px}.sys-personalize,.sys-about{padding:10px}.paper-choices{gap:6px;margin:9px 0}.paper-sample{height:clamp(48px,8svh,68px)}.sys-personalize footer button{min-width:80px}.sys-about dl div{gap:5px}.sys-about dd{font-size:10px}}
-.season-choices{grid-template-columns:repeat(2,minmax(0,1fr));}
-.season-choices button{min-height:0;text-align:left}
-.season-choices .paper-sample{height:auto;aspect-ratio:21/9;background-size:cover;background-position:center}
-.season-choices button[data-season=spring] .paper-sample{background-color:#e5d6d3}
-.season-choices button[data-season=summer] .paper-sample{background-color:#bfd0a2}
-.season-choices button[data-season=autumn] .paper-sample{background-color:#ddc39c}
-.season-choices button[data-season=winter] .paper-sample{background-color:#d5e3e7}
-.season-choice-label{display:flex;align-items:center;gap:7px;font-size:11px}
-.season-choice-label svg{flex:none;color:var(--season-option-color,#658b73)}
-.season-choices button[data-season=spring]{--season-option-color:#ad6684}.season-choices button[data-season=summer]{--season-option-color:#6e9c4a}.season-choices button[data-season=autumn]{--season-option-color:#bf7a3d}.season-choices button[data-season=winter]{--season-option-color:#6b94ad}
-.sys-personalize footer output{margin-right:auto}
+.wallpaper-choices button{text-align:left;min-height:0}
+.wallpaper-choices .paper-sample{height:auto;aspect-ratio:16/9}
+.wallpaper-label{padding:1px 4px}

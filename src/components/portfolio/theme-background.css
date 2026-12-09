@@ -37,7 +37,10 @@ html[data-season=winter] .book-site .desktop-dock .desktop-glyph{
   filter:drop-shadow(0 0 2px #f2f7ff99) drop-shadow(0 2px 4px #070e1ed9);
 }
 .theme-reset{display:block;margin-top:.65rem;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.season-choices .paper-sample{background-size:cover;background-position:center}
+.book-site[data-dark-wallpaper]{--icon-ink:#fff9e9;--icon-halo:#111820}
+.book-site[data-dark-wallpaper] :is(.desktop-shortcuts button,.desktop-dock .dock-icon,.desktop-dock .music-launch,.desk-toolbar .tray-icon,.desk-toolbar .tray-clock,.desk-toolbar .tray-label,.desk-toolbar .tray-date,.desk-toolbar .season-button){
+  color:#fff9e9;text-shadow:0 1px 3px #10171e,0 0 6px #10171e;
+}
 @media(max-width:680px){
   .season-background[data-season]{background-position:66% center}
   .season-background:not([data-season]){background-position:72% center}

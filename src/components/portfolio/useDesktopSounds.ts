@@ -111,8 +111,8 @@ export function useDesktopSounds(volume:number){
       if(id!==undefined)pageTurn.current?.rate(.96+Math.random()*.08,id);
       return;
     }
-    // The guide forwards activation to the actual desktop button.
-    if(control?.matches('.guide-open'))return;
+    // The guide forwards the click. Journal tape supplies its own movement sound.
+    if(control?.matches('.guide-open,.journal-strip'))return;
     const id=click.current?.play();
     if(id!==undefined)click.current?.rate(.96+Math.random()*.08,id);
   }

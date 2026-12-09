@@ -2,21 +2,24 @@
 import {useState} from 'react';
 import {setSpiderEnabled,useSpiderEnabled} from './WebSpider';
 import {certificates,ctfs} from './data';
-import {seasonValues,type Season} from './seasonal-types';
-import {THEMES} from './themes';
-import {SeasonIcon} from './SeasonIcon';
+import {desktopWallpapers,wallpaperUrl,type DesktopWallpaper} from './desktop-wallpapers';
+import {musicTracks} from './MusicTracks';
 import {usePortfolioContent} from './PortfolioContent';
-export function SystemSettings({season,onSeason}:{season:Season|null;onSeason:(value:Season|null)=>void}){
+export function SystemSettings({wallpaper,onWallpaper}:{wallpaper:DesktopWallpaper;onWallpaper:(value:DesktopWallpaper)=>void}){
   const {projects}=usePortfolioContent();
   const [section,setSection]=useState<'Personalize'|'Spider'|'About OS'>('Personalize');
   const spiderEnabled=useSpiderEnabled();
   return <div className="sys-settings">
     <nav aria-label="Settings sections">{(['Personalize','Spider','About OS'] as const).map(name=><button data-opening-sound key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>{name}</button>)}</nav>
     {section==='Personalize'?<section className="sys-personalize" aria-label="Personalize">
-      <h2>Seasonal desktop</h2><p>Choose a season to change the scenery and its weather.</p>
-      <div className="paper-choices season-choices" role="group" aria-label="Seasonal themes">
-        {seasonValues.map(value=><button type="button" data-season={value} key={value} aria-pressed={season===value} onClick={()=>onSeason(value)}><span className="paper-sample" style={{backgroundImage:`url(${THEMES[value].background})`}}/><span className="season-choice-label"><SeasonIcon season={value} size={15}/>{THEMES[value].label}</span>{season===value&&<b aria-hidden="true">✓</b>}</button>)}
-      </div><footer><output aria-live="polite">{season?THEMES[season].label:'Default'} theme active</output>{season&&<button className="theme-reset" onClick={()=>onSeason(null)}>Restore default</button>}</footer>
+      <h2>Desktop wallpaper</h2><p>Choose a background for your default desktop.</p>
+      <div className="paper-choices wallpaper-choices" role="group" aria-label="Desktop wallpapers">
+        {desktopWallpapers.map(item=><button type="button" key={item.id} aria-pressed={wallpaper.id===item.id} onClick={()=>onWallpaper(item)}>
+          <span className="paper-sample" style={{backgroundImage:`url(${wallpaperUrl(item)})`}}/>
+          <span className="wallpaper-label">{item.label}</span>
+          {wallpaper.id===item.id&&<b aria-hidden="true">✓</b>}
+        </button>)}
+      </div>
     </section>:section==='Spider'?<section className="sys-spider" aria-label="Spider settings">
       <h2>Spider companion</h2>
       <div className="sys-spider-control"><label htmlFor="spider-companion">Show the spider</label>
@@ -33,6 +36,7 @@ export function SystemSettings({season,onSeason}:{season:Season|null;onSeason:(v
         ['Crew','Capture-the-flag team','Fsociety pk'],
       ].map(([label,hint,value])=><div key={label}><dt>{label}<small>{hint}</small></dt><dd>{value}</dd></div>)}</dl>
       <p>Firefly Lantern cursor by <a href="https://www.cursors-4u.com/blog/firefly-lantern-cursor-set"><u>Cursors-4U.com</u></a> · <a href="/assets/desktop/firefly-license.txt"><u>CC BY-NC 4.0</u></a>. Adapted for the web.</p>
+      <p>Music by Kevin MacLeod · {musicTracks.map((track,i)=><span key={track.file}>{i>0?', ':''}<a href={'https://incompetech.com/music/royalty-free/index.html?isrc='+track.isrc} target="_blank" rel="noreferrer"><u>{track.title}</u></a></span>)} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a>. Audio compressed for playback.</p>
       <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"><u>Open-Meteo</u></a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a></p>
     </section>}
   </div>

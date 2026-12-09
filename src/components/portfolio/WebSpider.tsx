@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useSyncExternalStore} from 'react';
+import {useEffect,useRef,useSyncExternalStore,type RefObject} from 'react';
 import './web-spider.css';
 
 const changeEvent='portfolio:spider-change';
@@ -31,7 +31,7 @@ export function setSpiderEnabled(enabled:boolean){
   window.dispatchEvent(new Event(changeEvent));
 }
 
-export function WebSpider({onPounce}:{onPounce:()=>void}){
+export function WebSpider({onPounce,speaking}:{onPounce:()=>void;speaking:RefObject<boolean>}){
   const enabled=useSpiderEnabled();
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
@@ -39,9 +39,9 @@ export function WebSpider({onPounce}:{onPounce:()=>void}){
     let dispose:(()=>void)|undefined,cancelled=false;
     document.documentElement.classList.add('spider-enabled');
     void import('./web-spider-engine').then(({createWebSpider})=>{
-      if(!cancelled&&ref.current)dispose=createWebSpider(ref.current,onPounce);
+      if(!cancelled&&ref.current)dispose=createWebSpider(ref.current,onPounce,()=>speaking.current);
     });
     return ()=>{cancelled=true;dispose?.();document.documentElement.classList.remove('spider-enabled')};
-  },[enabled,onPounce]);
+  },[enabled,onPounce,speaking]);
   return enabled?<canvas className="web-spider-canvas" ref={ref} aria-hidden="true"/>:null;
 }

@@ -116,7 +116,7 @@ export function SystemTray({volume,onVolume,season,onSeason}:{volume:number;onVo
     </div>)}
     <div className="tray-anchor season-anchor">
       <button ref={el=>{triggers.current.Season=el}} type="button" className="tray-icon season-button" data-opening-sound={panel!=='Season'?true:undefined} aria-label={`Theme: ${season?THEMES[season].label:'Default'}`} aria-expanded={panel==='Season'} aria-haspopup="true" onClick={event=>{lastTrigger.current=event.currentTarget;setPanel(panel==='Season'?null:'Season')}}>
-        <span className="tray-art season-art"><SeasonIcon season={null} size={23}/></span>
+        <span className="tray-art season-art"><DesktopGlyph name="theme"/></span>
         <span className="tray-label">Theme</span>
       </button>
       {panel==='Season'&&<section ref={panelRef} className="tray-pop tray-season" aria-label="Seasonal theme chooser">

@@ -43,6 +43,7 @@ export function applySeasonTheme(season:Season|null){
   if(!season){
     delete root.dataset.season;
     delete root.dataset.theme;
+    delete root.dataset.paperTone;
     for(const key of ['season-accent','season-muted','season-ink','season-wash','season-halo','icon-ink','icon-halo','glyph-ink'])root.style.removeProperty('--'+key);
     return;
   }

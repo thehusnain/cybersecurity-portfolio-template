@@ -63,38 +63,6 @@ html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-c
   box-shadow:-1px -1px 0 #a994a8;
   pointer-events:none;
 }
-.book-site .dock-player .music-popover.desk-instrument.instrument-music{
-  position:absolute;
-  bottom:calc(100% + 14px);
-  left:50%;
-  transform:translateX(calc(-50% + var(--pop-shift,0px)));
-  z-index:90;
-  --desk-type-size:16px;
-  display:block;
-  width:min(290px,calc(100vw - 20px));
-  max-height:min(76dvh,410px);
-  overflow:auto;
-  padding:0 12px 12px;
-  border:1px solid color-mix(in srgb,var(--track-accent) 62%,#3c4f49);
-  border-radius:12px;
-  background:linear-gradient(155deg,#28332f,#15201f);
-  color:#f6efd8;
-  box-shadow:0 18px 44px #08121b7a,0 4px 0 #101b19;
-  text-align:left;
-  animation:instrument-rise .22s cubic-bezier(.16,1,.3,1);
-}
-.book-site .dock-player .music-popover::before{
-  content:"";
-  position:absolute;
-  bottom:-7px;
-  left:var(--caret-x,50%);
-  width:12px;
-  height:12px;
-  background:#162220;
-  transform:translateX(-50%) rotate(45deg);
-  box-shadow:1.5px 1.5px 0 color-mix(in srgb,var(--track-accent) 62%,#3c4f49);
-  pointer-events:none;
-}
 @keyframes instrument-drop{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
 @keyframes instrument-rise{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){
@@ -179,24 +147,13 @@ html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-c
 .desk-instrument .tray-calendar td [aria-current=date]{color:#fff;background:#3b614d;border-radius:50%}
 .desk-instrument .tray-calendar footer{justify-content:space-between;margin-top:8px;padding-top:7px;border-top:1px solid #cfc7b5;--desk-type-size:14px}
 
-/* Music player anchored above the dock icon. */
-.instrument-music .music-current{grid-template-columns:54px minmax(0,1fr);gap:9px;margin-block:8px 9px}
-.instrument-music .music-disc-art{width:52px;height:52px;background:repeating-radial-gradient(circle,#192322 0 2px,#394040 3px,#1d2525 4px);border:1px solid #67746a;box-shadow:2px 2px 5px #0008}
-.instrument-music .music-disc-art .music-track-mark{width:29px;height:29px}
-.instrument-music .music-current h2{--desk-type-size:19px;color:#fff8e9}
-.instrument-music .music-controls button{border-radius:6px;box-shadow:0 3px 0 #0a1510;color:#f5f1ed;transition:transform .12s ease}
-.instrument-music .music-controls button:active{transform:translateY(1px)}
-.instrument-music .music-controls .music-play{color:#141923}
-.instrument-music .music-tracks{max-height:112px;overflow-y:auto}
-.instrument-music .music-tracks button{color:#f2efe8}
-
 /* Centered modal utility windows (Settings & Cipher Lab). */
 .book-window.utility-window:is(.settings-window,.cipher-window){border:2px solid #344b42!important;border-radius:13px!important;background:#efe9d9!important;box-shadow:0 5px 0 #203a30,0 18px 60px #15201855!important}
 .book-window.utility-window:is(.settings-window,.cipher-window) .book-title{background:#263f35;color:#fff1ce;border-bottom:3px solid #c9aa70}
 .settings-window .sys-settings{background:#eee9da}
 .settings-window .sys-settings nav button[aria-pressed=true]{background:#314f42;color:#fff2d3}
-.settings-window .season-choices button .paper-sample{height:clamp(46px,11vh,100px);background-size:cover;background-position:center}
-.settings-window .season-choices button{padding:5px;background:#fbf6e7;border-radius:4px;box-shadow:0 2px 4px #27332722}
+.settings-window .wallpaper-choices button .paper-sample{height:auto;aspect-ratio:16/9;background-size:cover;background-position:center}
+.settings-window .wallpaper-choices button{padding:5px;background:#fbf6e7;border-radius:4px;box-shadow:0 2px 4px #27332722}
 .cipher-window .cipher-workbench{background:#eee9da}
 .cipher-window .cipher-topbar{background:#253e36;color:#f5ebc9;border-color:#263c32}
 .cipher-window .cipher-identity :is(h2,p){color:#f9edcb}
@@ -212,6 +169,6 @@ html:root body .cipher-tape code{font-family:monospace!important;font-size:clamp
 @media(prefers-reduced-motion:reduce){.cipher-tape code:last-child{animation:none}}
 .settings-window .sys-personalize{background:linear-gradient(160deg,#fffaf0,#ede7d5);border:1px solid #c9c4ab;border-radius:7px}
 .settings-window .sys-personalize h2{color:#334e40;--desk-type-size:clamp(22px,3vw,33px)}
-.settings-window .season-choices{gap:10px}
-.settings-window .season-choices button[aria-pressed=true]{border-color:#446b50;outline:2px solid #6a8a68;outline-offset:1px}
-.settings-window .season-choices .season-choice-label{justify-content:flex-start;color:#344637;--desk-type-size:18px}
+.settings-window .wallpaper-choices{gap:10px}
+.settings-window .wallpaper-choices button[aria-pressed=true]{border-color:#446b50;outline:2px solid #6a8a68;outline-offset:1px}
+.settings-window .wallpaper-choices .wallpaper-label{justify-content:flex-start;color:#344637;--desk-type-size:18px}
