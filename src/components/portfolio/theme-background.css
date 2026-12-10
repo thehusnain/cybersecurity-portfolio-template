@@ -1,7 +1,7 @@
 .book-site.pixel-site{position:relative;isolation:isolate}
-.season-background{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#ebe8df center / cover no-repeat;image-rendering:pixelated}
-.season-background:not([data-season]){image-rendering:auto}
-.season-background[data-season]{background-position:center;background-size:cover}
+.season-background{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#ebe8df}
+.season-background[data-season=winter]{background:#17212e}
+.desktop-wallpaper{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .wallpaper-web-anchor{position:absolute;width:11px;height:11px;border:1px solid #83f0bd;border-radius:50%;opacity:0;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #83f0bd26,0 0 12px #83f0bd9c}
 .wallpaper-web-anchor::before,.wallpaper-web-anchor::after{position:absolute;content:"";background:#b4ffda;opacity:.72}
 .wallpaper-web-anchor::before{top:4px;left:-4px;width:17px;height:1px}
@@ -42,6 +42,5 @@ html[data-season=winter] .book-site .desktop-dock .desktop-glyph{
   color:#fff9e9;text-shadow:0 1px 3px #10171e,0 0 6px #10171e;
 }
 @media(max-width:680px){
-  .season-background[data-season]{background-position:66% center}
-  .season-background:not([data-season]){background-position:72% center}
+  .season-background:not([data-season]) .desktop-wallpaper{object-position:64% center}
 }

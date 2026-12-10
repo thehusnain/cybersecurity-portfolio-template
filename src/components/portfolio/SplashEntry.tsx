@@ -35,13 +35,11 @@ export function SplashEntry({children}:{children:ReactNode}){
   useEffect(()=>{
     if(desktop)return;
     let active=true;
-    const background=new Image();
-    background.src=wallpaper;
     const pictures=Array.from(underlay.current?.querySelectorAll<HTMLImageElement>(
-      '.desktop-shortcuts img,.desk-toolbar img,.desktop-dock img,.desktop-portrait'
+      '.desktop-wallpaper,.desktop-shortcuts img,.desk-toolbar img,.desktop-dock img'
     )??[]);
     // Reuse the browser's image requests. Optional apps and recordings load separately.
-    void Promise.allSettled([document.fonts.ready,...[background,...pictures].map(waitForImage)]).then(()=>{
+    void Promise.allSettled([document.fonts.ready,...pictures.map(waitForImage)]).then(()=>{
       if(active)setReadyWallpaper(wallpaper);
     });
     return ()=>{active=false};

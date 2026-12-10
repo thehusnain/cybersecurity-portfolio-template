@@ -31,6 +31,7 @@ const MessageCipher=dynamic(()=>import('./MessageCipher').then(module=>module.Me
 const ThreeSeasonalFXLayer=dynamic(()=>import('./ThreeSeasonalFXLayer').then(module=>module.ThreeSeasonalFXLayer),{ssr:false});
 const WinterSnowWorkerLayer=dynamic(()=>import('./WinterSnowWorkerLayer').then(module=>module.WinterSnowWorkerLayer),{ssr:false});
 const AboutJournal=dynamic(()=>import('./AboutJournal').then(module=>module.AboutJournal),{ssr:false});
+const TryHackMeProfile=dynamic(()=>import('./TryHackMeProfile').then(module=>module.TryHackMeProfile),{ssr:false});
 
 export type SceneProgress={open:number;spread:number;ribbon:number;cards:{value:number}[]};
 type Inspect=(record:Evidence)=>void;
@@ -51,7 +52,6 @@ function Desktop({choose,launch}:{choose:(id:Folder)=>void;launch:(id:DeskApp)=>
       {title:'Search',icon:'search',open:()=>launch('web')},
       {title:'TryHackMe',icon:'tryhackme',open:()=>launch('tryhackme')}
     ] as const).map(app=><button data-opening-sound data-icon={app.icon} key={app.title} onClick={app.open}><DesktopGlyph className="shortcut-icon" name={app.icon}/><span className="rooftop">{app.title}</span></button>)}</nav>
-    <img className="desktop-portrait" src="/assets/desktop/husnain-pixel-portrait.webp" width="240" height="346" alt="Pixel portrait of Husnain in his black and red Fsociety hoodie" draggable={false}/>
   </main>;
 }
 const filters=['All','Training','CTF certificates','Internships'] as const;
@@ -170,7 +170,7 @@ export function Portfolio(){
     <DesktopGuide onSpeaking={setGuideSpeaking} busy={Boolean(utility||folder||evidence)} playIncoming={playIncoming} playTypingKey={playTypingKey}/>
     <Dialog open={!!utility} onOpenChange={open=>{if(!open)setUtility(null)}}><DialogContent className={'book-window utility-window'+(utility==='settings'?' settings-window':utility==='cipher'?' cipher-window':utility==='web'?' trace-window':utility==='tryhackme'?' tryhackme-window':'')}><DialogTitle className="book-title"><span data-falls={utility==='web'?true:undefined}><DeskTitle>{utility==='settings'?'System Settings':utility&&appTitles[utility]}</DeskTitle></span></DialogTitle><DialogDescription className="sr-only">Desktop application</DialogDescription>
     {utility==='cipher'&&<MessageCipher/>}{utility==='web'&&<TraceBrowser volume={volume} visit={choose}/>}{utility==='settings'&&<SystemSettings wallpaper={wallpaper} onWallpaper={chooseWallpaper}/>}
-    {utility==='tryhackme'&&<div className="tryhackme-app"><iframe src="/assets/desktop/tryhackme-thehusnain-profile.html" title="TryHackMe profile snapshot for thehusnain" onPointerEnter={()=>document.documentElement.classList.add('fly-over-iframe')} onPointerLeave={()=>document.documentElement.classList.remove('fly-over-iframe')}/><a href="https://tryhackme.com/p/thehusnain" target="_blank" rel="noreferrer">Open full TryHackMe profile ↗</a></div>}
+    {utility==='tryhackme'&&<TryHackMeProfile/>}
     </DialogContent></Dialog>
     <MessagingWindow startGreeting={startGreeting} playMessageSent={playMessageSent} open={folder==='contact'} onClose={close} restoreFocus={()=>deskOpener.current?.focus({preventScroll:true})}/>
     <Dialog open={folder!==null&&folder!=='contact'} onOpenChange={open=>{if(!open)close()}}><DialogContent className={folder==='about'?'journal-dialog':'book-window'} onCloseAutoFocus={e=>{e.preventDefault();deskOpener.current?.focus({preventScroll:true})}}>

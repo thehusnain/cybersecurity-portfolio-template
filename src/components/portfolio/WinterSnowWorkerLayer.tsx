@@ -4,7 +4,7 @@ import {useEffect,useRef} from 'react';
 import type {Season} from './seasonal-types';
 
 type Ledge={x:number;y:number;width:number;height:number;surface:Float32Array;drift:Float32Array};
-const ledgeSelector='.shortcut-icon,.desktop-shortcuts .rooftop,.desktop-dock .desktop-glyph,.desktop-dock .dock-icon>span:last-child,.desktop-dock .music-caption,.desk-toolbar .tray-art .desktop-glyph,.desk-toolbar .tray-label,.desk-toolbar .tray-date,.desktop-portrait';
+const ledgeSelector='.shortcut-icon,.desktop-shortcuts .rooftop,.desktop-dock .desktop-glyph,.desktop-dock .dock-icon>span:last-child,.desktop-dock .music-caption,.desk-toolbar .tray-art .desktop-glyph,.desk-toolbar .tray-label,.desk-toolbar .tray-date';
 
 function alignFactor(token:string|undefined,negative:string,positive:string){
   if(!token||token==='center')return .5;

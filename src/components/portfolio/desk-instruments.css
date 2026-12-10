@@ -12,7 +12,6 @@ html[data-season=winter] .desktop-shortcuts .rooftop,
 html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-child){color:#f6f8ff}
 .dock-player{position:relative}
 .book-site .desktop-dock{align-items:start}
-@media(max-width:680px){.season-background[data-season]{background-position:center center}}
 
 /* Anchored utility cards for Weather, Volume, Wi-Fi, Time & date, Theme, and Music. */
 .book-site .desk-instrument.tray-reader,

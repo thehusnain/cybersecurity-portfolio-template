@@ -1,11 +1,11 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {Send} from 'lucide-react';
+import {Send,UserRound} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {DeskTitle} from './DeskApps';
 import Image from 'next/image';
-import hostPortrait from '@/assets/portraits/message-avatar.png';
+import hostPortrait from '@/assets/portraits/messaging-pfp.webp';
 import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 
@@ -64,7 +64,7 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
         <input name="email" aria-label="Reply email" placeholder="Email" type="email" autoComplete="email" required readOnly={busy} maxLength={254} value={email} onChange={e=>onEmailChange(e.target.value)}/>
       </div>
       <div className="im-compose-row">
-        <span className="im-avatar im-guest" aria-hidden="true"><Image src="/assets/desktop/chat-guest.png" width={64} height={64} alt="" unoptimized/></span>
+        <span className="im-avatar im-guest" aria-hidden="true"><UserRound size={28} strokeWidth={1.6}/></span>
         <div className="im-compose-box">
           <textarea name="message" aria-label="Your message" data-enter-sends placeholder="Type your message" maxLength={1000} required value={message} readOnly={busy}
             onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit()}}}/>

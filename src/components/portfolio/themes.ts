@@ -16,19 +16,19 @@ type Theme<S extends Season>={
 
 export const THEMES={
   spring:{
-    label:'Spring',background:'/assets/desktop/wallpapers/spring.webp',accent:'#a85d83',muted:'#614f5b',ink:'#231c26',halo:'#fffaf5',wash:'#f6e5e9',
+    label:'Spring',background:'/assets/desktop/wallpapers/realistic/spring-photo.webp',accent:'#a85d83',muted:'#614f5b',ink:'#231c26',halo:'#fffaf5',wash:'#f6e5e9',
     effect:{variant:'sakura',intensity:'subtle',mobileVariant:'sakura',mobileIntensity:'minimal',alternativeVariant:'softPetals'}
   },
   summer:{
-    label:'Summer',background:'/assets/desktop/wallpapers/summer.webp',accent:'#3d6f45',muted:'#4a5b4a',ink:'#1b2921',halo:'#fffaf0',wash:'#f1ebd5',
+    label:'Summer',background:'/assets/desktop/wallpapers/realistic/summer-photo.webp',accent:'#3d6f45',muted:'#4a5b4a',ink:'#1b2921',halo:'#fffaf0',wash:'#f1ebd5',
     effect:{variant:'fireflies',intensity:'minimal',mobileVariant:'fireflies',mobileIntensity:'minimal',alternativeVariant:'sunDust'}
   },
   autumn:{
-    label:'Autumn',background:'/assets/desktop/wallpapers/autumn.webp',accent:'#9b5c34',muted:'#5e4d43',ink:'#261d19',halo:'#fff8ec',wash:'#f4e5d5',
+    label:'Autumn',background:'/assets/desktop/wallpapers/realistic/autumn-photo.webp',accent:'#9b5c34',muted:'#5e4d43',ink:'#261d19',halo:'#fff8ec',wash:'#f4e5d5',
     effect:{variant:'dryLeaves',intensity:'moderate',mobileVariant:'dryLeaves',mobileIntensity:'subtle',alternativeVariant:'maple'}
   },
   winter:{
-    label:'Winter',background:'/assets/desktop/wallpapers/winter.webp',accent:'#6fa0b4',muted:'#b9c8d0',ink:'#f6f8ff',halo:'#0a1224',wash:'#e5eef0',
+    label:'Winter',background:'/assets/desktop/wallpapers/realistic/winter-photo.webp',accent:'#6fa0b4',muted:'#b9c8d0',ink:'#f6f8ff',halo:'#0a1224',wash:'#e5eef0',
     effect:{variant:'holiday',intensity:'moderate',mobileVariant:'light',mobileIntensity:'subtle',alternativeVariant:'blizzard'}
   }
 } satisfies {[S in Season]:Theme<S>};

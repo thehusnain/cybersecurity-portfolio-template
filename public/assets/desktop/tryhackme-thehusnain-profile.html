@@ -3,31 +3,35 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>thehusnain on TryHackMe</title>
+  <title>Live TryHackMe badge for thehusnain</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: #fff; }
+    html, body { margin: 0; padding: 0; background: #151e2b; }
     @media (hover: hover) and (pointer: fine) {
       html, html *, body, body * { cursor: url('/assets/desktop/firefly-still.png') 10 4, auto !important; }
     }
-    .live-badge { display: grid; justify-items: center; gap: 10px; min-height: 105px; padding: 15px; background: #101827; color: #f6f5f0; }
-    .live-badge p { margin: 0; font: 600 13px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-    .live-badge img { display: block; max-width: 100%; height: auto; }
-    .snapshot-label { padding: 12px 16px; color: #283449; background: #f3f5f8; font: 600 14px/1.2 system-ui, sans-serif; }
-    .profile-snapshot img { display: block; width: 100%; max-width: 100%; height: auto; }
-    footer { padding: 16px; color: #687792; background: #fff; font: 14px/1.4 system-ui, sans-serif; }
-    footer a { color: inherit; }
+    @font-face { font-family: 'Caveat Brush'; src: url('/fonts/caveat-brush/caveat-brush.woff2') format('woff2'); font-display: swap; }
+    .live-badge { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 88px; padding: 12px; color: #f6f5f0; }
+    .live-badge > * { min-width: 0; max-width: 100%; }
+    .live-badge img, .live-badge svg { display: block; max-width: 100%; height: auto; }
+    .live-badge iframe { display: block; max-width: 100%; border: 0; }
+    #badge-unavailable { margin: 0; font: 18px/1.25 'Caveat Brush', sans-serif; }
   </style>
 </head>
 <body>
-  <section class="live-badge" aria-label="Live TryHackMe badge">
-    <p>Live TryHackMe badge</p>
-    <script src="https://tryhackme.com/badge/t/0850547d1741d3db933935f456146bf4e11f7f92eaf0e7c726d9b81e71974a163c32cc17d5d7b8604a7058141fa54ab7?theme=dark"></script>
+  <section id="live-badge" class="live-badge" aria-label="Live TryHackMe badge">
+    <p id="badge-unavailable" role="status" hidden>Live badge temporarily unavailable.</p>
+    <script>
+      const section = document.getElementById('live-badge');
+      function reportBadgeHeight() {
+        parent.postMessage({ type: 'portfolio:tryhackme-badge-size', height: Math.ceil(section.getBoundingClientRect().height) }, '*');
+      }
+      new ResizeObserver(reportBadgeHeight).observe(section);
+      window.addEventListener('message', event => {
+        if (event.source === parent && event.data === 'portfolio:measure-tryhackme-badge') reportBadgeHeight();
+      });
+    </script>
+    <script src="https://tryhackme.com/badge/t/0850547d1741d3db933935f456146bf4e11f7f92eaf0e7c726d9b81e71974a163c32cc17d5d7b8604a7058141fa54ab7?theme=dark" onerror="document.getElementById('badge-unavailable').hidden = false"></script>
   </section>
-  <div class="snapshot-label">Full profile snapshot</div>
-  <section class="profile-snapshot" aria-label="TryHackMe profile details">
-    <img src="/assets/desktop/tryhackme-profile-snapshot.png" alt="TryHackMe profile snapshot for thehusnain" />
-  </section>
-  <footer>Snapshot exported from <a href="https://tryhackme.com/p/thehusnain">https://tryhackme.com/p/thehusnain</a></footer>
 </body>
 </html>
