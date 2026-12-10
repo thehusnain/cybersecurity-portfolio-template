@@ -11,8 +11,8 @@ export const desktopWallpapers = [
 
 export type DesktopWallpaper = (typeof desktopWallpapers)[number];
 
-export function wallpaperUrl(wallpaper: DesktopWallpaper) {
-  return '/assets/desktop/wallpapers/' + wallpaper.id + '.webp';
+export function wallpaperUrl(wallpaper: DesktopWallpaper, preview = false) {
+  return '/assets/desktop/wallpapers/' + (preview ? 'previews/' : '') + wallpaper.id + '.webp';
 }
 
 const preferenceKey = 'sheriff-desk-wallpaper';

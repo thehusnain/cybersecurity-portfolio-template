@@ -15,7 +15,7 @@ export function SystemSettings({wallpaper,onWallpaper}:{wallpaper:DesktopWallpap
       <h2>Desktop wallpaper</h2><p>Choose a background for your default desktop.</p>
       <div className="paper-choices wallpaper-choices" role="group" aria-label="Desktop wallpapers">
         {desktopWallpapers.map(item=><button type="button" key={item.id} aria-pressed={wallpaper.id===item.id} onClick={()=>onWallpaper(item)}>
-          <span className="paper-sample" style={{backgroundImage:`url(${wallpaperUrl(item)})`}}/>
+          <span className="paper-sample" style={{backgroundImage:`url(${wallpaperUrl(item,true)})`}}/>
           <span className="wallpaper-label">{item.label}</span>
           {wallpaper.id===item.id&&<b aria-hidden="true">✓</b>}
         </button>)}

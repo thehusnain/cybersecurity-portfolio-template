@@ -14,7 +14,7 @@ const CONTROL='a,button,input,textarea,select,[role="button"],[role="dialog"],[d
 
 export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpeaking:()=>boolean){
   const ctx=canvas.getContext('2d')!;
-  const photo=new Image();photo.src='/assets/spider/jumping-spider.png';
+  const photo=new Image();photo.fetchPriority='low';photo.src='/assets/spider/jumping-spider.webp';
   let W=innerWidth,H=innerHeight,K=.16,dpr=1,raf=0,last=performance.now(),clock=0,loaded=false,disposed=false,active=true;
   let px=W*.7,py=H*.6,fx=px,fy=py,fh=0,inside=false,overControl=false,coarseInput=false,lastMove=0,landed=0,flyAlpha=0;
   let x=Math.max(90,W-627*K-28),y=-900*K,heading=Math.PI/2,vx=0,vy=0,sway=0,quiet=0,sleep=0,jumpHeight=0,landing=0,intro=true,lastAttach=0;
@@ -28,10 +28,9 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   const world=(v:V):V=>point(x+(v.x*Math.cos(heading)-v.y*Math.sin(heading))*K,y+(v.x*Math.sin(heading)+v.y*Math.cos(heading))*K);
   const bodyPoint=(v:V)=>point(v.y-600,-(v.x-627));
   const patch=(c:HTMLCanvasElement,ellipses:number[][])=>{const g=c.getContext('2d')!;g.drawImage(photo,0,0,1254,1254);g.globalCompositeOperation='destination-in';g.beginPath();for(const [ex,ey,rx,ry] of ellipses){g.ellipse(ex,ey,rx,ry,0,0,Math.PI*2);}g.fill();g.globalCompositeOperation='source-over';};
-  const makeStrip=(path:V[])=>{
+  const makeStrip=(path:V[],data:ImageData)=>{
     const a=dist(path[0],path[1]),b=dist(path[1],path[2]),length=Math.ceil(a+b),width=92,strip=makeCanvas(length,width),g=strip.getContext('2d')!;
-    const source=makeCanvas(1254,1254),sg=source.getContext('2d',{willReadFrequently:true})!;sg.drawImage(photo,0,0,1254,1254);
-    const data=sg.getImageData(0,0,1254,1254),out=g.createImageData(length,width);
+    const out=g.createImageData(length,width);
     for(let u=0;u<length;u++){
       const first=u<a,p0=path[first?0:1],p1=path[first?1:2],t=first?u/a:(u-a)/b,dx=p1.x-p0.x,dy=p1.y-p0.y,l=Math.hypot(dx,dy);
       for(let v=0;v<width;v++){
@@ -44,10 +43,13 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   };
   photo.onload=()=>{
     if(disposed)return;patch(body,[[628,345,220,205]]);patch(head,[[630,700,174,174],[565,865,68,58],[690,865,68,58]]);
+    const source=makeCanvas(1254,1254).getContext('2d',{willReadFrequently:true})!;
+    source.drawImage(photo,0,0,1254,1254);
+    const pixels=source.getImageData(0,0,1254,1254);
     const paths=[[[470,760],[370,830],[400,1160]],[[460,665],[300,690],[100,955]],[[480,605],[370,580],[55,475]],[[490,560],[360,420],[410,52]]];
     legs=[];
     for(let side=0;side<2;side++)paths.forEach((coords,i)=>{
-      const path=coords.map(([xx,yy])=>point(side?1254-xx:xx,yy)),rig=makeStrip(path),hip=bodyPoint(path[0]),rest=bodyPoint(path[2]);let {a,b}=rig;
+      const path=coords.map(([xx,yy])=>point(side?1254-xx:xx,yy)),rig=makeStrip(path,pixels),hip=bodyPoint(path[0]),rest=bodyPoint(path[2]);let {a,b}=rig;
       const reach=dist(hip,rest);if(a+b<1.15*reach){const ratio=1.15*reach/(a+b);a*=ratio;b*=ratio;}
       const foot=world(rest);legs.push({hip,rest,a,b,side:side?1:-1,group:(i+side)%2,foot,from:{...foot},to:{...foot},step:1,duration:.15,strip:rig.strip,split:rig.split});
     });

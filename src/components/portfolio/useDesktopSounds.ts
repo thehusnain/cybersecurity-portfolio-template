@@ -18,6 +18,11 @@ for(const [family,count] of Object.entries(variants)){
   }
 }
 
+function playSound(sound:Howl,sprite?:string){
+  if(sound.state()==='unloaded')sound.load();
+  return sound.play(sprite);
+}
+
 export function useDesktopSounds(volume:number){
   const click=useRef<Howl|null>(null);
   const keyboard=useRef<Howl|null>(null);
@@ -30,14 +35,14 @@ export function useDesktopSounds(volume:number){
   const previousVolume=useRef(volume);
 
   useEffect(()=>{
-    const notification=new Howl({src:['/musics/message.mp3']});
+    const notification=new Howl({preload:false,src:['/musics/message.mp3']});
     incoming.current=notification;
-    const button=new Howl({src:['/sounds/click.wav']});
-    const board=new Howl({src:['/sounds/key-bank.wav'],sprite:sprites});
-    const phrase=new Howl({src:['/sounds/keyboard-phrase.wav']});
-    const scuttle=new Howl({src:['/sounds/spider-pounce.wav']});
-    const paper=new Howl({src:['/sounds/page-flip-new.wav'],preload:true});
-    const sent=new Howl({src:['/sounds/message-send.mp3'],preload:true});
+    const button=new Howl({preload:false,src:['/sounds/click.wav']});
+    const board=new Howl({preload:false,src:['/sounds/key-bank.wav'],sprite:sprites});
+    const phrase=new Howl({preload:false,src:['/sounds/keyboard-phrase.wav']});
+    const scuttle=new Howl({preload:false,src:['/sounds/spider-pounce.wav']});
+    const paper=new Howl({preload:false,src:['/sounds/page-flip-new.wav']});
+    const sent=new Howl({preload:false,src:['/sounds/message-send.mp3']});
     spider.current=scuttle;
     click.current=button;
     keyboard.current=board;
@@ -61,20 +66,20 @@ export function useDesktopSounds(volume:number){
     greeting.current?.volume(volume*.42);
     pageTurn.current?.volume(volume*.72);
     messageSent.current?.volume(volume*.58);
-    if(previousVolume.current===0&&volume>0)click.current?.play();
+    if(previousVolume.current===0&&volume>0&&click.current)playSound(click.current);
     previousVolume.current=volume;
   },[volume]);
 
   const startGreeting=useCallback(()=>{
     const phrase=greeting.current;
     if(!phrase||phrase.volume()===0)return;
-    const id=phrase.play();
+    const id=playSound(phrase);
     return ()=>{phrase.stop(id)};
   },[]);
 
   const playPounce=useCallback(()=>{
     const scuttle=spider.current;
-    if(scuttle&&scuttle.volume()>0)scuttle.play();
+    if(scuttle&&scuttle.volume()>0)playSound(scuttle);
   },[]);
 
   const strike=useCallback((family:KeyFamily)=>{
@@ -84,7 +89,7 @@ export function useDesktopSounds(volume:number){
     const count=variants[family];
     const index=last===undefined?Math.floor(Math.random()*count):(last+1+Math.floor(Math.random()*(count-1)))%count;
     previous.current[family]=index;
-    const id=board.play(family+index);
+    const id=playSound(board,family+index);
     board.rate(.97+Math.random()*.06,id);
   },[]);
 
@@ -93,12 +98,12 @@ export function useDesktopSounds(volume:number){
   const playIncoming=useCallback(()=>{
     const cue=incoming.current;
     // Browsers may suspend audio on a fresh visit. Avoid queuing a stale welcome.
-    if(cue&&cue.volume()>0&&(!Howler.ctx||Howler.ctx.state==='running'))cue.play();
+    if(cue&&cue.volume()>0&&(!Howler.ctx||Howler.ctx.state==='running'))playSound(cue);
   },[]);
 
   const playMessageSent=useCallback(()=>{
     const sound=messageSent.current;
-    if(sound&&sound.volume()>0)sound.play();
+    if(sound&&sound.volume()>0)playSound(sound);
   },[]);
 
   function onClickCapture(event:MouseEvent){
@@ -107,13 +112,13 @@ export function useDesktopSounds(volume:number){
     const control=event.target.closest('button,summary,a,input,select,textarea,[role="button"]');
     if(!volume||control?.matches(':disabled')||(!control&&event.target.closest('label')?.control))return;
     if(control?.getAttribute('data-opening-sound')==='page-turn'){
-      const id=pageTurn.current?.play();
+      const id=pageTurn.current?playSound(pageTurn.current):undefined;
       if(id!==undefined)pageTurn.current?.rate(.96+Math.random()*.08,id);
       return;
     }
     // The guide forwards the click. Journal tape supplies its own movement sound.
     if(control?.matches('.guide-open,.journal-strip'))return;
-    const id=click.current?.play();
+    const id=click.current?playSound(click.current):undefined;
     if(id!==undefined)click.current?.rate(.96+Math.random()*.08,id);
   }
 
@@ -140,7 +145,7 @@ export function useDesktopSounds(volume:number){
     if(!(event.target instanceof HTMLIFrameElement))return;
     const doc=event.target.contentDocument;
     if(!doc)return;
-    const frameClick=()=>{if(click.current&&click.current.volume()>0)click.current.play()};
+    const frameClick=()=>{if(click.current&&click.current.volume()>0)playSound(click.current)};
     doc.addEventListener('click',frameClick,true);
     doc.addEventListener('input',event=>{
       const target=event.target as HTMLElement|null;

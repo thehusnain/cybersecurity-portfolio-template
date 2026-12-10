@@ -51,7 +51,7 @@ function Desktop({choose,launch}:{choose:(id:Folder)=>void;launch:(id:DeskApp)=>
       {title:'Search',icon:'search',open:()=>launch('web')},
       {title:'TryHackMe',icon:'tryhackme',open:()=>launch('tryhackme')}
     ] as const).map(app=><button data-opening-sound data-icon={app.icon} key={app.title} onClick={app.open}><DesktopGlyph className="shortcut-icon" name={app.icon}/><span className="rooftop">{app.title}</span></button>)}</nav>
-    <img className="desktop-portrait" src="/assets/desktop/husnain-pixel-portrait.png" width="240" height="346" alt="Pixel portrait of Husnain in his black and red Fsociety hoodie" draggable={false}/>
+    <img className="desktop-portrait" src="/assets/desktop/husnain-pixel-portrait.webp" width="240" height="346" alt="Pixel portrait of Husnain in his black and red Fsociety hoodie" draggable={false}/>
   </main>;
 }
 const filters=['All','Training','CTF certificates','Internships'] as const;

@@ -62,7 +62,7 @@ const achievements:JournalAchievement[]=[
     title:'Digital Pakistan Cybersecurity Hackathon',
     meta:'Ignite · September 2026',
     kind:'Event photo',
-    image:'achievements/ignite.png',
+    image:'achievements/ignite.webp',
     original:'achievements/ignite.png',
     icon:'camera',
   },
@@ -377,7 +377,7 @@ function Spread1Left({headingRef,...music}:MusicProps & {headingRef?:React.RefOb
     <div className="journal-introduction">
       <figure className="journal-portrait">
         <div className="journal-photo-mat">
-          <div className="journal-portrait-window"><img draggable="false" src="/assets/desktop/husnain-pixel-portrait.png" alt="Husnain in his Fsociety hoodie"/></div>
+          <div className="journal-portrait-window"><img draggable="false" src="/assets/desktop/husnain-pixel-portrait.webp" alt="Husnain in his Fsociety hoodie"/></div>
           <svg className="journal-flag" viewBox="0 0 30 30" aria-hidden="true"><path d="M16 5a10 10 0 1 0 9 15A9 9 0 0 1 16 5Z" fill="#fff8e6"/><path d="m22 6 1 2.6h2.7l-2.2 1.6.8 2.7-2.3-1.6-2.3 1.6.8-2.7-2.2-1.6h2.7Z" fill="#fff8e6"/></svg>
         </div>
         <figcaption><svg viewBox="0 0 72 34" aria-hidden="true"><path d="M61 2c7 21-27 26-27 14 0-9 22-4 16 6-5 8-20 9-37 4m7-4-9 3 6 6"/></svg>From Pakistan</figcaption>

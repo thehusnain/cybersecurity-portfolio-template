@@ -7,7 +7,7 @@
   fly.setAttribute('aria-hidden', 'true');
   fly.className = 'firefly-pointer';
   fly.hidden = true;
-  fly.src = '/assets/desktop/firefly-working.png';
+  fly.fetchPriority = 'low';
   const root = document.documentElement;
   let x, y, frame = 0;
   function hide() {
@@ -18,8 +18,12 @@
     fly.hidden = true;
   }
   function move(event) {
-    if (event.pointerType !== 'mouse' || !fine.matches || reducedMotion.matches ||
-        !fly.complete || !fly.naturalWidth) return hide();
+    if (event.pointerType !== 'mouse' || !fine.matches || reducedMotion.matches) return hide();
+    if (!fly.hasAttribute('src')) {
+      if (document.querySelector('.splash-underlay[inert]')) return;
+      fly.src = '/assets/desktop/firefly-working.png';
+    }
+    if (!fly.complete || !fly.naturalWidth) return hide();
     x = event.clientX;
     y = event.clientY;
     if (!frame) frame = requestAnimationFrame(() => {

@@ -130,6 +130,6 @@ export function PortraitReveal(){
   },[]);
 
   return <button ref={ref} className="portrait portrait-brush" type="button" aria-label="Reveal Husnain’s studio portrait" aria-pressed="false" data-persona="mask">
-    <span className="pfp-figure"><img className="pfp-source pfp-front" src={asset('desktop/husnain-pixel-portrait.png')} alt="Pixel portrait of Husnain Fiaz" fetchPriority="high" draggable={false}/><img className="pfp-source pfp-back" src={asset('profile-studio.webp')} alt="" aria-hidden="true" fetchPriority="high" draggable={false}/><canvas className="pfp-reveal" aria-hidden="true"/></span>
+    <span className="pfp-figure"><img className="pfp-source pfp-front" src={asset('desktop/husnain-pixel-portrait.webp')} alt="Pixel portrait of Husnain Fiaz" fetchPriority="high" draggable={false}/><img className="pfp-source pfp-back" src={asset('profile-studio.webp')} alt="" aria-hidden="true" fetchPriority="high" draggable={false}/><canvas className="pfp-reveal" aria-hidden="true"/></span>
   </button>;
 }
