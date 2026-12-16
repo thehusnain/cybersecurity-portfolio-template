@@ -18,7 +18,7 @@ type Firefly={x:number;y:number;z:number;phase:number;speed:number;slip:number;s
 type SeasonalSpriteConfig={first:number;last:number;count:number;palette:string[]};
 
 const SPRITE_CONFIG:Record<'spring'|'summer'|'autumn',SeasonalSpriteConfig>={
-  spring:{first:4,last:7,count:34,palette:['#fffaff','#fff0f5','#fff9fc','#fff3f7']},
+  spring:{first:4,last:7,count:34,palette:['#a2ffd9','#b3ffda','#91eade','#a7ffed']},
   summer:{first:8,last:11,count:24,palette:['#eff2c1','#d8e8b2','#c5dfbb','#dce6c1']},
   autumn:{first:0,last:3,count:34,palette:['#fff7ad','#ffda72','#ffe39b','#ffe591']},
 };
@@ -52,7 +52,7 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
   const targetRef=useRef<HTMLDivElement>(null);
   const currentSeason=useRef(season);
   const syncSeason=useRef<((value:Season)=>void)|null>(null);
-  currentSeason.current=season;
+
 
   useEffect(()=>{
     const target=targetRef.current;
@@ -65,7 +65,10 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
 
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}
-    catch{setFallback(true);return}
+    catch{
+      const frame=requestAnimationFrame(()=>setFallback(true));
+      return ()=>cancelAnimationFrame(frame);
+    }
     const breeze=new SimplexNoise();
     renderer.setClearColor(0x000000,0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -321,7 +324,7 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
     };
   },[]);
 
-  useEffect(()=>{syncSeason.current?.(season)},[season]);
+  useEffect(()=>{currentSeason.current=season;syncSeason.current?.(season)},[season]);
 
   return <div ref={targetRef} data-season={season} className={['three-seasonal-layer',className].filter(Boolean).join(' ')} aria-hidden="true">
     {fallback&&season!=='winter'&&Array.from({length:24},(_,i)=>{

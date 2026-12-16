@@ -1,32 +1,23 @@
-@font-face {
-  font-family: 'Caveat Brush';
-  src: url('/fonts/caveat-brush/caveat-brush.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
+@font-face{font-family:DeskMono;src:url('/fonts/iosevka-charon/400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:DeskMono;src:url('/fonts/iosevka-charon/700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:DeskSerif;src:url('/fonts/inknut-antiqua/700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:DeskScript;src:url('/fonts/charm/400.woff2') format('woff2');font-display:swap}
+@font-face{font-family:FieldNotes;src:url('/fonts/shadows-into-light/ShadowsIntoLight-Regular.ttf') format('truetype');font-display:swap}
 :root {
-  --font-site: 'Westfalia Web', 'Westfalia-Regular', 'Caveat Brush', sans-serif;
-  --font-heading: var(--font-site);
-  --font-pixel: var(--font-site);
-  --desk-type-size: 1.25rem;
+  --font-site:DeskMono,monospace;
+  --font-journal:FieldNotes,cursive;
+  --font-heading:DeskMono,monospace;
+  --font-display:DeskSerif,Georgia,serif;
+  --font-script:DeskScript,Georgia,serif;
+  --font-pixel:var(--font-site);
+  --desk-type-size:1rem;
+  --bg:#faf7f0;--surface:#fffefa;--raised:#eaf3fa;--text:#182e42;
+  --muted:#3a5a70;--line:#bacedc;--accent:#3b6481;
+  color-scheme:light;
 }
 @theme inline{--font-sans:var(--font-site);--font-mono:var(--font-site)}
-html, body, input, select, textarea, button {font-family:var(--font-site)}
-/* One text scale across the desktop, splash and portaled application windows. */
-html:root body :is(.book-site, .splash-entry, [data-slot=dialog-content]),
-html:root body :is(.book-site, .splash-entry, [data-slot=dialog-content]) :not(svg,svg *) {
-  font-size:var(--desk-type-size)!important;
-  font-family:var(--font-site)!important;
-}
-html,body {background-color:#f2ede5}
-
-
-@media (hover:hover) and (pointer:fine) {
-  html:root,html:root body,html:root body * {cursor:url('/assets/desktop/firefly-still.png') 10 4,auto!important}
-}
-.firefly-pointer {position:fixed;inset:0 auto auto 0;width:48px;height:48px;max-width:none;z-index:2147483647;pointer-events:none}
-.firefly-pointer[hidden] {display:none}
-html.fly-over-iframe .firefly-pointer {visibility:hidden}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  html:root.fly-in-view,html:root.fly-in-view body,html:root.fly-in-view body * {cursor:none!important}
-}
+html:root body{background:#faf7f0;color:#182e42;font:16px/1.5 var(--font-site)}
+button,input,select,textarea{font-family:inherit}
+.journal-dialog,.journal-dialog :not(svg,svg *){font-size:var(--desk-type-size)!important}
+.journal-dialog .journal-ink-label,.journal-dialog .journal-lettering{font-family:var(--font-journal)}
+:where(.desk-instrument,.tray-season,.music-popover,.cipher-workbench,.tryhackme-app) :where(:not(svg,svg *)){font-size:max(14px,var(--desk-type-size))}

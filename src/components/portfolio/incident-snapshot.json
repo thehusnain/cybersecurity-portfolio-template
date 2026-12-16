@@ -1,0 +1,256 @@
+{
+ "updated": "2026-12-15",
+ "total": 4435,
+ "countries": [
+  {
+   "code": "US",
+   "name": "United States",
+   "count": 1102
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "count": 672
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "count": 302
+  },
+  {
+   "code": "DE",
+   "name": "Germany",
+   "count": 279
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "count": 232
+  },
+  {
+   "code": "KR",
+   "name": "South Korea",
+   "count": 219
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan",
+   "count": 159
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "count": 125
+  },
+  {
+   "code": "ES",
+   "name": "Spain",
+   "count": 120
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "count": 112
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland",
+   "count": 95
+  },
+  {
+   "code": "CA",
+   "name": "Canada",
+   "count": 91
+  },
+  {
+   "code": "SE",
+   "name": "Sweden",
+   "count": 82
+  },
+  {
+   "code": "NO",
+   "name": "Norway",
+   "count": 79
+  },
+  {
+   "code": "IT",
+   "name": "Italy",
+   "count": 78
+  },
+  {
+   "code": "NL",
+   "name": "Netherlands",
+   "count": 75
+  },
+  {
+   "code": "DK",
+   "name": "Denmark",
+   "count": 69
+  },
+  {
+   "code": "BE",
+   "name": "Belgium",
+   "count": 48
+  },
+  {
+   "code": "AT",
+   "name": "Austria",
+   "count": 43
+  },
+  {
+   "code": "CZ",
+   "name": "Czechia",
+   "count": 42
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand",
+   "count": 35
+  },
+  {
+   "code": "PT",
+   "name": "Portugal",
+   "count": 32
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "count": 29
+  },
+  {
+   "code": "FI",
+   "name": "Finland",
+   "count": 27
+  },
+  {
+   "code": "UA",
+   "name": "Ukraine",
+   "count": 20
+  },
+  {
+   "code": "IE",
+   "name": "Ireland",
+   "count": 18
+  },
+  {
+   "code": "RO",
+   "name": "Romania",
+   "count": 16
+  },
+  {
+   "code": "LV",
+   "name": "Latvia",
+   "count": 15
+  },
+  {
+   "code": "HR",
+   "name": "Croatia",
+   "count": 14
+  },
+  {
+   "code": "GR",
+   "name": "Greece",
+   "count": 13
+  },
+  {
+   "code": "IS",
+   "name": "Iceland",
+   "count": 11
+  },
+  {
+   "code": "LT",
+   "name": "Lithuania",
+   "count": 11
+  },
+  {
+   "code": "EE",
+   "name": "Estonia",
+   "count": 10
+  },
+  {
+   "code": "RS",
+   "name": "Serbia",
+   "count": 10
+  },
+  {
+   "code": "HU",
+   "name": "Hungary",
+   "count": 9
+  },
+  {
+   "code": "LU",
+   "name": "Luxembourg",
+   "count": 9
+  },
+  {
+   "code": "SI",
+   "name": "Slovenia",
+   "count": 9
+  },
+  {
+   "code": "BG",
+   "name": "Bulgaria",
+   "count": 8
+  },
+  {
+   "code": "AD",
+   "name": "Andorra",
+   "count": 6
+  },
+  {
+   "code": "MD",
+   "name": "Moldova",
+   "count": 5
+  },
+  {
+   "code": "SK",
+   "name": "Slovakia",
+   "count": 5
+  },
+  {
+   "code": "BA",
+   "name": "Bosnia & Herzegovina",
+   "count": 3
+  },
+  {
+   "code": "CY",
+   "name": "Cyprus",
+   "count": 3
+  },
+  {
+   "code": "MK",
+   "name": "North Macedonia",
+   "count": 3
+  },
+  {
+   "code": "AL",
+   "name": "Albania",
+   "count": 2
+  },
+  {
+   "code": "EU",
+   "name": "European Union",
+   "count": 2
+  },
+  {
+   "code": "LI",
+   "name": "Liechtenstein",
+   "count": 2
+  },
+  {
+   "code": "MT",
+   "name": "Malta",
+   "count": 2
+  },
+  {
+   "code": "SM",
+   "name": "San Marino",
+   "count": 1
+  },
+  {
+   "code": "XK",
+   "name": "Kosovo",
+   "count": 0
+  }
+ ]
+}

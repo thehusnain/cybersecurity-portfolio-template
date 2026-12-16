@@ -1,0 +1,15 @@
+.archive-window.weaver-window {--app-accent:#3e6785;width:min(550px,94vw);max-height:94dvh;height:auto}
+.weaver {padding:20px;overflow:auto;text-align:center;font-size:16px}
+.weaver-count {display:flex;justify-content:space-between;color:var(--app-accent);margin-bottom:6px}
+.weaver-board {position:relative;aspect-ratio:1;width:min(94%,48dvh);margin:18px auto;background:radial-gradient(ellipse,#e1eff9,transparent 70%)}
+.weaver-board>svg {width:100%;height:100%;stroke:#5887a9;stroke-width:.65;stroke-dasharray:1.8 1.1}
+.weaver-board line[data-traced=true] {stroke:#5686a8;stroke-dasharray:none}
+.weaver-board button {position:absolute;translate:-50% -50%;width:clamp(32px,5.5dvh,44px);aspect-ratio:1;display:grid;place-items:center;color:#182e42;background:#eef3f7;border:1px solid #718197;border-radius:50%}
+.weaver-board button:enabled {background:#ffe8ac;color:#182e42;border-color:#3e6785;box-shadow:0 0 12px #ffc0568c}
+.weaver-board button:enabled:hover {scale:1.1}
+.weaver-board button[aria-current=true] {color:white;background:#3e6785}
+.weaver-board button svg {font-size:1.25em}
+.weaver .record-actions {justify-content:center}
+.weaver .record-actions button {font-size:16px;min-width:100px;justify-content:center}
+.weaver button:disabled {cursor:default}
+.weaver .record-actions button:disabled {opacity:.4}

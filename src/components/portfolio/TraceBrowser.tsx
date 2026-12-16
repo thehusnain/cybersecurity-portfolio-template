@@ -3,16 +3,15 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ArrowDownToLine, ArrowUpRight, Camera, House, Mic, Search, Sparkles} from 'lucide-react';
 import {Howl} from 'howler';
-import {FaDiscord,FaGithub,FaInstagram,FaLinkedinIn,FaTelegramPlane} from 'react-icons/fa';
-import {SiTryhackme} from 'react-icons/si';
-import {DesktopGlyph} from './DesktopGlyph';
+import {FaGithub,FaLinkedinIn} from 'react-icons/fa';
+import {InkIcon} from './Drawings';
 import {certificates, ctfs, deferredPlacementCertificateTitles, internships} from './data';
 import './trace-browser.css';
 import {usePortfolioContent} from './PortfolioContent';
 
 const records = [
-  {id:'about', title:'About Husnain Fiaz', terms:'who is Husnain Fiaz about me aboutme abouthusnain whoishusnain husnainfiaz profile student cybersecurity', description:'AI Overview: Husnain Fiaz is a BSCS student interested in cybersecurity, web security, and CTFs.'},
-  {id:'certifications', title:'Certificate album', terms:'certificates certification training badges', description:'Browse cybersecurity training, CTF certificates and internship credentials.'},
+  {id:'about', title:'About Husnain Fiaz', terms:'who is Husnain Fiaz about me aboutme abouthusnain whoishusnain husnainfiaz profile student cybersecurity', description:'Husnain Fiaz is a BSCS undergraduate interested in web security and red teaming.'},
+  {id:'certifications', title:'Certificates', terms:'certificates certification training badges', description:'Browse cybersecurity training, CTF certificates and internship credentials.'},
   {id:'projects', title:'Projects', terms:'projects software tools applications development', description:'Explore security tools, research projects and software built by Husnain.'},
   {id:'internships', title:'Internships', terms:'experience work training internship', description:'Read about hands-on cybersecurity and ethical hacking internship experience.'},
   {id:'ctfs', title:'CTFs', terms:'ctf capture the flag competition writeups challenges', description:'See CTF teams, challenge results, certificates and competition notes.'},
@@ -22,13 +21,9 @@ type Destination = typeof records[number]['id'];
 const socialLinks=[
   {id:'linkedin',name:'LinkedIn',detail:'Connect with Husnain professionally.',href:'https://www.linkedin.com/in/thehusnainfiaz/',Icon:FaLinkedinIn},
   {id:'github',name:'GitHub',detail:'Explore code and project work.',href:'https://github.com/thehusnain',Icon:FaGithub},
-  {id:'tryhackme',name:'TryHackMe',detail:'Practice security labs and rooms.',href:'https://tryhackme.com/p/thehusnain',Icon:SiTryhackme},
-  {id:'instagram',name:'Instagram',detail:'Follow @sheiff.offsec.',href:'https://www.instagram.com/sheiff.offsec/',Icon:FaInstagram},
-  {id:'discord',name:'Discord',detail:'Copy @sheriffsec.',href:null,Icon:FaDiscord},
-  {id:'telegram',name:'Telegram',detail:'Message @theanonymousdelux.',href:'https://t.me/theanonymousdelux',Icon:FaTelegramPlane},
 ] as const;
 
-function AboutOverview({query,onQueryChange,onSearch,copyDiscord,discordCopied}:{query:string;onQueryChange:(value:string)=>void;onSearch:()=>void;copyDiscord:()=>void;discordCopied:boolean}){
+function AboutOverview({query,onQueryChange,onSearch}:{query:string;onQueryChange:(value:string)=>void;onSearch:()=>void}){
   return <section className="trace-overview" aria-label="About Husnain Fiaz" data-falls>
     <div className="trace-overview-content">
       <form className="trace-about-search" role="search" onSubmit={event=>{event.preventDefault();onSearch()}}>
@@ -36,14 +31,14 @@ function AboutOverview({query,onQueryChange,onSearch,copyDiscord,discordCopied}:
         <Mic aria-hidden="true"/><Camera aria-hidden="true"/>
         <button data-opening-sound type="submit" aria-label="Search"><Search aria-hidden="true"/></button>
       </form>
-      <p className="trace-ai-label">AI Overview <Sparkles aria-hidden="true"/></p>
-      <header className="trace-profile-heading"><h2>Husnain Fiaz</h2><p>Computer Science Student <i/> Cybersecurity <i/> CTF Player</p></header>
-      <p className="trace-profile-bio">Husnain Fiaz is a BS Computer Science student who enjoys learning how software and networks can be secured. His interests include web security, ethical hacking, red teaming, and digital forensics. He builds practical tools, practises in guided labs, and competes in CTFs with Fsociety pk. He shares his work through projects, certificates, field notes, and internship experience.</p>
+      <p className="trace-ai-label">About me <Sparkles aria-hidden="true"/></p>
+      <header className="trace-profile-heading"><h2>Husnain Fiaz</h2><p>BSCS undergraduate <i/> Cybersecurity <i/> CTF player</p></header>
+      <p className="trace-profile-bio">I’m a BSCS undergraduate with a passion for cybersecurity. I’m particularly interested in web security and red teaming. I build security tools, compete in capture-the-flag events with Fsociety pk, and write about what I learn.</p>
       <div className="trace-overview-rule"/>
       <h3>Find Husnain around the web</h3>
       <div className="trace-social-grid">{socialLinks.map(({id,name,detail,href,Icon})=>{
-        const content=<><span className="trace-social-icon"><Icon aria-hidden="true"/></span><span className="trace-social-copy"><strong>{name}</strong><small>{id==='discord'&&discordCopied?'Username copied':detail}</small></span></>;
-        return href?<a className="trace-social-card" data-social={id} data-opening-sound key={id} href={href} target={href.startsWith('mailto:')?undefined:'_blank'} rel={href.startsWith('mailto:')?undefined:'noopener noreferrer'}>{content}</a>:<button className="trace-social-card" data-social={id} data-opening-sound key={id} type="button" onClick={copyDiscord} aria-label="Copy Discord username sheriffsec">{content}</button>;
+        const content=<><span className="trace-social-icon"><Icon aria-hidden="true"/></span><span className="trace-social-copy"><strong>{name}</strong><small>{detail}</small></span></>;
+        return <a className="trace-social-card" data-social={id} data-opening-sound key={id} href={href} target={href.startsWith('mailto:')?undefined:'_blank'} rel={href.startsWith('mailto:')?undefined:'noopener noreferrer'}>{content}</a>;
       })}</div>
     </div>
   </section>;
@@ -61,13 +56,11 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
   const [index,setIndex]=useState(0);
   const term=trail[index];
   const [query,setQuery]=useState('Who is Husnain Fiaz?');
-  const [siteBase,setSiteBase]=useState('');
+  const siteBase=new URL('/',window.location.origin).href;
   const [falling,setFalling]=useState(false);
   const [physicsError,setPhysicsError]=useState(false);
   const [showOverview,setShowOverview]=useState(false);
-  const [discordCopied,setDiscordCopied]=useState(false);
   const audio=useRef<Howl|null>(null);
-  useEffect(()=>{setSiteBase(new URL('/',window.location.origin).href)},[]);
   useEffect(()=>{
     const sound=new Howl({src:['/sounds/relay-drop.wav'],preload:true});
     audio.current=sound;
@@ -84,14 +77,14 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
     return ()=>{cancelled=true;stop();audio.current?.stop()};
   },[falling]);
   function navigate(next:string|null){
-    setFalling(false);setShowOverview(false);setDiscordCopied(false);setQuery(next??'Who is Husnain Fiaz?');
+    setFalling(false);setShowOverview(false);setQuery(next??'Who is Husnain Fiaz?');
     if(next===term)return;
     setTrail([...trail.slice(0,index+1),next]);setIndex(index+1);
   }
-  function move(to:number){setFalling(false);setShowOverview(false);setDiscordCopied(false);setIndex(to);setQuery(trail[to]??'Who is Husnain Fiaz?')}
+  function move(to:number){setFalling(false);setShowOverview(false);setIndex(to);setQuery(trail[to]??'Who is Husnain Fiaz?')}
   function openOverview(){
     const next='Who is Husnain Fiaz?';
-    setFalling(false);setDiscordCopied(false);setQuery(next);
+    setFalling(false);setQuery(next);
     setTrail([...trail.slice(0,index+1),next]);setIndex(index+1);
     setShowOverview(true);
   }
@@ -99,9 +92,6 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
     const normalized=normalize(query).replace(/[^a-z0-9]/g,'');
     if(normalized==='whoishusnainfiaz'||normalized==='whoishusnain'||normalized==='abouthusnain'){openOverview();return}
     navigate(query.trim()||null);
-  }
-  async function copyDiscord(){
-    try{await navigator.clipboard.writeText('sheriffsec');setDiscordCopied(true)}catch{setDiscordCopied(false)}
   }
   function toggleGravity(){
     if(!falling&&volume>0)audio.current?.play();
@@ -125,14 +115,14 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
       <button data-opening-sound data-falls type="button" aria-label="Forward" disabled={index===trail.length-1} onClick={()=>move(index+1)}><ArrowRight/></button>
       <button data-opening-sound data-falls type="button" aria-label="Search home" onClick={()=>navigate(null)}><House/></button>
       <div className="trace-address" data-falls>
-        <DesktopGlyph name="search" className="trace-onion"/>
+        <InkIcon name="web" className="trace-onion"/>
         <span>{address}</span>
         <span className="trace-origin">INDEX</span>
       </div>
     </nav>
     <main className="trace-page" data-searching={term!==null} data-overview={showOverview||undefined}>
       <section className="trace-hero" aria-label="Portfolio search">
-        <div className="trace-hero-icon" data-falls><DesktopGlyph name="search"/></div>
+        <div className="trace-hero-icon" data-falls><InkIcon name="web" className="desktop-glyph"/></div>
         <p className="trace-eyebrow" data-falls>HUSNAIN’S PORTFOLIO INDEX</p>
         <SearchMark/>
         <p className="trace-subtitle" data-falls>Find projects, CTFs, certificates, and field notes.</p>
@@ -157,7 +147,7 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
           </a>;
         }):<p role="status" className="trace-no-results" data-falls>No matches for “{term}”. Try CTF, projects, or certificates.</p>}
       </section>}
-      {showOverview&&<AboutOverview query={query} onQueryChange={setQuery} onSearch={submitSearch} copyDiscord={copyDiscord} discordCopied={discordCopied}/>}
+      {showOverview&&<AboutOverview query={query} onQueryChange={setQuery} onSearch={submitSearch}/>}
     </main>
   </div>;
 }

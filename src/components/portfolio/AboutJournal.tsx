@@ -367,33 +367,63 @@ function WebSketch(){
   </svg>;
 }
 
+const journalPhotos=[
+  {file:'pfp-for-book-journal',alt:'A kitten in a jacket and flat cap',caption:'Dressed for class'},
+  {file:'linuxlab',alt:'A kitten at a tiny computer',caption:'First day on Linux'},
+  {file:'ctfnight',alt:'A cat working on a laptop late at night',caption:'One more flag…'},
+  {file:'tryhackme',alt:'A kitten stretching across the keyboard',caption:'Keyboard takeover'},
+  {file:'givememoney',alt:'A tabby with an empty wallet',caption:'Out of treats'},
+];
+
+function PhotoStack(){
+  const [current,setCurrent]=useState(0);
+  useEffect(()=>{
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const timer=window.setInterval(()=>{
+      if(!motion.matches&&!document.hidden)setCurrent(i=>(i+1)%journalPhotos.length);
+    },4500);
+    return ()=>window.clearInterval(timer);
+  },[current]);
+
+  return <figure className="journal-portrait">
+    <button type="button" className="journal-photo-mat"
+      aria-label={journalPhotos[current].alt+'. '+journalPhotos[current].caption+'. Show next cat photo'}
+      title="Click for the next photo"
+      onClick={()=>setCurrent(i=>(i+1)%journalPhotos.length)}>
+      <span className="journal-portrait-window">
+        {journalPhotos.map(({file,alt},i)=><img key={file} draggable="false" src={asset('desktop/journal/'+file+'.jpeg')}
+          alt={alt} aria-hidden={current!==i} data-current={current===i}/>)}
+      </span>
+      <span className="photo-caption">{journalPhotos[current].caption}</span>
+      <svg className="photo-clip" viewBox="0 0 34 82" fill="none" aria-hidden="true">
+        <path d="M30 25V17C30 0 4 0 4 17V66C4 81 25 81 25 66V25C25 15 12 15 12 25V60" stroke="#344b65" strokeWidth="4.5" strokeLinecap="round"/>
+        <path d="M30 25V17C30 0 4 0 4 17V66C4 81 25 81 25 66V25C25 15 12 15 12 25V60" stroke="#cadeec" strokeWidth="1.8" strokeLinecap="round"/>
+      </svg>
+    </button>
+  </figure>;
+}
+
 function Spread1Left({headingRef,...music}:MusicProps & {headingRef?:React.RefObject<HTMLHeadingElement|null>}){
   return <section className="journal-page journal-left journal-profile" aria-label="About me">
     <header className="journal-mast">
       <span className="journal-ink-label">About me</span>
-      <span className="journal-alias">@sheriff</span>
+      <span className="journal-alias">Husnain Fiaz</span>
       <MusicSlip {...music}/>
     </header>
     <div className="journal-introduction">
-      <figure className="journal-portrait">
-        <div className="journal-photo-mat">
-          <div className="journal-portrait-window"><img draggable="false" src={asset('desktop/pfp-hooded-bust.webp')} alt="Husnain Fiaz in a black Fsociety hoodie and mask"/></div>
-          <svg className="journal-flag" viewBox="0 0 30 30" aria-hidden="true"><path d="M16 5a10 10 0 1 0 9 15A9 9 0 0 1 16 5Z" fill="#fff8e6"/><path d="m22 6 1 2.6h2.7l-2.2 1.6.8 2.7-2.3-1.6-2.3 1.6.8-2.7-2.2-1.6h2.7Z" fill="#fff8e6"/></svg>
-        </div>
-        <figcaption><svg viewBox="0 0 72 34" aria-hidden="true"><path d="M61 2c7 21-27 26-27 14 0-9 22-4 16 6-5 8-20 9-37 4m7-4-9 3 6 6"/></svg>From Pakistan</figcaption>
-      </figure>
+      <PhotoStack/>
       <TapedPaper className="journal-bio" label="the bio note" underlay={<TerminalSketch/>}>
         <div className="journal-bio-sheet">
           <h2 tabIndex={-1} ref={headingRef}>Hi, I’m <em>Husnain.</em></h2>
-          <p>I’m a Computer Science student focused on cybersecurity and web security.</p>
-          <p>I inspect packet captures in my Linux lab, compete in CTFs with <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer">Fsociety pk</a>, and document what I learn.</p>
+          <p>I’m a BSCS undergraduate focused on web security and red teaming.</p>
+          <p>I build security tools and compete in CTFs with <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer">Fsociety pk</a>.</p>
         </div>
       </TapedPaper>
     </div>
     <div className="journal-snapshots">
       <figure className="journal-snapshot">
         <div className="journal-print"><img src="/assets/desktop/journal-linux-lab.webp" alt="A lamplit Linux workstation"/><span>Linux lab</span></div>
-        <figcaption><strong>BSCS Student</strong>Govt. ANKS Degree College, KTS</figcaption>
+        <figcaption><strong>BSCS Student</strong>Govt. ANKS Degree College, KTS, Pakistan</figcaption>
       </figure>
       <svg className="journal-thread" viewBox="0 0 100 52" aria-hidden="true"><path d="M2 30c12 0 11 20 26 17S43 7 55 10c12 2 1 29-7 19-6-10 20-21 47-12"/></svg>
       <a className="journal-snapshot" href="https://fsocietypk.tech" target="_blank" rel="noreferrer">
@@ -413,17 +443,16 @@ function Spread1Right({activeTool,onSelectTool}:{activeTool:string;onSelectTool:
         <img draggable="false" src="/assets/desktop/journal-web-lab.webp" alt="A pixel illustration of Husnain’s web lab"/>
         <span className="journal-ink-label">From my web lab</span>
       </TapedPaper>
-      <figcaption><span className="journal-pencil-line" aria-hidden="true">↳</span> When I sign in, I pause the request in Burp Suite and trace the session cookie back to the server.</figcaption>
+      <figcaption><span className="journal-pencil-line" aria-hidden="true">↳</span> In my web lab, I use Burp Suite to follow a session from login to logout.</figcaption>
     </figure>
     <div className="journal-lab-bottom">
       <section className="journal-experience">
         <h2>Hands-on <em>security</em></h2>
         <ul>
-          <li><ShieldCheck/><div><strong>Secured X Wave LLP</strong><small>Summer intern · Jul–Aug 2026</small></div></li>
+          <li><ShieldCheck/><div><strong>Secured X Wave LLP</strong><small>Intern · Jul–Aug 2026</small></div></li>
           <li><Bug/><div><strong>Secure Dev Labs</strong><small>Ethical hacking intern</small></div></li>
           <li><Terminal/><div><strong>WebRekon &amp; VulnSpectra</strong><small>Recon &amp; security tooling</small></div></li>
         </ul>
-        <NetworkSketch/>
       </section>
       <div className="journal-tools-column">
         <section className="journal-tools">
@@ -468,6 +497,16 @@ function RecordPage({side,inspect}:{side:'left'|'right';inspect:(record:Evidence
     </article>)}
     <footer className="journal-record-foot">{campus?<FlagSketch/>:<><NetworkSketch/><span><ScanSearch aria-hidden="true"/> Select a print to view the original</span></>}</footer>
   </section>;
+}
+
+function CoverLettering(){
+  return <>
+    <span className="journal-lettering">
+      <strong>Field Journal</strong>
+      <span>Husnain Fiaz</span>
+    </span>
+    <span className="journal-open-hint">Open journal <b aria-hidden="true">↗</b></span>
+  </>;
 }
 
 export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evidence)=>void}){
@@ -566,8 +605,7 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
 
   if(!open){
     return <button type="button" data-opening-sound className="journal-cover" onClick={()=>setOpen(true)} aria-label="Open Husnain Fiaz’s journal">
-      <span className="journal-lettering"><span>Husnain Fiaz’s</span><strong>Field Journal</strong></span>
-      <span className="journal-open-hint">Open journal <b aria-hidden="true">↗</b></span>
+      <CoverLettering/>
     </button>;
   }
 
@@ -637,9 +675,9 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
       ))}
     </nav>}
 
+    <div className="journal-front" aria-hidden="true"><CoverLettering/></div>
     <div className="journal-clip">
       <div className="journal-spread">
-        {!compact&&<div className="journal-rings" aria-hidden="true">{Array.from({length:6},(_,i)=><i key={i}/>)}</div>}
 
         {!compact?<>
           <div className="journal-slot journal-slot-left">

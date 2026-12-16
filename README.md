@@ -10,9 +10,9 @@ Application code is grouped in `src/`; framework, package-manager and deployment
 | `src/assets/portraits/` | Images imported by the application bundle |
 | `src/components/portfolio/` | Desktop apps, interactions and portfolio content |
 | `src/components/ui/` | Shared interface primitives |
-| `src/hooks/`, `src/lib/` | Shared hooks and application utilities |
-| `public/assets/` | Certificates, CTF evidence, achievements, internships and desktop assets. Desktop content is grouped into `icons/`, `toolkit/`, `tray/` and `wallpapers/`. |
-| `public/fonts/` | Active self-hosted typeface fallback and its license |
+| `src/lib/` | Application utilities and inbox proxy |
+| `public/assets/` | Certificates, CTF evidence, achievements, internships and desktop assets. Desktop media includes the journal photos, toolkit and wallpapers. |
+| `public/fonts/` | Self-hosted fonts and their licenses |
 | `public/sounds/` | User interface, keyboard and interaction audio |
 | `design/` | References, source artwork in `source-art/`, artwork studies and source recordings |
 | `tooling/sites/` | Optional starter integrations for Cloudflare and Sites |

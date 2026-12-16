@@ -58,3 +58,9 @@ next-env.d.ts
 /.aws/
 /design/references/certificate-display.txt
 /design/references/pfp-hover-prompt.txt
+
+# Local browser captures and design tool state
+/.portfolio-previews/
+/.impeccable/hook.cache.json
+/.impeccable/hook.pending.json
+/.impeccable/config.local.json

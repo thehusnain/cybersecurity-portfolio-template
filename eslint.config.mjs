@@ -18,7 +18,7 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
   ]),
   {
-    files: ["src/components/ui/**/*.{ts,tsx}", "src/hooks/use-mobile.ts"],
+    files: ["src/components/ui/**/*.{ts,tsx}"],
     rules: {
       // These files are vendored verbatim from shadcn@4.17.0. Keep the
       // registry source intact while applying the stricter rules to Site code.

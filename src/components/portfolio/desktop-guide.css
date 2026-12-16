@@ -1,77 +1,12 @@
-.desk-guide{
-  position:fixed;
-  inset:max(14px,env(safe-area-inset-top)) auto auto 50%;
-  z-index:95;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 30px;
-  align-items:center;
-  gap:12px;
-  width:min(410px,calc(100vw - 24px));
-  padding:29px 12px 12px 14px;
-  translate:0 0;
-  scale:1;
-  color:#292722;
-  background:#fbf6ec;
-  border:1px solid #292722;
-  border-radius:8px;
-  box-shadow:3px 4px 0 #171d1766,inset 0 1px #fff;
-  animation:guide-enter .34s cubic-bezier(.22,.8,.2,1) both;
-}
-.guide-chrome{
-  position:absolute;
-  inset:0 0 auto;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  height:24px;
-  padding:0 8px;
-  color:#45433d;
-  background:#f0eadc;
-  border-bottom:1px solid #c8c0b1;
-  border-radius:7px 7px 0 0;
-  font:600 11px/1 var(--font-site,system-ui,sans-serif);
-}
-.guide-chrome-dots{display:flex;gap:3px}
-.guide-chrome-dots i{width:6px;height:6px;background:#ed6b62;border:1px solid #342f2b;border-radius:50%}
-.guide-chrome-dots i:nth-child(2){background:#f3c65e}
-.guide-chrome-dots i:nth-child(3){background:#7dc879}
-.guide-note{display:grid;gap:4px;min-width:0}
-.guide-note h2{margin:0;color:#244b37;--desk-type-size:21px;line-height:1.15}
-.guide-note p{margin:0;color:#38463b;--desk-type-size:17px;line-height:1.35;overflow-wrap:break-word}
-.guide-note .guide-welcome-text{overflow:visible;color:#244b37;--desk-type-size:22px;font-weight:700;line-height:1.2;text-overflow:clip;white-space:normal}
-.guide-note .guide-welcome-detail{overflow:visible;color:#465247;--desk-type-size:15px;line-height:1.35;text-overflow:clip;white-space:normal}
-.guide-dismiss{
-  align-self:center;
-  display:grid;
-  place-items:center;
-  width:30px;
-  height:30px;
-  padding:0;
-  color:#586657;
-  background:#e9e1cf;
-  border:1px solid #d0c7b1;
-  border-radius:8px;
-  --desk-type-size:19px;
-  line-height:1;
-  transition:background-color .16s ease,color .16s ease,transform .16s ease,border-color .16s ease;
-}
-.guide-dismiss:hover{color:#2d3c31;background:#ded4bb;border-color:#b9ad91}
-.guide-dismiss:active{transform:scale(.94)}
-.guide-dismiss:focus-visible{outline:2px solid #6b9675;outline-offset:3px}
-@keyframes guide-enter{from{opacity:0;translate:0 -12px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
-.guide-note [role=status] h2{margin-bottom:4px}
-.desk-guide[data-attached=true]::after{
-  content:'';position:absolute;width:12px;height:12px;background:#fbf6ec;
-  border:solid #292722;border-width:0 0 1px 1px;pointer-events:none;
-}
-.desk-guide[data-side=left]::after{left:-7px;top:var(--guide-tail);transform:translateY(-50%) rotate(45deg)}
-.desk-guide[data-side=right]::after{right:-7px;top:var(--guide-tail);transform:translateY(-50%) rotate(225deg)}
-.desk-guide[data-side=top]::after{top:-7px;left:var(--guide-tail);background:#f0eadc;transform:translateX(-50%) rotate(135deg)}
-.desk-guide[data-side=bottom]::after{bottom:-7px;left:var(--guide-tail);transform:translateX(-50%) rotate(-45deg)}
-.book-site :is(.desktop-shortcuts,.desktop-dock,.desk-toolbar) button.guide-target{
-  border-radius:10px;outline:2px solid #4f6347;outline-offset:3px;
-  box-shadow:0 0 0 4px #ffe193,0 0 15px 5px #ffcf5ca6;background-color:#ffe49b40;
-  animation:guide-highlight 1.8s ease-in-out infinite alternate;
-}
-@keyframes guide-highlight{to{box-shadow:0 0 0 5px #ffd574,0 0 21px 6px #ffcf5cb0}}
-@media(prefers-reduced-motion:reduce){.desk-guide,.book-site button.guide-target{animation:none!important}}
+.guide{position:absolute;right:3vw;top:3vh;z-index:84}
+.guide-toggle,.guide header{display:flex;align-items:center;gap:8px}
+.guide-toggle{font-size:16px;padding:6px 10px;border-radius:12px}
+.guide-toggle svg{width:22px;height:22px}
+.guide-toggle:hover,.guide-toggle[aria-expanded=true],.guide aside>button:hover{background:#dfebf4}
+.guide aside{position:absolute;top:calc(100% + 6px);right:0;width:min(350px,94vw);background:#fffef8;padding:14px;border:2px solid #182e42;border-radius:14px;box-shadow:3px 4px #182e42;max-height:82dvh;overflow:auto;font-size:16px;line-height:1.35}
+.guide header{justify-content:space-between;padding-left:8px;font-size:24px}
+.guide header button{padding:7px}
+.guide aside>button{display:flex;align-items:center;gap:12px;border-radius:8px;width:100%;padding:9px;text-align:left}
+.guide aside svg{flex:none;width:37px}
+.guide strong{display:block;font-size:17px;color:#41657f}
+.guide p{border-top:1px dashed #8aabc2;padding:10px 8px 2px}

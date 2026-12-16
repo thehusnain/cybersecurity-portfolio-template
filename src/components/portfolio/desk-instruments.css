@@ -1,17 +1,6 @@
-/* Keep tray and dock controls transparent over the wallpaper; popovers anchor directly to their trigger. */
-html body .book-site.pixel-site>.desk-toolbar{background:transparent;border:0;box-shadow:none}
 html body .book-site>.desk-toolbar:has([aria-expanded=true]),
-html body .book-site>.desktop-dock:has([aria-expanded=true]){z-index:88}
-html[data-season] .book-site .desk-toolbar .system-tray{--tray-ink:var(--icon-ink,#243933);--clock-ink:var(--icon-ink,#243933);--tray-halo:var(--icon-halo,#fcf8e6);background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
-html[data-season=winter] .book-site .desk-toolbar .system-tray{--tray-ink:#f6f8ff;--clock-ink:#f6f8ff;--tray-halo:#070e1e}
-html[data-season] .book-site .system-tray :is(.tray-icon,.tray-label,.tray-date,.tray-time,.season-art svg){color:var(--tray-ink)}
-html[data-season] .system-tray .tray-art{filter:drop-shadow(0 1px 2px var(--tray-halo))}
-html[data-season] .desktop-shortcuts .rooftop,
-html[data-season] .desktop-dock :is(.music-caption,.dock-icon>span:last-child){padding:0;border-radius:0;color:var(--icon-ink);background:transparent}
-html[data-season=winter] .desktop-shortcuts .rooftop,
-html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-child){color:#f6f8ff}
+html body .book-site .desktop-dock:has([aria-expanded=true]){z-index:88}
 .dock-player{position:relative}
-.book-site .desktop-dock{align-items:start}
 
 /* Anchored utility cards for Weather, Volume, Wi-Fi, Time & date, Theme, and Music. */
 .book-site .desk-instrument.tray-reader,
@@ -59,7 +48,7 @@ html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-c
   height:11px;
   background:#fffaf0;
   transform:translateX(-50%) rotate(45deg);
-  box-shadow:-1px -1px 0 #a994a8;
+  box-shadow:-1px -1px 0 #80a4bd;
   pointer-events:none;
 }
 @keyframes instrument-drop{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
@@ -120,7 +109,7 @@ html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-c
 .book-site .desk-instrument .instrument-body button:active:not(:disabled),
 .book-site .desk-instrument .tray-calendar button:active:not(:disabled){transform:translateY(1px)}
 .book-site .desk-instrument .volume-controls button{min-width:72px;width:auto;height:30px;flex:none;padding:0 8px;color:#233b30;background:#e5efe1;border-color:#9fb59a}
-.book-site .desk-instrument .volume-controls button[aria-pressed=true]{color:#702e2a;background:#f5e1dc;border-color:#cfa29c;box-shadow:0 2px 0 #dfb9b3}
+.book-site .desk-instrument .volume-controls button[aria-pressed=true]{color:#702e2a;background:#dcebf5;border-color:#9cbacf;box-shadow:0 2px 0 #b3cddf}
 .book-site .desk-instrument .volume-controls button[aria-pressed=true]:hover{background:#efd4cd}
 .book-site .desk-instrument .volume-controls input{flex:1;min-width:0;height:18px;accent-color:#4b7d5e}
 .level-meter{display:flex;gap:2px;background:#263b33;border-radius:4px;padding:5px}
@@ -149,21 +138,21 @@ html[data-season=winter] .desktop-dock :is(.music-caption,.dock-icon>span:last-c
 /* Centered modal utility windows (Settings & Cipher Lab). */
 .book-window.utility-window:is(.settings-window,.cipher-window){border:2px solid #344b42!important;border-radius:13px!important;background:#efe9d9!important;box-shadow:0 5px 0 #203a30,0 18px 60px #15201855!important}
 .book-window.utility-window:is(.settings-window,.cipher-window) .book-title{background:#263f35;color:#fff1ce;border-bottom:3px solid #c9aa70}
-.settings-window .sys-settings{background:#eee9da}
-.settings-window .sys-settings nav button[aria-pressed=true]{background:#314f42;color:#fff2d3}
+.settings-window .sys-settings{background:#faf7f0}
+.settings-window .sys-settings nav button[aria-pressed=true]{background:#416a87;color:white}
 .settings-window .wallpaper-choices button .paper-sample{height:auto;aspect-ratio:16/9;background-size:cover;background-position:center}
 .settings-window .wallpaper-choices button{padding:5px;background:#fbf6e7;border-radius:4px;box-shadow:0 2px 4px #27332722}
-.cipher-window .cipher-workbench{background:#eee9da}
-.cipher-window .cipher-topbar{background:#253e36;color:#f5ebc9;border-color:#263c32}
-.cipher-window .cipher-identity :is(h2,p){color:#f9edcb}
+.cipher-window .cipher-workbench{background:#faf7f0}
+.cipher-window .cipher-topbar{background:#f5efd8;color:#3a3023;border-color:#bfa981}
+.cipher-window .cipher-identity :is(h2,p){color:#403429}
 .cipher-intercept{background:#f2cd83;color:#342d20;border-radius:4px;padding:8px 12px;--desk-type-size:15px;line-height:1.2}
 .cipher-window .cipher-panel{border-radius:6px;background:#faf6e8;border-color:#b7b29b}
 .cipher-window .cipher-panel>header{background:#e6ddc7;color:#445744}
-.cipher-window .cipher-output-panel textarea{background:#213b31;color:#d8f1b9}
-.cipher-tape{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;padding:7px 10px;background:#273d35;color:#f0dcab;border-radius:4px;align-items:center}
+.cipher-window .cipher-output-panel textarea{background:#ecf6ea;color:#23492f}
+.cipher-tape{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;padding:7px 10px;background:#e6f0f7;color:#345064;border-radius:4px;align-items:center}
 .cipher-tape span{--desk-type-size:13px}
-html:root body .cipher-tape code{font-family:monospace!important;font-size:clamp(9px,2.4vw,15px)!important;letter-spacing:.14em;white-space:nowrap}
-.cipher-tape code:last-child{color:#bef2bd;animation:wheel-shift .22s ease-out}
+html:root body .cipher-tape code{font-size:clamp(9px,2.4vw,15px)!important;letter-spacing:.14em;white-space:nowrap}
+.cipher-tape code:last-child{color:#326243;animation:wheel-shift .22s ease-out}
 @keyframes wheel-shift{from{transform:translateX(6px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.cipher-tape code:last-child{animation:none}}
 .settings-window .sys-personalize{background:linear-gradient(160deg,#fffaf0,#ede7d5);border:1px solid #c9c4ab;border-radius:7px}

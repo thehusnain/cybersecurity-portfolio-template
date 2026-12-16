@@ -12,8 +12,9 @@ const point=(x:number,y:number):V=>({x,y});
 const makeCanvas=(w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const CONTROL='a,button,input,textarea,select,[role="button"],[role="dialog"],[data-slot="dialog-overlay"],[data-no-spider]';
 
-export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpeaking:()=>boolean){
+export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   const ctx=canvas.getContext('2d')!;
+
   const photo=new Image();photo.fetchPriority='low';photo.src='/assets/spider/jumping-spider.webp';
   let W=innerWidth,H=innerHeight,K=.16,dpr=1,raf=0,last=performance.now(),clock=0,loaded=false,disposed=false,active=true;
   let px=W*.7,py=H*.6,fx=px,fy=py,fh=0,inside=false,overControl=false,coarseInput=false,lastMove=0,landed=0,flyAlpha=0;
@@ -57,8 +58,14 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   };
   type LetterAnchor={position:V;range:Range;inkX:number;inkY:number};
   let letters:LetterAnchor[]=[];
+  let pins:{el:HTMLElement;position:V}[]=[];
   let anchorTimer:ReturnType<typeof setTimeout>|undefined;
   function placeLetters(){
+    for(const {el,position} of pins){
+      const box=el.getBoundingClientRect();
+      position.x=box.left+box.width/2;
+      position.y=box.top+box.height/2;
+    }
     for(const letter of letters){
       const box=letter.range.getBoundingClientRect();
       letter.position.x=box.left+box.width*letter.inkX;
@@ -68,7 +75,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   const resize=()=>{
     W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=`${W}px`;canvas.style.height=`${H}px`;
     ropes=[];lastAnchor=null;canvas.dataset.threads='0';
-    const t=clamp(W/H<1?clamp(W/480,.78,1.1):H<560?Math.max(.68,H/620):Math.min(W/1440,H/810),.6,1.25);K=1.3*t*.12;
+    const t=clamp(W/H<1?clamp(W/480,.78,1.1):H<560?Math.max(.68,H/620):Math.min(W/1440,H/810),.6,1.25);K=W<=760?Math.min(.064,W/6500):t*.088;
     if(!intro){x=clamp(x,90,W-90);y=clamp(y,80,H-80);}
     sampleAnchors();
   };
@@ -76,8 +83,9 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
     letters=[];
     const ink=makeCanvas(192,192).getContext('2d',{willReadFrequently:true})!;
     // Choose an opaque pixel of the glyph rather than the center of its line box.
-    for(const label of document.querySelectorAll('.terminal-command,.desk-copy h1,.desk-byline,.bio-copy,.desktop-shortcuts button span')){
+    for(const label of document.querySelectorAll('.terminal-command,.desk-copy h1,.desk-byline,.bio-copy,.desktop-shortcuts .rooftop')){
       const style=getComputedStyle(label);
+      if(style.opacity==='0')continue;
       const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
       for(let node=walker.nextNode();node;node=walker.nextNode()){
         const text=node.textContent||'';
@@ -106,14 +114,9 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
         }
       }
     }
+    pins=Array.from(document.querySelectorAll<HTMLElement>('[data-web-anchor]'),el=>({el,position:point(0,0)}));
     placeLetters();
-    anchors=[
-      ...letters.map(letter=>letter.position),
-      ...Array.from(document.querySelectorAll<HTMLElement>('[data-web-anchor]'),el=>{
-        const box=el.getBoundingClientRect();
-        return point(box.left+box.width/2,box.top+box.height/2);
-      })
-    ];
+    anchors=[...letters.map(letter=>letter.position),...pins.map(pin=>pin.position)];
     canvas.dataset.anchors=String(anchors.length);
   }
   const rope=(a:V,b:V)=>{
@@ -129,19 +132,20 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   const clear=()=>{for(const r of ropes){r.fade=.99;for(const bead of r.beads){const p=ropeAt(r,bead.u);drops.push({...p,vx:(Math.random()-.5)*50,vy:0,r:bead.r,age:0});}r.beads=[];}vibrate(point(x,y),Math.max(W,H),12);lastAnchor=null;lastAttach=clock;canvas.dataset.threads='0';canvas.dataset.cleared=String(clock);};
   const ropeAt=(r:Rope,u:number)=>{const f=clamp(u)*12,i=Math.min(11,Math.floor(f));return point(mix(r.points[i].x,r.points[i+1].x,f-i),mix(r.points[i].y,r.points[i+1].y,f-i));};
   const pounce=()=>{
-    if(isSpeaking()||intro||jump||!inside||overControl)return;
+    if(intro||jump||!inside||overControl)return;
     const angle=Math.atan2(fy-y,fx-x),mouth=360*K,target=point(fx-Math.cos(angle)*mouth,fy-Math.sin(angle)*mouth),distance=Math.min(360*K,dist(point(x,y),target)),a=Math.atan2(target.y-y,target.x-x);
     heading=angle;jump={start:point(x,y),end:point(clamp(x+Math.cos(a)*distance,10,W-10),clamp(y+Math.sin(a)*distance,10,H-10)),t:0,duration:clamp(distance/1100,.28,.6),height:clamp(distance*.3,22,130)};quiet=0;sleep=0;canvas.dataset.state='jumping';onPounce();
   };
   listen(window,'pointermove',((e:PointerEvent)=>{
     if(e.pointerType==='touch')return;inside=true;overControl=!!(e.target as Element).closest(CONTROL);px=e.clientX;py=e.clientY;lastMove=clock;
-    if(sleep>.6&&!jump&&!isSpeaking()){jump={start:point(x,y),end:point(x,y),t:0,duration:.3,height:26};vibrate(point(x,y),90,1.5);}sleep=0;
+    if(sleep>.6&&!jump){jump={start:point(x,y),end:point(x,y),t:0,duration:.3,height:26};vibrate(point(x,y),90,1.5);}sleep=0;
   }) as EventListener,{passive:true});
   listen(document,'pointerout',((e:PointerEvent)=>{if(!e.relatedTarget)inside=false;}) as EventListener);
   listen(document,'click',((e:MouseEvent)=>{if(coarseInput||(e.target as Element).closest(CONTROL))return;px=e.clientX;py=e.clientY;inside=true;overControl=false;pounce();}) as EventListener);
   listen(document,'keydown',((e:KeyboardEvent)=>{if((e.key==='Delete'||e.key==='Backspace')&&!(e.target as Element).closest('input,textarea,[contenteditable=true]')){e.preventDefault();clear();}}) as EventListener);
   listen(window,'portfolio:clear-web',clear);
   listen(window,'resize',resize,{passive:true});
+  listen(window,'animationend',placeLetters);
   listen(window,'scroll',placeLetters,{passive:true});
   const copy=document.querySelector('.desk-copy');
   const background=document.querySelector('.season-background');
@@ -183,7 +187,8 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   };
   const bead=(g:CanvasRenderingContext2D,p:V,r:number,alpha=1)=>{if(r<=0)return;g.save();g.globalAlpha*=alpha;const grad=g.createRadialGradient(p.x-r*.25,p.y-r*.3,r*.05,p.x,p.y,r);grad.addColorStop(0,'rgba(255,255,255,.9)');grad.addColorStop(.25,'rgba(235,245,255,.12)');grad.addColorStop(.8,'rgba(255,210,150,.3)');grad.addColorStop(1,'rgba(59,46,62,.68)');g.fillStyle=grad;g.beginPath();g.ellipse(p.x,p.y,r,r*.8,0,0,Math.PI*2);g.fill();g.restore();};
   const drawSilk=(g:CanvasRenderingContext2D)=>{
-    const silk=document.documentElement.dataset.paperTone==='dark'?'rgba(196,210,203,.66)':'rgba(46,37,47,.77)';
+
+    const silk='rgba(43,75,95,.62)';
     g.save();
     g.lineCap='round';
     for(const strand of ropes){
@@ -195,7 +200,8 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
     }
     g.globalAlpha=1;
     const spinner=world(point(-450,0));
-    const origin=intro?point(x,0):lastAnchor;
+    const home=!inside||clock-lastMove>4.8;
+    const origin=intro||home?point(x,0):lastAnchor;
     if(origin){
       const length=dist(origin,spinner);
       g.globalAlpha=intro?1:.8;
@@ -237,28 +243,36 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
   };
   const frame=(now:number)=>{
     const dt=Math.min(.033,(now-last)/1000);last=now;
-    if(active&&loaded){
+    if(active&&loaded&&!document.documentElement.classList.contains('ctf-detail-open')){
       clock+=dt;const still=clock-lastMove;
       landed=clamp(landed+dt*(still>1.2?3:-10));flyAlpha=mix(flyAlpha,inside&&!overControl?1:0,1-Math.exp(-14*dt));
       const old=point(fx,fy),follow=1-Math.exp(-28*dt);
       fx+=((px+Math.sin(clock*23.1)*2.2*(1-landed))-fx)*follow;fy+=((py+Math.sin(clock*29.3+.7)*2.2*(1-landed))-fy)*follow;
       if(dist(old,point(fx,fy))/dt>60)fh=Math.atan2(fy-old.y,fx-old.x);
       const previous=point(x,y),oldHeading=heading;
-      const speaking=isSpeaking();
+
       if(intro){
         introProgress=clamp(introProgress+dt/1.7);
         const ease=1-(1-introProgress)**3;
-        x=Math.max(90,W-627*K-28);y=mix(-900*K,H*.43,ease);
+        x=W<=760?W*.89:W*.755;
+        y=mix(-900*K,W<=760?Math.min(92,H*.14):H*.17,ease);
         if(introProgress===1){intro=false;landing=1;vibrate(point(x,y),140,2);canvas.dataset.state='following';}
       }
       else if(jump){jump.t+=dt;const t=clamp(jump.t/jump.duration),e=t<.5?2*t*t:1-(-2*t+2)**2/2;x=mix(jump.start.x,jump.end.x,e);y=mix(jump.start.y,jump.end.y,e);jumpHeight=Math.sin(t*Math.PI)*jump.height;if(t===1){jump=null;jumpHeight=0;landing=1;vibrate(point(x,y),140,3);canvas.dataset.state='following';}}
-      else if(speaking){vx=0;vy=0;sleep=0;}
-      else if(inside&&!overControl){const distance=Math.hypot(fx-x,fy-y),angle=Math.atan2(fy-y,fx-x),delta=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading));heading+=delta*(1-Math.exp(-8*dt));const speed=Math.min(760,Math.max(0,(distance-560*K)*4)),e=1-Math.exp(-10*dt);vx=mix(vx,Math.cos(angle)*speed,e);vy=mix(vy,Math.sin(angle)*speed,e);x=clamp(x+vx*dt,10,W-10);y=clamp(y+vy*dt,10,H-10);}
+
+      else if(inside&&!overControl&&still<3.5){const distance=Math.hypot(fx-x,fy-y),angle=Math.atan2(fy-y,fx-x),delta=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading));heading+=delta*(1-Math.exp(-8*dt));const speed=Math.min(760,Math.max(0,(distance-560*K)*4)),e=1-Math.exp(-10*dt);vx=mix(vx,Math.cos(angle)*speed,e);vy=mix(vy,Math.sin(angle)*speed,e);x=clamp(x+vx*dt,10,W-10);y=clamp(y+vy*dt,10,H-10);}
+      else if(still>=3.5){
+        const dx=W*(W<=760?.89:.755)-x,dy=(W<=760?Math.min(92,H*.14):H*.17)-y;
+        vx=dx*2.5;vy=dy*2.5;
+        x+=vx*dt;y+=vy*dt;
+        const turn=(Math.hypot(dx,dy)>18?Math.atan2(dy,dx):Math.PI/2)-heading;
+        heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*6);
+      }
       else{vx*=Math.exp(-10*dt);vy*=Math.exp(-10*dt);}
       if(jump||intro){vx=(x-previous.x)/Math.max(dt,.001);vy=(y-previous.y)/Math.max(dt,.001);}sway=mix(sway,clamp(-(heading-oldHeading)/Math.max(dt,.001)*.08,-.35,.35),1-Math.exp(-6*dt));landing=Math.max(0,landing-dt*4);
       updateRig(dt);const resting=!intro&&!jump&&Math.hypot(vx,vy)<25&&still>.25&&legs.every(l=>l.step>=1);quiet=clamp(quiet+dt*(resting?3.2:-6));sleep=clamp(sleep+dt*(resting&&still>8?1/1.6:-5));
       const spinner=world(point(-450,0));
-      if(!speaking&&!intro&&clock-lastAttach>.45){
+      if(!intro&&clock-lastAttach>.45){
         let nearest:V|undefined,best=Infinity;
         for(const anchor of anchors){
 
@@ -273,7 +287,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void,isSpe
         }
       }
       updateRopes(dt);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-      drawSilk(ctx);drawSpider();if(coarseInput)drawFly();canvas.dataset.state=intro?'arriving':jump?'jumping':speaking?'speaking':sleep>.6?'sleeping':'following';canvas.dataset.x=x.toFixed(1);canvas.dataset.y=y.toFixed(1);
+      drawSilk(ctx);drawSpider();if(coarseInput)drawFly();canvas.dataset.state=intro?'arriving':jump?'jumping':sleep>.6?'sleeping':'following';canvas.dataset.x=x.toFixed(1);canvas.dataset.y=y.toFixed(1);
     }
     raf=requestAnimationFrame(frame);
   };

@@ -53,7 +53,7 @@ export function SeasonalFXLayer({season,className=''}:{season:Season;className?:
   const targetRef=useRef<HTMLDivElement>(null);
   const fxRef=useRef<SeasonalFXInstance|null>(null);
   const seasonRef=useRef(season);
-  seasonRef.current=season;
+
 
   useEffect(()=>{
     const target=targetRef.current;
@@ -96,6 +96,7 @@ export function SeasonalFXLayer({season,className=''}:{season:Season;className?:
   },[]);
 
   useEffect(()=>{
+    seasonRef.current=season;
     const fx=fxRef.current;
     if(!fx)return;
     fx.setSeason(season,themeEffectOptions(season,window.matchMedia(mobileQuery).matches));

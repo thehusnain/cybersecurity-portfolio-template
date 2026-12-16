@@ -1,5 +1,17 @@
 # Image generation prompts
 
+## Terminal Room default wallpaper
+
+Generated using built-in ImageGen as the dark desktop backdrop for the masked portrait.
+
+> Use case: photorealistic-natural. Create an original dark, cinematic 16:9 desktop wallpaper inspired by the underground hacker atmosphere of Mr. Robot. Show a late-night computer workbench in a worn New York industrial loft, with a single vintage CRT at around 46% of frame width, a small keyboard, a low desk with one coiled cable, dark charcoal concrete, and oblique shadows from closed blinds. CRT glows deep crimson with a few abstract red terminal lines, without any readable text. Restrained blue-gray light and sparse scarlet reflections. Keep the leftmost quarter calm and charcoal for light desktop shortcut labels, and top right calm behind tray icons. Most important: the rightmost third is deliberately uncluttered, a slate-gray wall with a soft diffused window light pool at portrait height, bright enough to silhouette a separate black tuxedo figure that the website will place later. The wallpaper itself contains absolutely no people, figures, faces, masks, logos, words, iconography, UI, watermarks, or frames. Realistic 35mm film still, rich shadow detail, sober contrast, subtle material texture. Use the widest 16:9 landscape frame available.
+
+## Masked desktop portrait
+
+Built-in ImageGen extended the source portrait below the crossed arms. The desktop uses a crop that ends at the lower jacket.
+
+> Use case: precise-object-edit. Asset type: transparent full-body desktop portrait. Extend the supplied cutout downward into a complete standing figure. Preserve the supplied upper body as closely as possible: the same black bowler hat, cream mask with black brows and white curled moustache, black bow tie and tuxedo, white gloves, and arms crossed at the waist, at the same camera angle, with the same visible details and natural light. Add only the continuation of the tuxedo jacket, straight black trousers, and black dress shoes. The figure stands naturally, feet shoulder-width apart, both shoes fully inside the frame. Vertical composition with the entire hat and entire shoes visible and only a small transparent margin. Source-quality realistic photograph. Transparent background with clean edges. No floor, room, props, text, or shadow.
+
 ## Photographic season wallpapers
 
 The four wallpapers use built-in ImageGen renders with the existing seasonal scenes as composition references. The site serves responsive WebP exports in 720p, 1080p, and 4K.
@@ -31,7 +43,7 @@ Photorealistic panoramic autumn landscape at golden hour: a quiet woodland clear
 
 Photorealistic panoramic winter landscape shortly after sunrise: a snow-covered clearing with frosted trees framing the far edges, distant blue-gray woodland, soft powder snow, pale icy morning light, a quiet open expanse through the center-left, delicate mist and gentle blue shadows. Bright, peaceful, and uncluttered, with low contrast through the middle. Compose as an ultrawide landscape wallpaper, 21:9.
 
-## Circuit Glass default wallpaper
+## Previous Circuit Glass wallpaper
 
 Generated using the built-in ImageGen tool with the old default wallpaper as a visual reference.
 

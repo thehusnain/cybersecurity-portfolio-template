@@ -1,9 +1,8 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent} from 'react';
+import {CatLoader} from './CatLoader';
 import {Send,UserRound} from 'lucide-react';
-import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
-import {DeskTitle} from './DeskApps';
 import Image from 'next/image';
 import hostPortrait from '@/assets/portraits/messaging-pfp.webp';
 import {greetingDelay} from './useDesktopSounds';
@@ -71,16 +70,14 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
           <button type="submit" disabled={busy} aria-label={busy?'Sending message':'Send message'} title="Send message"><Send size={20} strokeWidth={1.5} aria-hidden="true"/></button>
         </div>
       </div>
+      {busy&&<CatLoader label="Sending message" compact/>}
       {error&&<p className="im-error" role="alert">{error}</p>}
     </form>
   </>;
 }
-export function MessagingWindow({open,onClose,restoreFocus,startGreeting,playMessageSent}:{open:boolean;startGreeting:StartGreeting;playMessageSent:()=>void;onClose:()=>void;restoreFocus:()=>void}){
+export function MessagingWindow({startGreeting,playMessageSent}:{startGreeting:StartGreeting;playMessageSent:()=>void}){
   const [name,setName]=useState('');
   const [email,setEmail]=useState('');
-  return <Dialog open={open} onOpenChange={next=>{if(!next)onClose()}}><DialogContent className="im-window" onCloseAutoFocus={e=>{e.preventDefault();restoreFocus()}}>
-    <DialogTitle className="im-title"><DeskTitle><HostAvatar/><span>Husnain Fiaz</span></DeskTitle></DialogTitle>
-    <DialogDescription className="sr-only">Send a private note to Husnain Fiaz. Enter your name, reply email, and message.</DialogDescription>
-    {open&&<Conversation startGreeting={startGreeting} playMessageSent={playMessageSent} name={name} email={email} onNameChange={setName} onEmailChange={setEmail}/>}
-  </DialogContent></Dialog>
+  return <Conversation startGreeting={startGreeting} playMessageSent={playMessageSent}
+    name={name} email={email} onNameChange={setName} onEmailChange={setEmail}/>;
 }

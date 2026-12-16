@@ -1,0 +1,116 @@
+/* The title bar and controls stay outside the application's scroll area. */
+html body .os-window[data-slot=dialog-content] {animation:none!important}
+html body .os-window[data-slot=dialog-content]:not(.journal-dialog) {
+  border-radius:17px!important;border:3px solid #182e42!important;box-shadow:5px 6px #182e42!important;
+  padding:0!important;
+}
+html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialog) {
+  left:50%!important;top:50%!important;width:99vw!important;height:99dvh!important;max-width:none!important;max-height:none!important;
+}
+.os-title {
+  position:relative;flex:none;display:flex;align-items:center;justify-content:center;
+  height:58px;overflow:hidden;margin:0;border-bottom:1px solid #c8d7e2;
+  background:var(--title-paper,#fbf8f1);color:#182e42;
+}
+.os-title .desk-drag {display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;padding:0 90px;
+  font-size:21px;line-height:1.3;letter-spacing:.015em}
+.os-title .desk-drag svg {width:28px;height:28px;color:var(--app-accent,#304b5e)}
+.os-title .silk {width:165px;top:-23px;opacity:.65}
+.traffic {display:flex;position:absolute;left:13px;top:15px;z-index:3}
+.traffic button {display:grid;place-items:center;width:28px;height:30px}
+.traffic button:before,.traffic svg {grid-area:1/1}
+.traffic button:before {content:"";width:18px;height:18px;border:2px solid #182e42;background:#ffb167;border-radius:50%;box-shadow:inset 0 0 0 1px #0001}
+.traffic button:nth-child(2):before {background:#ffdf94}
+.traffic button:nth-child(3):before {background:#9adaac}
+.traffic svg {width:10px;height:10px;opacity:1;color:#242321;stroke-width:3}
+.traffic:hover svg,.traffic button:focus-visible svg {opacity:1}
+.os-window .archive-filter button,.os-window .archive-filter input,.os-window .project-explorer nav button,
+.os-window .record-actions>*,.os-window .contest-result,.document-controls :is(button,a) {font-size:16px}
+.os-window .certificate-info,.os-window .contest-list summary small,.os-window .project-explorer nav small,
+.os-window .record-tags li,.os-window article>small,.os-window .internship-list article small {font-size:14px}
+.os-window .certificate-info strong,.os-window .contest-list summary strong,.os-window .archive-body article strong {font-size:18px;line-height:1.33}
+.os-window .certificate-kind,.os-window .archive-filter button span {font-size:15px}
+.os-window .archive-body article p,.contest-proof p,.document-viewer p {font-size:16px;line-height:1.55}
+.os-window .archive-body h3 {letter-spacing:0;line-height:1.28}
+.os-window .archive-scroll {scroll-padding:6px}
+.os-window .sys-settings nav button,.os-window .wallpaper-label,.os-window .sys-settings :is(p,small,dd,dt),
+.os-window .cipher-workbench :is(input,textarea,button,select),.os-window .cipher-panel>label,
+.os-window .trace-browser .trace-suggestions button,.os-window .trace-browser .trace-actions button {font-size:16px}
+.os-window .sys-settings h2 {font-size:21px}
+.os-window .cipher-panel header button {width:auto;min-width:29px}
+.os-window .cipher-workbench :is(.cipher-identity p,.cipher-recipe>span,.cipher-secret>span,.cipher-panel header>span,.cipher-panel footer,.cipher-feedback) {font-size:14px;line-height:1.3}
+.os-window .cipher-workbench .cipher-controls {grid-template-columns:auto minmax(190px,1fr) minmax(170px,1fr)}
+.os-window .tryhackme-app {flex:1}
+.os-window .tryhackme-profile {padding:22px;gap:22px}
+.os-window .tryhackme-profile h2 {font-size:30px}
+.os-window .tryhackme-profile h3 {font-size:21px}
+.os-window .tryhackme-highlights dd {font-size:24px}
+.os-window .tryhackme-highlights dt {font-size:16px}
+.os-window .tryhackme-highlights>div {gap:7px;padding:12px}
+.im-window.os-window .im-thread{padding:20px}
+.im-window.os-window .im-row small{font-size:14px}
+.im-window.os-window .im-row p{font-size:16px;border-radius:0 12px 12px 12px}
+.os-window .im-composer{padding:15px;border-top:1px dashed #9fbacd;gap:10px}
+.os-window .im-composer :is(input,textarea){font-size:16px}
+.os-window .im-avatar{border-radius:50%}
+.os-window .im-compose-row{grid-template-columns:1fr}
+.os-window .im-guest{display:none}
+@media(max-width:700px) {
+  .os-title .desk-drag {font-size:16px;padding:0 30px 0 94px}
+  .os-title .desk-drag svg {display:none}
+  .os-title .silk {width:58px;top:-5px}
+  .traffic {left:6px}
+  .os-window .archive-filter button {font-size:16px;padding:0 6px}
+  .os-window .archive-filter button span {font-size:14px}
+  .os-window .cipher-workbench .cipher-controls {grid-template-columns:1fr}
+  .os-window .cipher-controls>* {grid-column:1}
+  .os-window .cipher-topbar {flex-wrap:wrap}
+  .os-window .sys-settings nav button,.os-window .wallpaper-label {font-size:15px;padding:4px 6px}
+  .os-window .tryhackme-profile {padding:14px;gap:14px}
+}
+@media(max-width:390px) {
+  .document-controls :is(button,a) {font-size:15px}
+  .os-window .archive-filter button {padding:0 4px}
+}
+@media(max-height:500px) {
+  .os-window.im-window .im-composer {padding:5px}
+  .os-window .im-thread {min-height:96px}
+}
+.os-window[data-archive=contact],.os-window[data-archive=ctfs]{--title-paper:#fff1d7}
+.os-window[data-archive=projects],.os-window[data-archive=cipher]{--title-paper:#fff3d5}
+.os-window[data-archive=internships],.os-window[data-archive=terminal]{--title-paper:#e1f3e9}
+.os-window[data-archive=web],.os-window[data-archive=arcade]{--title-paper:#e3f3f8}
+.os-window[data-archive=certifications],.os-window[data-archive=map]{--title-paper:#e6f2fb}
+.os-window .sys-about header>.ink-icon{width:65px}
+.os-window .trace-hero-icon .ink-icon{width:48px;height:48px}
+.os-window .trace-browser :is(.trace-eyebrow,.trace-result-url,.trace-social-copy small){font-size:14px}
+.os-window .trace-browser :is(.trace-profile-bio,.trace-result-description,.trace-subtitle,.trace-query input,.trace-about-search input){font-size:16px}
+.os-window .trace-tools{background:#e7eef3}
+.os-window .trace-tools button:not(:hover){background:#fff;color:#182e42}
+.os-window .trace-tools button:disabled{opacity:.45}
+.os-window .trace-origin{font-size:12px}
+.os-window .trace-address>span:first-of-type{font:14px/1.2 var(--font-site)}
+.os-window .trace-social-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.os-window .tryhackme-profile :is(p,li){font-size:16px}
+.os-window .sys-settings small{font-size:14px}
+.os-window .archive-body article h3{font-size:clamp(22px,2vw,28px)}
+.os-window .certificate-print:after{content:"";position:absolute;top:4%;left:40%;width:20%;height:9%;transform:rotate(-5deg);background:#fcdd9cab;box-shadow:0 1px #8c706023}
+.os-window .traffic button:focus-visible{outline-offset:-1px}
+.os-window .os-title .desk-drag{user-select:none}
+.os-window.map-window{width:min(820px,94vw)}
+.os-window.terminal-window{width:min(790px,94vw);height:auto;max-height:92dvh}
+.os-window.terminal-window{width:min(620px,94vw)}
+.toy-terminal{padding:clamp(12px,3vw,25px);overflow:auto}
+.toy-terminal{background:#f5fff7;color:#25503d}
+.toy-terminal [role=log]{overflow-wrap:anywhere;white-space:pre-wrap;padding:12px 0}
+.toy-terminal form,.prompt-keys{display:flex;gap:8px;align-items:center}
+.toy-terminal input{flex:1;min-width:0;border-bottom:1px solid #5f8372}
+.toy-terminal button{border:1px solid #5685a6;border-radius:6px;background:white;padding:5px 10px}
+.toy-terminal button:hover{box-shadow:2px 2px #182e42}
+.prompt-keys{margin-top:15px;flex-wrap:wrap}
+@media(max-width:480px){
+ .os-window .archive-filter button{font-size:14px;gap:2px}
+ .os-window .archive-filter button span{font-size:12px}
+ .document-controls :is(button,a){font-size:14px}
+ .os-window .os-title .silk{opacity:.3}
+}

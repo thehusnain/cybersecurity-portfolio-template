@@ -1,8 +1,8 @@
 'use client';
 
 import {useCallback,useEffect,useRef} from 'react';
-import type {FormEvent,KeyboardEvent,MouseEvent,SyntheticEvent} from 'react';
-import {Howl,Howler} from 'howler';
+import type {FormEvent,KeyboardEvent,MouseEvent} from 'react';
+import {Howl} from 'howler';
 
 const variants={letter:8,space:3,enter:3,erase:3};
 type KeyFamily=keyof typeof variants;
@@ -31,12 +31,9 @@ export function useDesktopSounds(volume:number){
   const pageTurn=useRef<Howl|null>(null);
   const messageSent=useRef<Howl|null>(null);
   const previous=useRef<Partial<Record<KeyFamily,number>>>({});
-  const incoming=useRef<Howl|null>(null);
   const previousVolume=useRef(volume);
 
   useEffect(()=>{
-    const notification=new Howl({preload:false,src:['/musics/message.mp3']});
-    incoming.current=notification;
     const button=new Howl({preload:false,src:['/sounds/click.wav']});
     const board=new Howl({preload:false,src:['/sounds/key-bank.wav'],sprite:sprites});
     const phrase=new Howl({preload:false,src:['/sounds/keyboard-phrase.wav']});
@@ -50,7 +47,6 @@ export function useDesktopSounds(volume:number){
     pageTurn.current=paper;
     messageSent.current=sent;
     return ()=>{
-      notification.unload();incoming.current=null;
       button.unload();board.unload();phrase.unload();scuttle.unload();paper.unload();sent.unload();
       spider.current=null;
       click.current=null;keyboard.current=null;greeting.current=null;
@@ -59,7 +55,6 @@ export function useDesktopSounds(volume:number){
   },[]);
 
   useEffect(()=>{
-    incoming.current?.volume(volume*.55);
     spider.current?.volume(volume*.5);
     click.current?.volume(volume*.82);
     keyboard.current?.volume(volume*.48);
@@ -91,14 +86,6 @@ export function useDesktopSounds(volume:number){
     previous.current[family]=index;
     const id=playSound(board,family+index);
     board.rate(.97+Math.random()*.06,id);
-  },[]);
-
-  const playTypingKey=useCallback(()=>strike('letter'),[strike]);
-
-  const playIncoming=useCallback(()=>{
-    const cue=incoming.current;
-    // Browsers may suspend audio on a fresh visit. Avoid queuing a stale welcome.
-    if(cue&&cue.volume()>0&&(!Howler.ctx||Howler.ctx.state==='running'))playSound(cue);
   },[]);
 
   const playMessageSent=useCallback(()=>{
@@ -140,17 +127,5 @@ export function useDesktopSounds(volume:number){
   function onKeyDownCapture(event:KeyboardEvent){
     if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.target instanceof HTMLTextAreaElement&&event.target.matches('[data-enter-sends]:read-write'))strike('enter');
   }
-  function onLoadCapture(event:SyntheticEvent){
-    // Events inside the local profile snapshot belong to its own document.
-    if(!(event.target instanceof HTMLIFrameElement))return;
-    const doc=event.target.contentDocument;
-    if(!doc)return;
-    const frameClick=()=>{if(click.current&&click.current.volume()>0)playSound(click.current)};
-    doc.addEventListener('click',frameClick,true);
-    doc.addEventListener('input',event=>{
-      const target=event.target as HTMLElement|null;
-      if(target?.matches('textarea:read-write,input:read-write,[contenteditable=true]'))strike('letter');
-    },true);
-  }
-  return {onLoadCapture,onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce,playIncoming,playTypingKey,playMessageSent};
+  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce,playMessageSent};
 }

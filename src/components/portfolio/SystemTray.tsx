@@ -2,7 +2,8 @@
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {DesktopGlyph} from './DesktopGlyph';
+import {CatLoader} from './CatLoader';
+import {Palette} from 'lucide-react';
 import {Sun, CloudSun, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, Volume2, VolumeX, Wifi, WifiOff} from 'lucide-react';
 import {ClockFace,TrayCalendar} from './TrayCalendar';
 import {SeasonIcon} from './SeasonIcon';
@@ -24,7 +25,7 @@ function condition(code:number){
   if(code>=95)return ['Thunderstorm',CloudLightning] as const;
   return [code<=57?'Drizzle':'Rain',CloudRain] as const;
 }
-export function SystemTray({volume,onVolume,season,onSeason}:{volume:number;onVolume:(v:number)=>void;season:Season|null;onSeason:(value:Season|null)=>void}){
+export function SystemTray({volume,onVolume,season,onSeason,withMusic,onMusic}:{withMusic:boolean;onMusic:(active:boolean)=>void;volume:number;onVolume:(v:number)=>void;season:Season|null;onSeason:(value:Season|null)=>void}){
   const [panel,setPanel]=useState<Panel|null>(null),[now,setNow]=useState<Date|null>(null);
   const [connection,setConnection]=useState('Checking connection…'),[offline,setOffline]=useState(false);
   const [weather,setWeather]=useState<Current|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -92,7 +93,7 @@ export function SystemTray({volume,onVolume,season,onSeason}:{volume:number;onVo
       <section className="instrument-body">
         {panel==='Wi-Fi'&&<><div className="network-mark" data-offline={offline}>{offline?<WifiOff size={23}/>:<Wifi size={23}/>}</div><div className="network-copy"><small>NETWORK STATUS</small><h2>Connection</h2><p role="status"><i data-offline={offline}/>{connection}</p><span>{offline?'Check your internet connection.':'Your browser is connected to the web.'}</span></div></>}
         {panel==='Volume'&&<><header className="tray-title-row"><span className="tray-title-icon"><Speaker size={18}/></span><div><small>SOUND</small><h2>Master level</h2></div><output>{Math.round(volume*100)}%</output></header><div className="volume-controls"><button type="button" aria-pressed={volume===0} aria-label={volume?'Mute sound':'Unmute sound'} onClick={toggleMute}><Speaker size={17}/><span>{volume?'Mute':'Unmute'}</span></button><input type="range" min="0" max="100" value={Math.round(volume*100)} aria-label="Portfolio volume" aria-valuetext={Math.round(volume*100)+' percent'} onChange={e=>onVolume(Number(e.target.value)/100)}/></div><div className="level-meter" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} data-lit={i<Math.round(volume*24)}/>)}</div></>}
-        {panel==='Weather'&&<>{weather?<><header className="weather-heading"><span className="weather-mark"><WeatherIcon size={26}/></span><div><small>LOCAL FORECAST</small><strong>{Math.round(weather.temperature_2m)}°C</strong><span>{sky}</span></div><button type="button" disabled={busy} onClick={locate}>{busy?'Updating…':'Refresh'}</button></header><dl>{[['Humidity',weather.relative_humidity_2m+'%'],['Precip',weather.precipitation+' mm'],['Wind',Math.round(weather.wind_speed_10m)+' km/h']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:<div className="weather-empty"><span className="weather-mark"><CloudSun size={25}/></span><div><small>LOCAL FORECAST</small><strong>Weather nearby</strong><p role="status">{busy?'Finding your local forecast…':error||'Allow location to see current conditions.'}</p>{!busy&&error&&<button type="button" onClick={locate}>Try again</button>}</div></div>}
+        {panel==='Weather'&&<>{busy?<CatLoader label="Loading forecast" compact/>:weather?<><header className="weather-heading"><span className="weather-mark"><WeatherIcon size={26}/></span><div><small>LOCAL FORECAST</small><strong>{Math.round(weather.temperature_2m)}°C</strong><span>{sky}</span></div><button type="button" disabled={busy} onClick={locate}>Refresh</button></header><dl>{[['Humidity',weather.relative_humidity_2m+'%'],['Precip',weather.precipitation+' mm'],['Wind',Math.round(weather.wind_speed_10m)+' km/h']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:<div className="weather-empty"><span className="weather-mark"><CloudSun size={25}/></span><div><small>LOCAL FORECAST</small><strong>Weather nearby</strong><p role="status">{error||'Allow location to see current conditions.'}</p>{!busy&&error&&<button type="button" onClick={locate}>Try again</button>}</div></div>}
           {weather&&error&&<p role="status" className="tray-hint">{error}</p>}</>}
       </section>
   </section>:null;
@@ -107,32 +108,31 @@ export function SystemTray({volume,onVolume,season,onSeason}:{volume:number;onVo
           void locate();
         }
       }}>
-        <span className="tray-art" data-icon={icon} data-inactive={(label==='Volume'&&volume===0)||(label==='Wi-Fi'&&offline)}>
-          <DesktopGlyph name={icon}/>
-        </span>
-        <span className="tray-label">{label}{label==='Weather'&&weather&&<small> {Math.round(weather.temperature_2m)}°</small>}</span>
+        {icon==='weather'?<CloudSun/>:icon==='volume'?<Speaker/>:offline?<WifiOff/>:<Wifi/>}
+        <span className="tray-tooltip">{label}{label==='Weather'&&weather&&<> {Math.round(weather.temperature_2m)}°</>}</span>
       </button>
       {panel===label&&contents}
     </div>)}
     <div className="tray-anchor season-anchor">
       <button ref={el=>{triggers.current.Season=el}} type="button" className="tray-icon season-button" data-opening-sound={panel!=='Season'?true:undefined} aria-label={`Theme: ${season?THEMES[season].label:'Default'}`} aria-expanded={panel==='Season'} aria-haspopup="true" onClick={event=>{lastTrigger.current=event.currentTarget;setPanel(panel==='Season'?null:'Season')}}>
-        <span className="tray-art season-art"><DesktopGlyph name="theme"/></span>
-        <span className="tray-label">Theme</span>
+        {season?<SeasonIcon season={season}/>:<Palette/>}
+        <span className="tray-tooltip">Seasons</span>
       </button>
       {panel==='Season'&&<section ref={panelRef} className="tray-pop tray-season" aria-label="Seasonal theme chooser">
         <header className="tray-title-row"><span className="tray-title-icon"><SeasonIcon season={season} size={20}/></span><div><small>DESKTOP THEME</small><h2>Choose a season</h2></div></header>
-        <p className="season-intro">Scenery and weather change together.</p>
+        <p className="season-intro">{season?THEMES[season].label+' is active.':'Choose scenery and weather.'}</p>
         <div className="season-options" role="group" aria-label="Choose a seasonal theme" onKeyDown={moveSeasonFocus}>
           {seasonValues.map((value,index)=><button ref={element=>{seasonOptionButtons.current[index]=element}} type="button" data-season={value} key={value} aria-pressed={season===value} onClick={()=>chooseSeason(value)}>
             <SeasonIcon season={value} size={18}/><span>{THEMES[value].label}</span>
           </button>)}
         </div>
-        {season&&<button type="button" className="theme-reset" onClick={()=>chooseSeason(null)}>Restore default</button>}
+        <label className="season-music"><input type="checkbox" checked={withMusic} onChange={e=>onMusic(e.target.checked)}/> Seasonal music</label>
+        {season&&<button type="button" className="theme-reset" onClick={()=>chooseSeason(null)}>Back to my wallpaper</button>}
       </section>}
     </div>
     <div className="tray-anchor clock-anchor">
       <button ref={el=>{triggers.current.Calendar=el}} type="button" className="tray-clock" aria-label="Calendar" data-opening-sound aria-controls={panel==='Calendar'?'tray-reader':undefined} aria-expanded={panel==='Calendar'} onClick={event=>{lastTrigger.current=event.currentTarget;setPanel(panel==='Calendar'?null:'Calendar')}}>
-        {now&&<><ClockFace date={now}/><span className="tray-date">{now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span></>}
+        {now&&<><span className="bar-date">{now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><time>{now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</time></>}
       </button>
       {panel==='Calendar'&&contents}
     </div>

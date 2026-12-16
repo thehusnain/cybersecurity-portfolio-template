@@ -16,7 +16,7 @@ type Theme<S extends Season>={
 
 export const THEMES={
   spring:{
-    label:'Spring',background:'/assets/desktop/wallpapers/realistic/spring-photo.webp',accent:'#a85d83',muted:'#614f5b',ink:'#231c26',halo:'#fffaf5',wash:'#f6e5e9',
+    label:'Spring',background:'/assets/desktop/wallpapers/realistic/spring-photo.webp',accent:'#26766e',muted:'#614f5b',ink:'#231c26',halo:'#fffaf5',wash:'#e0f4f2',
     effect:{variant:'sakura',intensity:'subtle',mobileVariant:'sakura',mobileIntensity:'minimal',alternativeVariant:'softPetals'}
   },
   summer:{
@@ -28,7 +28,7 @@ export const THEMES={
     effect:{variant:'dryLeaves',intensity:'moderate',mobileVariant:'dryLeaves',mobileIntensity:'subtle',alternativeVariant:'maple'}
   },
   winter:{
-    label:'Winter',background:'/assets/desktop/wallpapers/realistic/winter-photo.webp',accent:'#6fa0b4',muted:'#b9c8d0',ink:'#f6f8ff',halo:'#0a1224',wash:'#e5eef0',
+    label:'Winter',background:'/assets/desktop/wallpapers/realistic/winter-photo.webp',accent:'#41697f',muted:'#47596a',ink:'#293745',halo:'#f7fcff',wash:'#e5eef0',
     effect:{variant:'holiday',intensity:'moderate',mobileVariant:'light',mobileIntensity:'subtle',alternativeVariant:'blizzard'}
   }
 } satisfies {[S in Season]:Theme<S>};
@@ -51,7 +51,7 @@ export function applySeasonTheme(season:Season|null){
   delete root.dataset.deskPaper;
   delete root.dataset.paperTone;
   root.style.removeProperty('--system-wallpaper');
-  if(season==='winter')root.dataset.paperTone='dark';
+  delete root.dataset.paperTone;
   root.dataset.season=season;
   root.dataset.theme=season;
   root.style.setProperty('--season-accent',theme.accent);

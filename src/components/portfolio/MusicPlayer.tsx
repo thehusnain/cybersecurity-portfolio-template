@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useImperativeHandle,useRef,type Ref,useState,type CSSProperties} from 'react';
 import type {Season} from './seasonal-types';
-import {DesktopGlyph} from './DesktopGlyph';
+import {InkIcon} from './Drawings';
 import {Play,Pause,SkipBack,SkipForward,ListMusic,ArrowLeft,X} from 'lucide-react';
 import {playMusic} from './music-playback';
 import {musicTracks} from './MusicTracks';
@@ -85,8 +85,7 @@ export function MusicPlayer({volume,ref}:{volume:number;ref:Ref<MusicControls>})
       onDurationChange={e=>setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0)}/>
     <div ref={root} className="dock-player" onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
       <button ref={triggerRef} type="button" className="music-launch" aria-label={`Music player: ${track.title}`} aria-expanded={open} title="Music" data-opening-sound aria-controls={open?'dock-record-player':undefined} onClick={()=>{setShowTracks(false);setOpen(!open)}}>
-        <DesktopGlyph name="music" className="music-disc"/>
-        <span className="music-caption">Music</span>
+        <InkIcon name="music"/>
       </button>
       {open&&<section ref={panelRef} id="dock-record-player" className="music-popover desk-instrument instrument-music" style={theme} aria-label="Music player">
         <div className="music-panel-tools">
