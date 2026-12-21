@@ -21,6 +21,7 @@ export function DesktopWindow({app,title,className,children,finish}:{
   app:string;title:ReactNode;className:string;children:ReactNode;finish:(minimize:boolean)=>void;
 }){
   const windowRef=useRef<HTMLDivElement>(null);
+  const closing=useRef<Animation|null>(null);
   const [max,setMax]=useState(false);
   const leaving=useRef(false);
   const journal=app==='about';
@@ -41,6 +42,13 @@ export function DesktopWindow({app,title,className,children,finish}:{
     window.addEventListener('resize',recenter);
     return ()=>{
       opening?.cancel();
+      const closingAnimation=closing.current;
+      closing.current=null;
+      if(closingAnimation?.playState==='finished'){
+        requestAnimationFrame(()=>closingAnimation.cancel());
+      }else{
+        closingAnimation?.cancel();
+      }
       window.removeEventListener('resize',recenter);
       windowRef.current=null;
     };
@@ -62,7 +70,9 @@ export function DesktopWindow({app,title,className,children,finish}:{
           duration:520,delay:fold?820:0,easing:'cubic-bezier(.52,.02,.82,.55)',fill:'forwards'
         })
       :win.animate([{transform,opacity},dockFrame(win,app)],{duration:285,easing:'cubic-bezier(.5,0,.8,.48)',fill:'forwards'});
-    anim.onfinish=()=>{anim.cancel();complete()};
+    // Keep the invisible final frame until React removes or hides the window.
+    closing.current=anim;
+    anim.onfinish=complete;
   }
   return <Dialog open onOpenChange={open=>{if(!open)dismiss()}}>
     <DialogContent ref={attach} showCloseButton={journal} className={'os-window '+className} data-archive={app} data-max={max}
