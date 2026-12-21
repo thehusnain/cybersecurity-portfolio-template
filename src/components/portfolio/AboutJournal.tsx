@@ -26,6 +26,7 @@ import {
   SiWireshark,
 } from 'react-icons/si';
 import {asset,type Evidence} from './data';
+import {ownerAvatar} from './CatReaction';
 import {playMusic} from './music-playback';
 import {MusicTrackMark,musicTracks} from './MusicTracks';
 import {playPeelSound,unlockPeelSound} from './tape-peel-audio';
@@ -368,30 +369,22 @@ function WebSketch(){
 }
 
 const journalPhotos=[
-  {file:'pfp-for-book-journal',alt:'A kitten in a jacket and flat cap',caption:'Dressed for class'},
-  {file:'linuxlab',alt:'A kitten at a tiny computer',caption:'First day on Linux'},
-  {file:'ctfnight',alt:'A cat working on a laptop late at night',caption:'One more flag…'},
-  {file:'tryhackme',alt:'A kitten stretching across the keyboard',caption:'Keyboard takeover'},
-  {file:'givememoney',alt:'A tabby with an empty wallet',caption:'Out of treats'},
+  {src:ownerAvatar,alt:'A cat in a cowboy hat giving a thumbs-up',caption:'Sheriff Husnain'},
+  {src:asset('desktop/journal/linuxlab.jpeg'),alt:'A kitten at a tiny computer',caption:'First day on Linux'},
+  {src:asset('desktop/journal/ctfnight.jpeg'),alt:'A cat working on a laptop late at night',caption:'One more flag…'},
+  {src:asset('desktop/journal/keyboard-cat.jpeg'),alt:'A kitten stretching across the keyboard',caption:'Keyboard takeover'},
+  {src:asset('desktop/journal/givememoney.jpeg'),alt:'A tabby with an empty wallet',caption:'Out of treats'},
 ];
 
 function PhotoStack(){
   const [current,setCurrent]=useState(0);
-  useEffect(()=>{
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const timer=window.setInterval(()=>{
-      if(!motion.matches&&!document.hidden)setCurrent(i=>(i+1)%journalPhotos.length);
-    },4500);
-    return ()=>window.clearInterval(timer);
-  },[current]);
-
   return <figure className="journal-portrait">
     <button type="button" className="journal-photo-mat"
       aria-label={journalPhotos[current].alt+'. '+journalPhotos[current].caption+'. Show next cat photo'}
       title="Click for the next photo"
       onClick={()=>setCurrent(i=>(i+1)%journalPhotos.length)}>
       <span className="journal-portrait-window">
-        {journalPhotos.map(({file,alt},i)=><img key={file} draggable="false" src={asset('desktop/journal/'+file+'.jpeg')}
+        {journalPhotos.map(({src,alt},i)=><img key={src} draggable="false" src={src}
           alt={alt} aria-hidden={current!==i} data-current={current===i}/>)}
       </span>
       <span className="photo-caption">{journalPhotos[current].caption}</span>

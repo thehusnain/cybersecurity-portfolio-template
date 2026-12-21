@@ -1,63 +1,144 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import Image from 'next/image';
+import {FcLinux} from 'react-icons/fc';
 import {CatReaction} from './CatReaction';
 
-export function Computer(){
-  return <svg viewBox="0 0 340 318" fill="none" stroke="#172f44" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <ellipse cx="168" cy="270" rx="149" ry="15" fill="#829ba4" opacity=".2" stroke="none"/>
-    <path fill="#608fba" d="M69 203l156-3 39-19 1 43-48 24-149-1Z"/>
-    <path fill="#d8eaf5" d="M67 200h155v46H67z"/><path d="M80 214h43m-43 7h43m-43 7h43m67-14h20"/>
-    <path d="M239 214l.2 14m7-17v14m7-18v14"/>
-    <path fill="#82b1d0" d="M43 63q0-9 11-12l45-13 162 1q18 0 17 16l-2 121q0 12-9 15l-45 20-173-8Z"/>
-    <path d="M216 58l53-17m-20 43v35m7-38v35m7-38v35"/>
-    <path fill="#bfdaee" d="M39 68q0-12 14-12l164 2q15 0 15 15l-2 124q0 15-17 14l-162-2q-14 0-14-14Z"/>
-    <path d="M48 98V72q0-7 9-7h31" stroke="white" strokeWidth="5"/>
-    <path fill="#7493ab" d="M59 85q0-12 12-12l123 2q16 0 16 13l-1 70q0 13-14 13l-125-2q-12 0-12-12Z"/>
-    <path fill="#e2f6e8" d="M67 92q0-10 13-10l115 2q14 0 14 12l-1 62q0 12-13 12l-118-1q-11 0-11-11Z"/>
-    <g stroke="#305c55" strokeWidth="5"><path d="M88 107l15 13-15 13"/><path className="cursor-dash" d="M113 134h24"/></g>
-    <path d="M191 94l-19 19m22-9-13 13" stroke="white" strokeWidth="5"/>
-    <path d="M54 185h36m-36 7h36m54-4h41" strokeWidth="4"/>
-    <circle cx="205" cy="188" r="6" fill="#91d5b0"/>
-    <path d="M257 189c42-6 8 28 30 30s29 5 23 26"/>
-    <path fill="#f7dbad" d="M24 266l39-33 154 2 10 34-7 10H31q-8 0-7-13Z"/>
-    <path fill="#fff3d8" d="M24 267l37-37 155 2 11 37Z"/>
-    {[0,1,2].map(i=><path key={i} strokeWidth="5" strokeDasharray="6 9" d={'M'+(64-i*9)+' '+(239+i*10)+'h'+(143+i*10)}/>)}
-    <path fill="#99cabe" d="M266 264q5-32 34-28 19 3 19 26 0 12-25 13t-28-11Z"/>
-    <path d="M276 247q19-3 41 5m-18-15-5 11"/>
-    <path fill="#ffda80" d="M225 145l6 10 13 1-9 9 1 13-12-6-11 5 3-13-8-9 12-1Z"/>
-    <g fill="#ffdf87"><path d="M24 115q-1 15-13 17 12 3 12 17 2-13 13-16-11-3-12-18ZM302 63q0 17-13 20 13 2 14 17 1-15 12-18-12-4-13-19Z"/></g>
-    <path d="M34 46l-9-11m20 5-1-15m-18 32-12-4m288 108 10-10m-9 22 17-2"/>
+export function LinuxLauncher(){
+  return <svg viewBox="0 0 340 308" stroke="#172f44" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true">
+    <ellipse cx="167" cy="262" rx="136" ry="12" fill="#32495f" opacity=".14" stroke="none"/>
+    <g transform="rotate(-7 156 157)">
+      <rect x="39" y="56" width="250" height="184" rx="20" fill="#729cc4"/>
+      <rect x="30" y="47" width="250" height="184" rx="20" fill="#ffe4aa"/>
+      <path fill="#fffcf5" d="M30 88H280V211Q280 231 260 231H50Q30 231 30 211Z"/>
+      <circle cx="52" cy="68" r="7" fill="#ff9274"/><circle cx="76" cy="68" r="7" fill="#ffcd53"/><circle cx="100" cy="68" r="7" fill="#8bdbac"/>
+      <path d="M233 68H259"/>
+      <g strokeWidth="9" stroke="#266b60">
+        <path d="M62 120L85 139L62 158"/>
+        <path className="cursor-dash" d="M105 159H139"/>
+      </g>
+      <path stroke="#6297bc" strokeWidth="7" d="M61 188H138M61 206H101M117 206H161"/>
+      <path stroke="#e39650" strokeWidth="7" d="M154 188H171"/>
+    </g>
+    <g transform="translate(149 81) rotate(5 99 99)" stroke="none">
+      <FcLinux size={198} className="launcher-tux"/>
+    </g>
+    <path fill="#ffdb7e" d="M305 27Q306 46 321 47Q306 50 305 67Q303 49 289 47Q304 44 305 27ZM22 210Q23 224 35 225Q23 227 22 239Q21 226 10 225Q21 223 22 210Z"/>
+    <path d="M33 47L23 37M48 41L45 24M61 39L65 28"/>
   </svg>;
 }
 
-const unknown='Unknown command. Did a cat walk across your keyboard?';
-const help='Try whoami, projects, ctf, map, play, or clear.';
+const about='Husnain Fiaz · BSCS undergraduate · Web security and red teaming';
+const unknown='Command not found. Did a cat walk across your keyboard? Try help.';
+const shortcuts=['help','whoami','projects','ctf','map','play','meow','clear'];
+const commands=[...shortcuts,'ls','pwd','uname','cat about.txt','echo','history','neofetch'];
+const meows=['A flawless command. Take a victory lap.','I was told there would be tuna.','You called? I was debugging the mouse.'];
+const help='Explore   whoami  projects  ctf  map  play  meow  neofetch\nShell     ls  pwd  cat about.txt  uname  echo  history  clear\nUse ↑ and ↓ for history, or Tab to finish a command.';
+type Entry={command:string;output:string};
+
 export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>void}){
-  const [lines,setLines]=useState<string[]>([]);
+  const [ready,setReady]=useState(false);
+  const [lines,setLines]=useState<Entry[]>([]);
   const [command,setCommand]=useState('');
+  const history=useRef<string[]>([]);
+  const cursor=useRef(0);
+  const draft=useRef('');
+  const input=useRef<HTMLInputElement>(null);
+  const log=useRef<HTMLDivElement>(null);
+  const [showInfo,setShowInfo]=useState(true);
+  const completion=command?commands.find(c=>c.startsWith(command.toLowerCase())&&c!==command.toLowerCase()):undefined;
+
+  useEffect(()=>{
+    if(ready){
+      if(matchMedia('(pointer:fine)').matches)input.current?.focus({preventScroll:true});
+      return;
+    }
+    const timer=setTimeout(()=>setReady(true),matchMedia('(prefers-reduced-motion:reduce)').matches?2300:4550);
+    return ()=>clearTimeout(timer);
+  },[ready]);
+
+  useEffect(()=>{
+    if(log.current)log.current.scrollTop=log.current.scrollHeight;
+  },[lines]);
+
   function run(value:string){
-    const cmd=value.trim().toLowerCase();
+    const text=value.trim();
+    const cmd=text.toLowerCase();
     setCommand('');
+    input.current?.focus();
     if(!cmd)return;
-    if(cmd==='clear'){setLines([]);return}
+    history.current=[...history.current.slice(-49),text];
+    cursor.current=history.current.length;
+    draft.current='';
+    if(cmd==='clear'){setShowInfo(false);setLines([]);return}
     if(cmd==='projects'||cmd==='map')return visit(cmd);
     if(cmd==='ctf')return visit('ctfs');
     if(cmd==='play')return visit('arcade');
-    const result=cmd==='whoami'?'Husnain Fiaz · BSCS undergraduate · Web security and red teaming':
-      cmd==='help'||cmd==='ls'?help:unknown;
-    setLines(old=>[...old.slice(-8),'> '+cmd,result]);
+    let output=unknown;
+    switch(cmd){
+      case 'neofetch':setShowInfo(true);setLines([]);return;
+      case 'meow':output=meows[(history.current.filter(c=>c.toLowerCase()==='meow').length-1)%meows.length];break;
+      case 'help':output=help;break;
+      case 'whoami':case 'cat about.txt':output=about;break;
+      case 'ls':output='about.txt   projects/   ctf/   map/   play/';break;
+      case 'pwd':output='/home/visitor';break;
+      case 'uname':case 'uname -a':output='Linux · Husnain’s portfolio shell (simulation)';break;
+      case 'history':output=history.current.map((line,i)=>`${i+1}  ${line}`).join('\n');break;
+      case 'echo':output='';break;
+      default:if(cmd.startsWith('echo '))output=text.slice(5);
+    }
+    setLines(old=>[...old.slice(-29),{command:text,output}]);
   }
+
   return <div className="toy-terminal">
-    <p>{help}</p>
-    <div role="log" aria-label="Command history">{lines.map((line,i)=>
-      line===unknown&&i===lines.length-1
-        ?<div key={i} className="terminal-mistake"><CatReaction cat="explain"/>{line}</div>
-        :<div key={i}>{line}</div>)}</div>
-    <form onSubmit={e=>{e.preventDefault();run(command)}}>
-      <label htmlFor="toy-command">visitor &gt;</label>
-      <input id="toy-command" autoComplete="off" spellCheck={false} value={command} maxLength={60} onChange={e=>setCommand(e.target.value)}/>
-      <button>Run</button>
-    </form>
-    <div className="prompt-keys">{['whoami','projects','ctf','map','play','clear'].map(key=><button key={key} onClick={()=>run(key)}>{key}</button>)}</div>
+    {!ready?<div className="linux-welcome" role="status" tabIndex={-1}>
+      <div className="shell-scene">
+        <Image src="/assets/desktop/journal/linuxlab.jpeg" alt="Kitten typing at a tiny computer" width={146} height={135} unoptimized/>
+        <div>
+          <h2>Welcome to the world of Linux</h2>
+          <p>Just the CLI. No GUI.</p>
+          <p>The cat got the mouse.</p>
+        </div>
+      </div>
+    </div>:<>
+      <div className="shell-scroll" ref={log}>
+        {showInfo&&<div className="shell-info">
+          <FcLinux aria-hidden="true"/>
+          <div><strong>visitor@husnain</strong>
+            <p><b>OS</b> Linux · Portfolio edition</p>
+            <p><b>Shell</b> Bash simulator</p>
+            <p><b>Guide</b> Type <strong>help</strong> or try <strong>meow</strong></p>
+            <span aria-hidden="true" className="shell-swatches"/>
+          </div>
+        </div>}
+        <div role="log" aria-label="Command history">
+          {lines.map(({command,output},i)=><div key={i} className="shell-line">
+            <div><strong>$ </strong>{command}</div>
+            {(output===unknown||command.toLowerCase()==='meow')&&i===lines.length-1
+              ?<div className="terminal-mistake"><CatReaction cat={output===unknown?'explain':'dance'}/>{output}</div>
+              :<div>{output}</div>}
+          </div>)}
+        </div>
+        <form onSubmit={e=>{e.preventDefault();run(command)}}>
+          <label htmlFor="toy-command">visitor<span>@husnain</span>:~$</label>
+          <span className="shell-prompt">
+            {completion&&<span aria-hidden="true">{command+completion.slice(command.length)}</span>}
+            <input id="toy-command" ref={input} aria-label="Terminal command" autoComplete="off" autoCapitalize="off" spellCheck={false}
+              value={command} maxLength={120} onChange={e=>setCommand(e.target.value)} onKeyDown={e=>{
+                if(e.key==='Tab'&&!e.shiftKey&&completion){e.preventDefault();setCommand(completion)}
+                if(e.ctrlKey&&e.key==='l'){e.preventDefault();run('clear')}
+                if(e.ctrlKey&&e.key==='c'&&e.currentTarget.selectionStart===e.currentTarget.selectionEnd){e.preventDefault();setCommand('')}
+                if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+                e.preventDefault();
+                if(cursor.current===history.current.length)draft.current=command;
+                cursor.current=Math.max(0,Math.min(history.current.length,cursor.current+(e.key==='ArrowUp'?-1:1)));
+                setCommand(history.current[cursor.current]??draft.current);
+              }}/>
+          </span>
+          <button>Run</button>
+        </form>
+      </div>
+      <div className="prompt-keys">{shortcuts.map(key=><button key={key} onClick={()=>run(key)}>{key}</button>)}</div>
+    </>}
   </div>;
 }

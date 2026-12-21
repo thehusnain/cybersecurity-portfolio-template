@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- These wallpapers already ship in compressed sizes. */
-import {wallpaperUrl,type DesktopWallpaper} from './desktop-wallpapers';
+import {WallpaperArt} from './WallpaperArt';
+import type {DesktopWallpaper} from './desktop-wallpapers';
 import {THEMES} from './themes';
 import type {Season} from './seasonal-types';
 import './theme-background.css';
@@ -14,12 +15,12 @@ const webAnchors={
 
 export function ThemeBackground({season,defaultWallpaper}:{season:Season|null;defaultWallpaper:DesktopWallpaper}){
   const scene=season??'default';
-  const wallpaper=season?THEMES[season].background:wallpaperUrl(defaultWallpaper);
-  const responsive=Boolean(season)||'artwork' in defaultWallpaper;
-  const base=wallpaper.slice(0,-'.webp'.length);
-  const srcSet=responsive?`${base}-1280.webp 1280w, ${wallpaper} 1920w, ${base}-4k.webp 3840w`:undefined;
+  const photo=season?THEMES[season].background:null;
+  const base=photo?.slice(0,-'.webp'.length);
+  const srcSet=photo?`${base}-1280.webp 1280w, ${photo} 1920w, ${base}-4k.webp 3840w`:undefined;
   return <div className="season-background" data-season={season??undefined} aria-hidden="true">
-    <img className="desktop-wallpaper" src={wallpaper} srcSet={srcSet} sizes={responsive?'100vw':undefined} fetchPriority="high" alt=""/>
+    {photo?<img className="desktop-wallpaper" src={photo} srcSet={srcSet} sizes="100vw" fetchPriority="high" alt=""/>:
+      <WallpaperArt wallpaper={defaultWallpaper}/>}
     {webAnchors[scene].map(([x,y],index)=><span key={index} className="wallpaper-web-anchor" data-web-anchor style={{left:`${x}%`,top:`${y}%`}}/>)}
   </div>;
 }

@@ -43,32 +43,3 @@ export function Silk(){
     </g>
   </svg>;
 }
-
-// Tension lines run past the print, with shorter, bowed strands around its corners.
-const wraps=[
-  'M-22 28Q15 25 49 -20M-12 32Q20 23 50 -13M-16 20Q19 20 37 -15M-10 -5Q13 10 19 20M-5 5Q14 15 24 18M37 -7Q32 9 29 12 M18 21Q20 15 28 14Q23 10 32 6 M8 24Q12 18 8 14Q13 13 20 11Q21 8 24 3',
-  'M-20 11Q6 24 53 -10M-16 2Q7 27 49 -16M-6 -17Q14 7 12 17M8 -18Q17 8 23 12M-12 31Q4 20 19 13Q23 7 34 6M-1 24Q8 17 4 14Q13 13 12 7Q18 10 19 4Q25 7 30 2M24 12Q22 9 15 10',
-  'M-16 38Q19 12 33 -15M-20 30Q19 18 30 -9M-13 10Q9 11 15 19M-4 -7Q12 10 16 16M-11 5Q12 10 22 11M15 18Q16 12 23 9Q21 7 28 1M10 21Q8 15 1 12Q10 10 9 6Q16 9 17 2',
-];
-export function SilkWrap({index}:{index:number}){
-  const dew=useId();
-  const threads=useId();
-  return <svg className="silk-wrap" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <defs>
-      <radialGradient id={dew} cx=".3" cy=".25" r=".76">
-        <stop stopColor="#fff"/><stop offset=".27" stopColor="#eefaff"/><stop offset=".65" stopColor="#6d99b1" stopOpacity=".65"/><stop offset="1" stopColor="#fff"/>
-      </radialGradient>
-      <g id={threads}>
-        <path d={wraps[index%3]}/>
-        <path transform="translate(64 64) rotate(180)" d={wraps[(index+1)%3]}/>
-        <path d="M-9 44Q13 56 28 59M34 7Q52 8 78 26M41 7Q60 16 75 30M-11 49Q5 50 21 58"/>
-      </g>
-    </defs>
-    <use href={'#'+threads} stroke="#244051" strokeWidth="1.65" opacity=".33" transform="translate(.15 .45)"/>
-    <use href={'#'+threads} stroke="#fff" strokeWidth=".92" opacity=".97"/>
-    <g fill={'url(#'+dew+')'} stroke="#3b5f74" strokeWidth=".4">
-      <circle cx="14.5" cy="16" r="2.1"/><circle cx="8" cy="19" r="1.15"/>
-      <circle cx="52" cy="48" r="1.7"/><circle cx="57" cy="15" r="1.25"/>
-    </g>
-  </svg>;
-}

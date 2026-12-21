@@ -4,7 +4,8 @@ import {InkIcon} from './Drawings';
 import {useState} from 'react';
 import {setSpiderEnabled,useSpiderEnabled} from './WebSpider';
 import {certificates,ctfs,deferredPlacementCertificateTitles} from './data';
-import {desktopWallpapers,wallpaperUrl,type DesktopWallpaper} from './desktop-wallpapers';
+import {WallpaperArt} from './WallpaperArt';
+import {desktopWallpapers,type DesktopWallpaper} from './desktop-wallpapers';
 import {musicTracks} from './MusicTracks';
 import {usePortfolioContent} from './PortfolioContent';
 export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|null;wallpaper:DesktopWallpaper;onWallpaper:(value:DesktopWallpaper)=>void}){
@@ -14,10 +15,10 @@ export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|nul
   return <div className="sys-settings">
     <nav aria-label="Settings sections">{(['Personalize','Spider','About OS'] as const).map(name=><button data-opening-sound key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>{name}</button>)}</nav>
     {section==='Personalize'?<section className="sys-personalize" aria-label="Personalize">
-      <h2>Desktop wallpaper</h2><p>{season?'A seasonal scene is active. Pick a wallpaper to leave it.':'Choose a wallpaper, or use the palette beside the clock for seasonal scenes.'}</p>
+      <h2>Desktop wallpaper</h2><p>{season?'A seasonal scene is active. Pick a wallpaper to leave it.':'Pick a moving wallpaper. Your choice saves automatically.'}</p>
       <div className="paper-choices wallpaper-choices" role="group" aria-label="Desktop wallpapers">
         {desktopWallpapers.map(item=><button type="button" key={item.id} aria-pressed={!season&&wallpaper.id===item.id} onClick={()=>onWallpaper(item)}>
-          <span className="paper-sample" style={{backgroundImage:`url(${wallpaperUrl(item,true)})`}}/>
+          <WallpaperArt wallpaper={item} preview/>
           <span className="wallpaper-label">{item.label}</span>
           {!season&&wallpaper.id===item.id&&<b aria-hidden="true">✓</b>}
         </button>)}

@@ -5,13 +5,12 @@ import {saveWallpaper,useDesktopWallpaper,type DesktopWallpaper} from './desktop
 import {Activity,useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {FaFilePdf,FaGithub,FaLinkedin} from 'react-icons/fa';
+import {FcLinux} from 'react-icons/fc';
 import {InkIcon} from './Drawings';
-import {Computer,Terminal} from './Workstation';
+import {LinuxLauncher,Terminal} from './Workstation';
 import {CatLoader} from './CatLoader';
-import {SquareTerminal} from 'lucide-react';
 import {DesktopWindow} from './DesktopWindow';
 import {WebWeaver} from './WebWeaver';
-import {SilkWrap} from './Silk';
 import {ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
 import {Credentials,Work,Competitions,Internships} from './ArchiveApps';
 import {AboutJournal} from './AboutJournal';
@@ -20,6 +19,8 @@ import {asset,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
 import {DesktopGuide} from './DesktopGuide';
 import {SystemTray} from './SystemTray';
+import {RapidClickCat} from './RapidClickCat';
+import {ResumeWindow} from './ResumeWindow';
 import {MessagingWindow} from './MessagingWindow';
 
 import './system-settings.css';
@@ -35,6 +36,7 @@ import './desk-instruments.css';
 import './field-book.css';
 import './desktop.css';
 import './windows.css';
+import './terminal.css';
 
 const ThreatMap=dynamic(()=>import('./ThreatMap').then(module=>module.ThreatMap),{
   ssr:false,loading:()=> <CatLoader label="Loading threat map"/>
@@ -44,16 +46,15 @@ const SystemSettings=dynamic(()=>import('./SystemSettings').then(module=>module.
 const MessageCipher=dynamic(()=>import('./MessageCipher').then(module=>module.MessageCipher),{ssr:false});
 const ThreeSeasonalFXLayer=dynamic(()=>import('./ThreeSeasonalFXLayer').then(module=>module.ThreeSeasonalFXLayer),{ssr:false});
 const WinterSnowWorkerLayer=dynamic(()=>import('./WinterSnowWorkerLayer').then(module=>module.WinterSnowWorkerLayer),{ssr:false});
-const TryHackMeProfile=dynamic(()=>import('./TryHackMeProfile').then(module=>module.TryHackMeProfile),{ssr:false});
 
 const folders=[['about','About Me'],['certifications','Certificates'],['ctfs','CTF Logbook'],['projects','Projects'],['internships','Internships'],['contact','Messages']] as const;
 const shortcuts=[
   ['about','About Me'],['contact','Messages'],['projects','Projects'],['web','Search'],
-  ['certifications','Certificates'],['ctfs','CTFs'],['internships','Internships'],['tryhackme','TryHackMe'],
+  ['certifications','Certificates'],['ctfs','CTFs'],['internships','Internships'],
   ['cipher','Cipher Lab'],['map','Threat Map'],
 ] as const;
 const utilities=[['settings','Settings'],['arcade','Web Weaver']] as const;
-const apps=[...shortcuts,...utilities,['terminal','Terminal']] as const;
+const apps=[...shortcuts,...utilities,['terminal','Terminal'],['resume','Résumé']] as const;
 type App=typeof apps[number][0];
 
 function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:App[];children:React.ReactNode}){
@@ -61,7 +62,7 @@ function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:Ap
     <nav className="desktop-shortcuts" aria-label="Applications">
       {shortcuts.map(([id,title],i)=><button key={id} data-opening-sound data-launch={id} data-minimized={minimized.includes(id)}
           style={{animationDelay:i*.09+'s'}} onClick={()=>launch(id)}>
-        <span className="thread-pin" data-web-anchor><InkIcon name={id}/><SilkWrap index={i}/></span>
+        <span className="shortcut-art"><InkIcon name={id}/></span>
         <span className="rooftop">{title}</span>
       </button>)}
     </nav>
@@ -70,14 +71,14 @@ function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:Ap
       <h1>Husnain Fiaz</h1>
       <p className="bio-copy">A BSCS undergraduate interested in cybersecurity, especially web security and red teaming.</p>
       <div className="desk-links">
-        <a href={asset('desktop/Husnain-Fiaz.pdf')+'?v=e18d376a'} target="_blank" rel="noreferrer"><FaFilePdf color="#b83823"/> Résumé</a>
-        <a href="https://github.com/thehusnain" target="_blank" rel="noreferrer"><FaGithub color="#161b22"/> GitHub</a>
-        <a href="https://www.linkedin.com/in/thehusnainfiaz/" target="_blank" rel="noreferrer"><FaLinkedin color="#0a66c2"/> LinkedIn</a>
+        <button type="button" data-launch="resume" data-minimized={minimized.includes('resume')} onClick={()=>launch('resume')}><FaFilePdf color="var(--link-icon,#b83823)"/> Résumé</button>
+        <a href="https://github.com/thehusnain" target="_blank" rel="noreferrer"><FaGithub color="var(--link-icon,#161b22)"/> GitHub</a>
+        <a href="https://www.linkedin.com/in/thehusnainfiaz/" target="_blank" rel="noreferrer"><FaLinkedin color="var(--link-icon,#0a66c2)"/> LinkedIn</a>
       </div>
     </div>
     <button className="computer" data-opening-sound data-launch="terminal" data-minimized={minimized.includes('terminal')}
-      aria-label="Open portfolio terminal" onClick={()=>launch('terminal')}>
-      <Computer/><span>Try the terminal</span>
+      aria-label="Open terminal" onClick={()=>launch('terminal')}>
+      <LinuxLauncher/><span>Terminal</span>
     </button>
     {children}
   </main>;
@@ -94,14 +95,19 @@ export function Portfolio(){
   const season=seasonValues.find(s=>s===savedSeason)??null;
   const [entered,setEntered]=useState(false);
   const wallpaper=useDesktopWallpaper();
-  const [withMusic,setWithMusic]=useState(false);
+  const withMusic=useDeskPreference('hf-season-music','on')==='on';
+  const music=useRef<MusicControls>(null);
+  const darkWallpaper=season!==null||wallpaper.id==='orbit';
   useEffect(()=>{
-    function ready(){setEntered(true)}
+    if(entered)return;
+    function ready(){
+      setEntered(true);
+      if(season&&withMusic)music.current?.selectSeason(season);
+    }
     window.addEventListener('portfolio:splash-complete',ready);
     if(document.documentElement.dataset.splashComplete)ready();
     return ()=>window.removeEventListener('portfolio:splash-complete',ready);
-  },[]);
-  const music=useRef<MusicControls>(null);
+  },[entered,season,withMusic]);
   const [current,setCurrent]=useState<App|null>(null);
   const [minimized,setMinimized]=useState<App[]>([]);
   const savedVolume=Number(useDeskPreference('hf-volume','0.7'));
@@ -145,12 +151,13 @@ export function Portfolio(){
     if(minimize)setMinimized(list=>[...list,id]);
     setCurrent(null);history.replaceState(null,'',location.pathname+location.search);
   }
-  return <div className="pixel-site book-site" onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
+  return <div className="pixel-site book-site" data-dark-wallpaper={darkWallpaper||undefined} onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
     <link rel="preload" as="image" href="/assets/spider/jumping-spider.webp"/>
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground season={season} defaultWallpaper={wallpaper}/>
     {entered&&season&&(season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}
     {entered&&<WebSpider onPounce={playPounce}/>}
+    {entered&&<RapidClickCat/>}
     <DesktopGuide visit={launch}/>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">
@@ -160,28 +167,28 @@ export function Portfolio(){
           <MusicPlayer ref={music} volume={volume}/>
         </nav>
         <SystemTray volume={volume} onVolume={adjustVolume} season={season} onSeason={chooseSeason}
-          withMusic={withMusic} onMusic={active=>{setWithMusic(active);music.current?.selectSeason(active?season:null)}}/>
+          withMusic={withMusic} onMusic={active=>{saveDeskPreference('hf-season-music',active?'on':'off');music.current?.selectSeason(active?season:null)}}/>
       </footer>
     </Desktop>
     {apps.map(([id,title])=>{
       if(current!==id&&!minimized.includes(id))return null;
       const label=folders.find(([key])=>key===id)?.[1]??appTitles[id as DeskApp]??title;
       const style={
-        map:'archive-window map-window',terminal:'archive-window terminal-window',
+        resume:'resume-window',map:'archive-window map-window',terminal:'archive-window terminal-window',
         about:'journal-dialog',projects:'archive-window',certifications:'archive-window',ctfs:'archive-window',
         internships:'archive-window',arcade:'archive-window weaver-window',contact:'im-window',
-        tryhackme:'book-window utility-window tryhackme-window',web:'book-window utility-window trace-window',
+        web:'book-window utility-window trace-window',
         settings:'book-window utility-window settings-window',cipher:'book-window utility-window cipher-window',
       }[id];
       return <Activity mode={current===id?'visible':'hidden'} key={id}>
-        <DesktopWindow app={id} title={<>{id==='terminal'?<SquareTerminal/>:<InkIcon name={id}/>}{label}</>} className={style} finish={minimize=>finish(id,minimize)}>
+        <DesktopWindow app={id} title={<>{id==='terminal'?<FcLinux/>:id==='resume'?<FaFilePdf/>:<InkIcon name={id}/>}{label}</>} className={style} finish={minimize=>finish(id,minimize)}>
+          {id==='resume'&&<ResumeWindow/>}
           {id==='map'&&<ThreatMap/>}
           {id==='terminal'&&<Terminal visit={launch}/>}
           {id==='cipher'&&<MessageCipher/>}
           {id==='web'&&<TraceBrowser volume={volume} visit={launch}/>}
           {id==='settings'&&<SystemSettings season={season} wallpaper={wallpaper} onWallpaper={chooseWallpaper}/>}
           {id==='arcade'&&<WebWeaver/>}
-          {id==='tryhackme'&&<TryHackMeProfile/>}
           {id==='contact'&&<MessagingWindow startGreeting={startGreeting} playMessageSent={playMessageSent}/>}
           {id==='about'&&<AboutJournal inspect={inspect} volume={volume}/>}
           {['certifications','projects','ctfs','internships'].includes(id)&&<div className="archive-body">
@@ -208,9 +215,9 @@ export function Portfolio(){
           {evidence.image&&<>
             <div className="document-controls">
               {collection.length>1&&<div>
-                <button aria-label="Previous certificate" disabled={!index} onClick={()=>step(-1)}><ChevronLeft/></button>
+                <button aria-label="Previous certificate" aria-disabled={!index} onClick={()=>step(-1)}><ChevronLeft/></button>
                 <span>{index+1} / {collection.length}</span>
-                <button aria-label="Next certificate" disabled={index===collection.length-1} onClick={()=>step(1)}><ChevronRight/></button>
+                <button aria-label="Next certificate" aria-disabled={index===collection.length-1} onClick={()=>step(1)}><ChevronRight/></button>
               </div>}
               <button aria-pressed={zoom} aria-label={zoom?'Fit document':'Zoom in'} onClick={()=>setZoom(!zoom)}>{zoom?<ZoomOut/>:<ZoomIn/>}<span>{zoom?'Fit document':'Zoom in'}</span></button>
               <a href={asset(evidence.original??evidence.image)} target="_blank" rel="noreferrer">Open original <ArrowUpRight/></a>

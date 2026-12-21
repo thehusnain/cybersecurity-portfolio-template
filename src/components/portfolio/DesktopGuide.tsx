@@ -29,6 +29,7 @@ export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
       <header>Things to try<button aria-label="Close guide" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X/></button></header>
       {tips.map(([id,title,tip])=><button key={id} onClick={()=>{setOpen(false);visit(id)}}><InkIcon name={id}/><span><strong>{title}</strong>{tip}</span></button>)}
       <p>Click or double-tap an empty spot to make the spider jump. Press Escape to close a window.</p>
+      <p>Pixel Cat Loaf cursor by <a href="https://sweezy-cursors.com/" target="_blank" rel="noopener noreferrer"><u>Sweezy Cursors</u></a></p>
     </aside>}
   </div>;
 }

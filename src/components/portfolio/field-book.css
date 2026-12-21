@@ -3,28 +3,4 @@
 .book-window > [data-slot=dialog-close]{top:9px;right:12px;opacity:1;color:#182e42;background:#f3c6ba;padding:4px;border:1px solid #486f8b}
 .book-title{font:700 16px/1.4 var(--font-site)!important;padding:9px 40px 8px 18px;background:#bacddb;border-bottom:1px solid #4b7492}
 .desk-drag{display:block;cursor:move;touch-action:none}
-.book-window.tryhackme-window{width:min(650px,94vw)!important;max-height:88svh}
-.tryhackme-app{min-height:0;background:#f8f1e5;color:#28382e;overflow:auto;overscroll-behavior:contain}
-.tryhackme-app iframe{display:block;width:100%;height:88px;border:0;background:#151e2b}
-.tryhackme-profile{display:grid;gap:14px;padding:17px clamp(13px,4vw,25px) 20px;border-top:1px solid #d7d0bf}
-.tryhackme-identity{display:flex;align-items:center;gap:12px}
-.tryhackme-identity .desktop-glyph{width:47px;height:40px;object-fit:contain}
-.tryhackme-profile :is(h2,h3,p,dl,dd,ul){margin:0}
-.tryhackme-identity h2{--desk-type-size:26px;line-height:1.05;color:#222d24}
-.tryhackme-identity p{--desk-type-size:16px;color:#546254}
-.tryhackme-profile h3{--desk-type-size:17px;margin-bottom:6px;color:#31483b}
-.tryhackme-profile h3 small{margin-left:6px;--desk-type-size:14px;font-weight:400;color:#5e695d}
-.tryhackme-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.tryhackme-highlights>div{display:flex;flex-direction:column-reverse;gap:2px;padding:7px 9px;background:#eeeedd;border:1px solid #d2d5c1;border-radius:5px}
-.tryhackme-highlights dt{--desk-type-size:14px;line-height:1.1;color:#4c624f}
-.tryhackme-highlights dd{--desk-type-size:23px;line-height:1;color:#264834}
-.tryhackme-highlights>div:nth-child(2){background:#e7eef0;border-color:#c5d5db}
-.tryhackme-highlights>div:nth-child(2) dd{color:#31576a}
-.tryhackme-details{display:flex;flex-wrap:wrap;gap:12px 22px;padding-top:11px;border-top:1px solid #cfc9b9}
-.tryhackme-path,.tryhackme-tools li{display:flex;align-items:center;gap:6px;--desk-type-size:16px}
-.tryhackme-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;list-style:none;padding:4px 0}
-.tryhackme-tools img,.tryhackme-path img{flex:none;object-fit:contain}
-.tryhackme-link{justify-self:start;padding:5px 10px;background:#e5eddc;color:#244635;border:1px solid #b9c9af;border-radius:5px;--desk-type-size:17px}
-.tryhackme-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
-@media(max-width:460px){.tryhackme-highlights{grid-template-columns:repeat(2,minmax(0,1fr))}.tryhackme-profile{gap:11px}}
 .desktop-glyph{display:block;object-fit:contain}

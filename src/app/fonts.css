@@ -20,4 +20,4 @@ html:root body{background:#faf7f0;color:#182e42;font:16px/1.5 var(--font-site)}
 button,input,select,textarea{font-family:inherit}
 .journal-dialog,.journal-dialog :not(svg,svg *){font-size:var(--desk-type-size)!important}
 .journal-dialog .journal-ink-label,.journal-dialog .journal-lettering{font-family:var(--font-journal)}
-:where(.desk-instrument,.tray-season,.music-popover,.cipher-workbench,.tryhackme-app) :where(:not(svg,svg *)){font-size:max(14px,var(--desk-type-size))}
+:where(.desk-instrument,.tray-season,.music-popover,.cipher-workbench) :where(:not(svg,svg *)){font-size:max(14px,var(--desk-type-size))}

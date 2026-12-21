@@ -1,0 +1,81 @@
+[data-art] {position:relative;overflow:hidden;pointer-events:none}
+[data-art] svg {position:absolute;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paper-sample[data-art] svg {inset:0;width:100%;height:100%}
+/* Reserve the centre for the desktop copy and the edges for launchers and controls. */
+.desktop-wallpaper[data-art] svg {left:20%;width:58%;height:22%;opacity:.79}
+.desktop-wallpaper[data-art] .art-top {top:0;transform:scaleX(-1);opacity:.64}
+.desktop-wallpaper .art-bottom {bottom:1%}
+.desktop-wallpaper[data-art=orbit] svg {opacity:1}
+[data-art] svg [class^=art-] {transform-box:fill-box;transform-origin:center}
+.art-top [class^=art-] {animation-delay:-1.8s}
+.art-star {animation:art-twinkle 2.7s ease-in-out infinite}
+.art-pad {animation:art-step 6.6s ease-in-out infinite}
+.art-yarn {animation:art-roll 3.8s ease-in-out infinite alternate}
+.art-ink {stroke-dasharray:1;animation:art-draw 5s ease-in-out infinite}
+.art-pencil {animation:art-doodle 5s ease-in-out infinite}
+.art-bubble {animation:art-rise 5.6s ease-in-out infinite}
+.art-cloud {animation:art-drift 5s ease-in-out infinite alternate}
+.art-route {animation:art-dash 2.4s linear infinite}
+.art-plane {animation:art-glide 4.8s ease-in-out infinite}
+.art-flower {animation:art-turn 12s linear infinite}
+.art-bee {animation:art-hover 4s ease-in-out infinite}
+.art-bee .art-wings {transform-origin:center bottom;animation:art-flap .22s ease-in-out infinite alternate}
+.art-planet {animation:art-tilt 5s ease-in-out infinite alternate}
+.art-planet .art-moon {transform-origin:-55px -13px;animation:art-turn 8s linear infinite}
+.art-comet {animation:art-shoot 5s ease-out infinite}
+@keyframes art-twinkle {50%{opacity:.22;transform:scale(.52) rotate(38deg)}}
+@keyframes art-step {
+  0%,100%{opacity:.16;transform:scale(.77)}
+  6%{opacity:1;transform:scale(1.19)}
+  12%,44%{opacity:1;transform:scale(1)}
+  76%{opacity:.16;transform:scale(.77)}
+}
+@keyframes art-roll {from{transform:translateX(-38px) rotate(-56deg)}to{transform:translateX(39px) rotate(57deg)}}
+@keyframes art-draw {0%,100%{stroke-dashoffset:.39}55%,75%{stroke-dashoffset:0}}
+@keyframes art-doodle {
+  0%,100%{transform:translate(-117px,-17px) rotate(-8deg)}
+  18%{transform:translate(-77px,-26px) rotate(6deg)}
+  30%{transform:translate(-60px,-6px)}
+  42%{transform:translate(-35px,-17px) rotate(4deg)}
+  55%,75%{transform:none}
+}
+@keyframes art-rise {
+  0%{opacity:0;transform:translate(-9px,47px) scale(.4)}
+  17%{opacity:1}
+  62%{transform:translate(8px,-8px)}
+  88%{opacity:1;transform:translate(-8px,-30px) scale(1)}
+  95%,100%{opacity:0;transform:translate(-9px,-35px) scale(1.24)}
+}
+@keyframes art-drift {from{transform:translateX(-19px)}to{transform:translateX(21px)}}
+@keyframes art-dash {to{stroke-dashoffset:-64}}
+@keyframes art-glide {
+  0%,100%{transform:translate(-36px,13px) rotate(-4deg)}
+  44%{transform:translate(28px,-17px) rotate(-7deg)}
+  70%{transform:translate(33px,2px) rotate(11deg)}
+}
+@keyframes art-turn {to{transform:rotate(360deg)}}
+@keyframes art-hover {
+  0%,100%{transform:translate(-26px,9px) rotate(-12deg)}
+  30%{transform:translate(6px,-15px)}
+  58%{transform:translate(40px,12px) rotate(12deg)}
+  82%{transform:translate(9px,-3px) rotate(-4deg)}
+}
+@keyframes art-flap {to{transform:scaleY(.45) rotate(20deg)}}
+@keyframes art-tilt {from{transform:translateY(8px) rotate(-9deg)}to{transform:translateY(-9px) rotate(10deg)}}
+@keyframes art-shoot {
+  0%{opacity:0;transform:translate(-218px,-64px)}
+  15%,46%{opacity:1}
+  76%,100%{opacity:0;transform:translate(276px,60px)}
+}
+@media(max-width:920px){
+  .desktop-wallpaper[data-art] svg {width:85%;left:7%;height:13%}
+  .desktop-wallpaper .art-bottom {bottom:8%}
+}
+@media(max-width:760px){
+  .desktop-wallpaper[data-art] svg {width:100%;left:0;height:10%;opacity:.44}
+  .desktop-wallpaper[data-art] .art-top {left:auto;right:1%;width:60%;height:65px}
+  .desktop-wallpaper .art-bottom {bottom:9%}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-art] svg * {animation:none!important}
+}

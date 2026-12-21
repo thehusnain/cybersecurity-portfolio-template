@@ -40,11 +40,6 @@ const drawings={
     <path fill="#d3eedc" d="M5 21Q7 16 10 17H55Q60 17 59 24L58 31Q32 41 5 32Z"/>
     <rect x="27" y="31" width="10" height="10" rx="2" fill={honey}/><path d="M12 42v6h9"/>
   </>,
-  tryhackme:<>
-    <path fill={sky} d="M12 47C-1 43 2 25 14 24C14 5 45 2 48 23C66 21 65 48 52 48Z"/>
-    <path fill={cream} d="M27 35v-5a7 7 0 1 1 14 0v7h-5v-6c0-4-5-4-5 0v5Z"/>
-    <rect x="20" y="34" width="27" height="21" rx="4" fill={honey}/><path d="M33 42v6" strokeWidth="4"/>
-  </>,
   map:<>
     <circle cx="31" cy="32" r="26" fill={sky}/>
     <path fill={leaf} d="M8 21l11-8 10 3-3 8-9 3 1 7-9-3ZM21 36l14 5-3 6-6 7-2-9-5-4ZM45 16l8 4 4 12-7 2-3 11-6-3-4-14Z"/>
@@ -56,18 +51,31 @@ const drawings={
     <circle cx="44" cy="22" r="6" fill={cream}/><path d="M14 51L30 35M30 23q1-7 7-9"/>
   </>,
   arcade:<>
-    <path d="M24 31Q6 13 10 8m14 28Q4 27 5 19m18 22Q8 35 6 49m21-4Q15 45 16 57m24-26Q58 13 54 8M40 36Q60 27 59 19M41 41Q56 35 58 49M37 45Q49 45 48 57" strokeWidth="3.5"/>
-    <ellipse cx="32" cy="26" rx="14" ry="18" fill={blue}/><ellipse cx="32" cy="40" rx="17" ry="13" fill="#bcdff1"/>
-    {[26,38].map(x=><g key={x}><circle cx={x} cy="38" r="5.5" fill={cream}/><circle cx={x+1} cy="39" r="2" fill="#142d46"/></g>)}
-    <path d="M29 46q3 3 6 0"/>
+    {/* Dorsal view. Each side has four jointed legs and a short palp. */}
+    {[false,true].map(mirror=><g key={String(mirror)} transform={mirror?'translate(64 0) scale(-1 1)':undefined} fill="#192f41" strokeWidth="1.2">
+      <path d="M29 32 18 21 14 9 7 2 16 8 20 19 31 28Z"/>
+      <path d="M28 36 13 27 7 17 2 13 9 16 15 25 29 32Z"/>
+      <path d="M27 36 12 35 4 42 2 51 6 43 14 38 28 40Z"/>
+      <path d="M28 39 16 46 13 58 9 62 12 56 13 44 27 35Z"/>
+      <path d="M29 42 26 47 28 51 28 47 31 43Z"/>
+    </g>)}
+    <path fill="#263f56" d="M32 31C21 30 17 9 32 7C47 9 43 30 32 31Z"/>
+    <path fill="#172f44" d="M32 29C22 28 23 45 32 45C41 45 42 28 32 29Z"/>
+    <path d="M27 15 32 12 37 15M28 21 32 19 36 21" stroke={orange} strokeWidth="2.4"/>
+    <path d="M28 34q-1 3 1 5m7-5q1 3-1 5" stroke={blue} strokeWidth="1.8"/>
   </>,
   settings:<>
-    <path fill={blue} d="M26 5h12l1 8 6 2 7-4 6 10-6 5 1 6 7 3-3 11-9-1-4 5 1 7-11 3-4-8-6-1-6 6-9-7 3-8-3-5-7-2 1-11 8-1 3-5-3-7 10-4 4 6Z"/>
-    <circle cx="31" cy="32" r="12" fill={cream}/><circle cx="31" cy="32" r="6" fill={sky}/>
+    <path fill="#a5cce5" d="M27 5H37L39 11 42 12 48 9 55 16 52 22 53 25 59 27V37L53 39 52 42 55 48 48 55 42 52 39 53 37 59H27L25 53 22 52 16 55 9 48 12 42 11 39 5 37V27L11 25 12 22 9 16 16 9 22 12 25 11Z"/>
+    <circle cx="32" cy="32" r="15" fill="#6497ba" strokeWidth="2"/>
+    <circle cx="32" cy="32" r="9" fill={cream}/>
+    <path d="M20 34a12 12 0 0 1 12-14" stroke="#e9f6ff" strokeWidth="2.4"/>
   </>,
   music:<>
-    <path fill={orange} d="M18 43V14L53 6V45C53 54 32 55 35 43Q37 38 47 39V20L24 25V49C24 60 2 60 5 49Q7 42 18 43Z"/>
-    <path d="M27 17l15-4"/>
+    <circle cx="29" cy="30" r="24" fill="#28475f"/>
+    <path d="M10 30a19 19 0 0 1 17-19M15 30a14 14 0 0 1 12-14M46 24a18 18 0 0 0-6-8" stroke="#91bad5" strokeWidth="2"/>
+    <circle cx="29" cy="30" r="9" fill={honey}/>
+    <circle cx="29" cy="30" r="2.5" fill="#162f45" stroke="none"/>
+    <path fill={orange} d="M46 26v20c-11-2-17 10-8 13 6 2 13-2 13-8V36l9 3v-8Z"/>
   </>,
 };
 export type Drawing=keyof typeof drawings;

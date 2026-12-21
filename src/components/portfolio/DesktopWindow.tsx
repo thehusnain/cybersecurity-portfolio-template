@@ -68,8 +68,8 @@ export function DesktopWindow({app,title,className,children,finish}:{
     <DialogContent ref={attach} showCloseButton={journal} className={'os-window '+className} data-archive={app} data-max={max}
       onOpenAutoFocus={event=>{
         if(app!=='terminal'||!matchMedia('(pointer: fine)').matches)return;
-        const prompt=windowRef.current?.querySelector<HTMLInputElement>('#toy-command');
-        if(prompt){event.preventDefault();prompt.focus({preventScroll:true})}
+        const target=windowRef.current?.querySelector<HTMLElement>('#toy-command, .linux-welcome');
+        if(target){event.preventDefault();target.focus({preventScroll:true})}
       }}
       onCloseAutoFocus={event=>event.preventDefault()}>
       {!journal&&<div className="traffic" role="group" aria-label="Window controls">

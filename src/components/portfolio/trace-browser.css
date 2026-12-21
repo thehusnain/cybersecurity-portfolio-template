@@ -95,7 +95,6 @@
 .trace-social-card[data-social="linkedin"] .trace-social-icon {background:#0a66c2;border-radius:6px}
 .trace-social-card[data-social="email"] .trace-social-icon {border-color:#6baede;color:#59a4da;background:#f6fafc}
 .trace-social-card[data-social="github"] .trace-social-icon {background:#161b22}
-.trace-social-card[data-social="tryhackme"] .trace-social-icon {background:#2b85c5}
 .trace-social-card[data-social="instagram"] .trace-social-icon {background:#3986bd}
 .trace-social-card[data-social="discord"] .trace-social-icon {background:#5865f2}
 .trace-social-card[data-social="telegram"] .trace-social-icon {background:#168ac4}
@@ -139,4 +138,30 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .trace-suggestions button,.trace-result {transition:none}
+}
+.trace-results-heading{overflow-wrap:anywhere}
+.trace-results-heading>span:first-child{flex:none}
+.trace-results .trace-no-results{display:flex;align-items:center;gap:clamp(10px,2vw,20px);font:16px/1.4 var(--font-site);background:white}
+.trace-no-results strong{display:block;margin-bottom:4px;color:#182e42}
+.trace-answer{position:relative}
+.trace-ai-label svg{fill:#c0dfef}
+.trace-shimmer{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .trace-ai-label svg{animation:trace-spark 1.15s ease-in-out}
+  .trace-profile-heading{animation:trace-appear .38s .18s backwards}
+  .trace-shimmer{display:grid;gap:10px;position:absolute;inset:4px 0 auto;pointer-events:none;animation:trace-loading .7s forwards}
+  .trace-shimmer i{height:10px;border-radius:5px;background:linear-gradient(105deg,#deebf3 28%,#a9cce5 48%,#deebf3 68%) 100% 0/230% 100%;animation:trace-scan .75s ease-out forwards}
+  .trace-shimmer i:nth-child(2){width:91%}
+  .trace-shimmer i:last-child{width:62%}
+  .trace-word{animation:trace-appear .28s both}
+  .trace-overview-rule,.trace-overview-content>h3,.trace-social-grid{animation:trace-appear .4s 2.05s backwards}
+  .trace-social-grid:focus-within{animation:none}
+}
+@keyframes trace-spark{0%,100%{transform:scale(1)}45%{transform:scale(1.3) rotate(18deg);color:#2f78ba}}
+@keyframes trace-appear{from{opacity:0}to{opacity:1}}
+@keyframes trace-loading{0%,78%{opacity:1}100%{opacity:0}}
+@keyframes trace-scan{to{background-position:0 0}}
+@media(max-height:650px){
+  .trace-page[data-searching=true] .trace-hero{display:none}
+  .trace-results:has(.trace-no-results){flex:none;max-height:none}
 }

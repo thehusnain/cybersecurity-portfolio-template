@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ArrowDownToLine, ArrowUpRight, Camera, House, Mic, Search, Sparkles} from 'lucide-react';
 import {Howl} from 'howler';
 import {FaGithub,FaLinkedinIn} from 'react-icons/fa';
+import {CatReaction} from './CatReaction';
 import {InkIcon} from './Drawings';
 import {certificates, ctfs, deferredPlacementCertificateTitles, internships} from './data';
 import './trace-browser.css';
@@ -23,6 +24,10 @@ const socialLinks=[
   {id:'github',name:'GitHub',detail:'Explore code and project work.',href:'https://github.com/thehusnain',Icon:FaGithub},
 ] as const;
 
+const overviewQuery='Who is Husnain Fiaz?';
+const bio='Husnain Fiaz is a computer science undergraduate who focuses on web security and red teaming. He builds security tools, competes in capture-the-flag events with Fsociety PK, and writes about what he learns.';
+const wordsInBio=bio.split(' ');
+
 function AboutOverview({query,onQueryChange,onSearch}:{query:string;onQueryChange:(value:string)=>void;onSearch:()=>void}){
   return <section className="trace-overview" aria-label="About Husnain Fiaz" data-falls>
     <div className="trace-overview-content">
@@ -31,9 +36,17 @@ function AboutOverview({query,onQueryChange,onSearch}:{query:string;onQueryChang
         <Mic aria-hidden="true"/><Camera aria-hidden="true"/>
         <button data-opening-sound type="submit" aria-label="Search"><Search aria-hidden="true"/></button>
       </form>
-      <p className="trace-ai-label">About me <Sparkles aria-hidden="true"/></p>
+      <p className="trace-ai-label"><Sparkles aria-hidden="true"/> AI Overview</p>
       <header className="trace-profile-heading"><h2>Husnain Fiaz</h2><p>BSCS undergraduate <i/> Cybersecurity <i/> CTF player</p></header>
-      <p className="trace-profile-bio">I’m a BSCS undergraduate with a passion for cybersecurity. I’m particularly interested in web security and red teaming. I build security tools, compete in capture-the-flag events with Fsociety pk, and write about what I learn.</p>
+      <div className="trace-answer">
+        <div className="trace-shimmer" aria-hidden="true"><i/><i/><i/></div>
+        <p className="trace-profile-bio">
+          <span className="sr-only">{bio}</span>
+          <span aria-hidden="true">{wordsInBio.map((word,i)=>
+            <span className="trace-word" key={i} style={{animationDelay:(700+i*40)+'ms'}}>{word} </span>
+          )}</span>
+        </p>
+      </div>
       <div className="trace-overview-rule"/>
       <h3>Find Husnain around the web</h3>
       <div className="trace-social-grid">{socialLinks.map(({id,name,detail,href,Icon})=>{
@@ -55,11 +68,11 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
   const [trail,setTrail]=useState<(string|null)[]>([null]);
   const [index,setIndex]=useState(0);
   const term=trail[index];
-  const [query,setQuery]=useState('Who is Husnain Fiaz?');
+  const [query,setQuery]=useState(overviewQuery);
   const siteBase=new URL('/',window.location.origin).href;
   const [falling,setFalling]=useState(false);
   const [physicsError,setPhysicsError]=useState(false);
-  const [showOverview,setShowOverview]=useState(false);
+  const showOverview=term===overviewQuery;
   const audio=useRef<Howl|null>(null);
   useEffect(()=>{
     const sound=new Howl({src:['/sounds/relay-drop.wav'],preload:true});
@@ -77,20 +90,14 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
     return ()=>{cancelled=true;stop();audio.current?.stop()};
   },[falling]);
   function navigate(next:string|null){
-    setFalling(false);setShowOverview(false);setQuery(next??'Who is Husnain Fiaz?');
+    setFalling(false);setQuery(next??overviewQuery);
     if(next===term)return;
     setTrail([...trail.slice(0,index+1),next]);setIndex(index+1);
   }
-  function move(to:number){setFalling(false);setShowOverview(false);setIndex(to);setQuery(trail[to]??'Who is Husnain Fiaz?')}
-  function openOverview(){
-    const next='Who is Husnain Fiaz?';
-    setFalling(false);setQuery(next);
-    setTrail([...trail.slice(0,index+1),next]);setIndex(index+1);
-    setShowOverview(true);
-  }
+  function move(to:number){setFalling(false);setIndex(to);setQuery(trail[to]??overviewQuery)}
   function submitSearch(){
     const normalized=normalize(query).replace(/[^a-z0-9]/g,'');
-    if(normalized==='whoishusnainfiaz'||normalized==='whoishusnain'||normalized==='abouthusnain'){openOverview();return}
+    if(['whoishusnainfiaz','whoishusnain','abouthusnain','abouthusnainfiaz','husnainfiaz'].includes(normalized)){navigate(overviewQuery);return}
     navigate(query.trim()||null);
   }
   function toggleGravity(){
@@ -140,12 +147,15 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
         <p className="trace-results-heading" data-falls><span>{hits.length} {hits.length===1?'result':'results'}</span><span>for <strong>“{term}”</strong></span></p>
         {hits.length?hits.map(record=>{
           const url=resultUrl(record.id);
-          return <a className="trace-result" key={record.id} href={url} onClick={event=>{event.preventDefault();if(record.id==='about')openOverview();else visit(record.id)}} data-opening-sound data-falls>
+          return <a className="trace-result" key={record.id} href={url} onClick={event=>{event.preventDefault();if(record.id==='about')navigate(overviewQuery);else visit(record.id)}} data-opening-sound data-falls>
             <span className="trace-result-url">{url}</span>
             <strong>{record.title}<ArrowUpRight aria-hidden="true"/></strong>
             <span className="trace-result-description">{record.description}</span>
           </a>;
-        }):<p role="status" className="trace-no-results" data-falls>No matches for “{term}”. Try CTF, projects, or certificates.</p>}
+        }):<div key={term} role="status" className="trace-no-results" data-falls>
+          <CatReaction cat="stare"/>
+          <p><strong>No matches. I even checked under the sofa.</strong>Try “projects”, “CTF” or “certificates”.</p>
+        </div>}
       </section>}
       {showOverview&&<AboutOverview query={query} onQueryChange={setQuery} onSearch={submitSearch}/>}
     </main>

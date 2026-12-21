@@ -5,7 +5,7 @@
 .settings-window .book-title:before{content:'';position:absolute;left:19px;top:50%;width:16px;height:16px;transform:translateY(-50%);border-radius:50%;border:2px solid #182e42;box-shadow:23px 0 0 -2px #f7f2e9,23px 0 0 0 #182e42,46px 0 0 -2px #f7f2e9,46px 0 0 0 #182e42;pointer-events:none}
 .book-window.settings-window>[data-slot=dialog-close]{right:12px;top:12px;border:0;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;color:#fff;background:#3882b7;padding:0}
 .settings-window>[data-slot=dialog-close] svg{width:21px;height:21px;stroke-width:1.5}
-.sys-settings{display:grid;grid-template-columns:clamp(140px,17vw,210px) minmax(0,1fr);flex:1;min-height:0;padding:clamp(10px,2.4vw,28px) 20px 22px;gap:16px}
+.sys-settings{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(140px,17vw,210px) minmax(0,1fr);flex:1;min-height:0;padding:clamp(10px,2.4vw,28px) 20px 22px;gap:16px}
 .sys-settings nav{border-right:1px solid #ddd6d2;padding-right:15px;display:flex;flex-direction:column;gap:5px}
 .sys-settings nav button{text-align:left;padding:15px 18px;color:#355267;border-radius:6px}
 .sys-settings nav button[aria-pressed=true]{background:var(--os-blue);color:white}
@@ -72,5 +72,4 @@
 }
 @media(max-width:650px){.book-window.utility-window.settings-window{width:94vw!important;height:min(670px,88svh)}.settings-window .book-title{font-size:15px!important}.settings-window .desk-drag{padding:11px 0}.sys-settings{gap:8px;padding:9px;background-size:96px 96px}.sys-settings nav{gap:3px;padding:0 0 6px}.sys-settings nav button{min-height:34px;padding:7px 10px;font-size:10px}.sys-personalize,.sys-about{padding:10px}.paper-choices{gap:6px;margin:9px 0}.paper-sample{height:clamp(48px,8svh,68px)}.sys-personalize footer button{min-width:80px}.sys-about dl div{gap:5px}.sys-about dd{font-size:10px}}
 .wallpaper-choices button{text-align:left;min-height:0}
-.wallpaper-choices .paper-sample{height:auto;aspect-ratio:16/9}
 .wallpaper-label{padding:1px 4px}

@@ -1,0 +1,28 @@
+/* Pixel Cat Loaf by Sweezy Cursors. The 48px frames share a (3, 1) hotspot.
+   Each original frame lasts 8/60s. Repeated frames share the same URL. */
+@media (any-pointer: fine) {
+  html {
+    cursor: url('/assets/desktop/cursors/loaf-0.png') 3 1, auto;
+  }
+
+  /* Inherit across the splash, window portals, native controls and nested SVGs. */
+  :where(body, body *) { cursor: inherit !important; }
+  html :is(a[href], button:not(.splash-entry), summary, select, label[for], [role=button],
+    input:is([type=checkbox],[type=radio],[type=range],[type=submit]), .season-music,
+    .desk-drag, .threat-atlas path:has(title)):not(:disabled, [aria-disabled=true]) {
+    cursor: url('/assets/desktop/cursors/heart.png') 3 1, pointer !important;
+  }
+}
+
+@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html { animation: cat-loaf 1.6s steps(1, end) infinite; }
+}
+
+@keyframes cat-loaf {
+  0%, 66.667%, 83.333%, 100% { cursor: url('/assets/desktop/cursors/loaf-0.png') 3 1, auto; }
+  16.667%, 75% { cursor: url('/assets/desktop/cursors/loaf-2.png') 3 1, auto; }
+  25% { cursor: url('/assets/desktop/cursors/loaf-3.png') 3 1, auto; }
+  33.333% { cursor: url('/assets/desktop/cursors/loaf-4.png') 3 1, auto; }
+  50% { cursor: url('/assets/desktop/cursors/loaf-6.png') 3 1, auto; }
+  58.333% { cursor: url('/assets/desktop/cursors/loaf-7.png') 3 1, auto; }
+}

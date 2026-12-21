@@ -6,6 +6,7 @@ import {usePortfolioContent} from './PortfolioContent';
 import {asset,certificates,ctfs,deferredPlacementCertificateTitles,internships,type Evidence} from './data';
 import './archive-apps.css';
 import {ArrowUpRight,Award,BadgeCheck,ChevronLeft,ChevronRight,Crosshair,Flag,Search,ZoomIn,Trophy} from 'lucide-react';
+import {CatReaction} from './CatReaction';
 import {ProjectPrint} from './ProjectPrint';
 
 type Inspect=(record:Evidence,collection?:Evidence[])=>void;
@@ -68,6 +69,32 @@ function resultType(result:string){
   return {label:'Participation',Icon:Flag};
 }
 const featured=['Pointer Overflow CTF','PINK+ CTF','L3m0n CTF 2026','Hack4Bug CTF'];
+const highlights=['PINK+ CTF','Pointer Overflow CTF','Hack4Bug CTF']
+  .flatMap(title=>ctfs.filter(event=>event.title===title));
+
+function ContestHighlights({inspect}:{inspect:Inspect}){
+  const [index,setIndex]=useState(0);
+  const event=highlights[index];
+  if(!event)return null;
+  const proof=event.certificate??event;
+  const turn=(step:number)=>setIndex(current=>(current+step+highlights.length)%highlights.length);
+  return <section className="contest-highlights" aria-label="Competition highlights">
+    <button className="contest-print" onClick={()=>inspect(proof)} aria-label={'Enlarge '+proof.title}>
+      <img key={event.image} src={asset(proof.image)} alt=""/>
+    </button>
+    <div className="contest-caption" aria-live="polite">
+      <small><Trophy size={16}/> Event highlights</small>
+      <h3>{event.title}</h3>
+      <p><strong>{event.result}</strong> · {event.team}</p>
+      <button onClick={()=>inspect(proof)}>{event.title==='Hack4Bug CTF'?'View badge':'View certificate'} <ArrowUpRight size={15}/></button>
+    </div>
+    <div className="contest-turn">
+      <button aria-label="Previous highlight" onClick={()=>turn(-1)}><ChevronLeft/></button>
+      <span>{index+1} / {highlights.length}</span>
+      <button aria-label="Next highlight" onClick={()=>turn(1)}><ChevronRight/></button>
+    </div>
+  </section>;
+}
 const contests=[...ctfs.filter(c=>featured.includes(c.title)),...ctfs.filter(c=>!featured.includes(c.title))];
 export function Competitions({inspect}:{inspect:Inspect}){
   const [filter,setFilter]=useState('All');
@@ -75,12 +102,16 @@ export function Competitions({inspect}:{inspect:Inspect}){
   const records=contests.filter(c=>(filter==='All'||filter===resultType(c.result).label)
     && [c.title,c.team,c.result,c.meta].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   return <>
-    <FilterBar options={['All','Ranked','Participation']} category={filter} select={setFilter}
-      count={records.length} query={query} search={setQuery} placeholder="Search events or teams"/>
+    <FilterBar options={['All','Ranked','Solves','Badges','Participation']} category={filter} select={setFilter}
+      count={records.length} query={query} search={setQuery} placeholder="Find events or teams"/>
     <section className="contest-list archive-scroll" key={filter+query} aria-label="Competition results">
+      {filter==='All'&&!query.trim()&&<ContestHighlights inspect={inspect}/>}
       {records.map(record=>{
         const {Icon,label}=resultType(record.result);
         const proof=record.certificate??record;
+        const exhibits=[proof,...(record.gallery??[]).filter(image=>image!==proof.image).map((image,i)=>({
+          ...record,title:record.title+' · Exhibit '+(i+1),image,original:image
+        }))];
         return <details key={record.title} data-result={label}>
           <summary data-opening-sound>
             <span className="contest-mark"><Icon size={20}/></span>
@@ -90,18 +121,21 @@ export function Competitions({inspect}:{inspect:Inspect}){
             <span className="contest-result">{record.result}</span><ChevronRight className="contest-arrow" size={18}/>
           </summary>
           <div className="contest-proof">
-            <button onClick={()=>inspect(proof)} aria-label={'Enlarge '+proof.title}><img src={asset(proof.image)} alt="" loading="lazy"/></button>
+            <button onClick={()=>inspect(proof,exhibits)} aria-label={'Enlarge '+proof.title}><img src={asset(proof.image)} alt="" loading="lazy"/></button>
             <div><p>{record.description??record.meta}</p>
               <div className="record-actions">
-                <button onClick={()=>inspect(proof)}><ZoomIn/>{record.certificate?'View certificate':'View evidence'}</button>
-                {record.gallery?.filter(image=>image!==proof.image).map((image,i)=>
-                  <button key={image} onClick={()=>inspect({...record,title:record.title+' · Exhibit '+(i+1),image,original:image})}>Exhibit {i+1}</button>)}
+                {exhibits.map((item,i)=><button key={item.image} onClick={()=>inspect(item,exhibits)}>
+                  {i===0?<><ZoomIn/>{record.title==='Hack4Bug CTF'||label==='Badges'?'View badge':record.certificate?'View certificate':'View evidence'}</>:'Exhibit '+i}
+                </button>)}
               </div>
             </div>
           </div>
         </details>;
       })}
-      {!records.length&&<Empty reset={()=>{setFilter('All');setQuery('')}}/>}
+      {!records.length&&<div className="contest-empty" role="status">
+        <CatReaction cat="stare"/><div><strong>No flags here. I checked twice.</strong>
+        <button onClick={()=>{setFilter('All');setQuery('')}}>Show all competitions</button></div>
+      </div>}
     </section>
   </>;
 }

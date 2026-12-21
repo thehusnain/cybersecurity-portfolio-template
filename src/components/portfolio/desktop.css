@@ -1,9 +1,4 @@
 .book-site.pixel-site{--paper:#f7f9f8;--ink:#182e42;--accent:#406885;--icon-ink:#182e42;--icon-halo:transparent;min-height:100dvh;color:var(--ink);overflow-x:clip}
-.book-site .season-background{background:var(--paper)}
-.season-background .desktop-wallpaper{opacity:.37}
-.season-background img[src$="/paper.svg"]{opacity:1}
-.season-background:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f7f9f8c7,#f7f9f8a1 49%,#f7f9f821),linear-gradient(0deg,#f7f9f8ce,transparent 33%)}
-.season-background:has(img[src$="/paper.svg"]):after{background:url('/assets/noise.svg');opacity:.045}
 .pixel-site #main{pointer-events:auto;outline:none;z-index:auto}
 .book-desktop {
   --rail:clamp(210px,17vw,288px);
@@ -21,31 +16,33 @@
   gap:clamp(12px,3.2dvh,42px) 6px;
 }
 .desktop-shortcuts button{display:grid;justify-items:center;position:relative;gap:5px;line-height:1.3;font-weight:700;font-size:clamp(16px,1.13vw,19px)}
-.thread-pin{position:relative}
-.desktop-shortcuts .ink-icon{width:clamp(48px,min(5.1vw,8.65dvh),84px);filter:drop-shadow(1px 3px 0 #182e4224);transform-origin:50% 10%;transition:rotate .22s,scale .22s}
+.shortcut-art{position:relative}
+.desktop-shortcuts .ink-icon{width:clamp(48px,min(5.1vw,8.65dvh),84px);filter:drop-shadow(1px 3px 0 #182e4224);transform-origin:50% 65%;transition:rotate .22s,scale .22s}
 .desktop-shortcuts button:nth-child(even) .ink-icon{rotate:-4deg}
 .desktop-shortcuts button:nth-child(odd) .ink-icon{rotate:3deg}
-.silk-wrap {
-  position:absolute;inset:0;width:100%;height:100%;overflow:visible;
-  pointer-events:none;z-index:1;transition:scale .24s,rotate .24s;
+.shortcut-art::before,.shortcut-art::after{
+  content:"";position:absolute;pointer-events:none;opacity:0;scale:.3;rotate:-25deg;
+  width:26%;aspect-ratio:4/5;top:-8%;right:-21%;background:#ffac40;
+  clip-path:polygon(50% 0,62% 35%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 35%);
+  transition:opacity .16s,scale .28s cubic-bezier(.2,1.7,.5,1),rotate .28s
 }
-.desktop-shortcuts button:nth-child(3n+1) .silk-wrap{transform:scaleX(-1)}
-.desktop-shortcuts button:nth-child(4n) .silk-wrap{rotate:8deg}
-.desktop-shortcuts button:is(:hover,:focus-visible) .silk-wrap{scale:1.08;rotate:6deg}
-.desktop-shortcuts .rooftop{position:relative;z-index:2}
-.rooftop{background:var(--paper);padding:0 4px;border-radius:5px}
-.desktop-shortcuts button:is(:hover,:focus-visible) .ink-icon{rotate:9deg;scale:1.1}
-.desktop-shortcuts button:is(:hover,:focus-visible) .rooftop{background:#d1e4f2}
+.shortcut-art::after{top:51%;left:-19%;width:19%;background:#5791ae;transition-delay:65ms}
+.desktop-shortcuts button:is(:hover,:focus-visible) .shortcut-art::before,
+.desktop-shortcuts button:is(:hover,:focus-visible) .shortcut-art::after{opacity:1;scale:1;rotate:0deg}
+.desktop-shortcuts .rooftop{padding:0 4px;background:transparent}
+.desktop-shortcuts button:is(:hover,:focus-visible) .ink-icon{rotate:8deg;scale:1.1}
+.desktop-shortcuts button:active .ink-icon{scale:.94}
+.desktop-shortcuts button:is(:hover,:focus-visible) .rooftop{text-decoration:underline;text-underline-offset:4px}
 [data-minimized=true]:after{content:"";position:absolute;bottom:-7px;width:6px;height:6px;border-radius:50%;background:#406987;left:calc(50% - 3px)}
 .desk-copy{position:relative;justify-self:center;width:max-content;max-width:100%;padding-left:2.5vw}
 .desk-copy h1{font:700 clamp(30px,4vw,78px)/1.46 var(--font-display);text-transform:uppercase;letter-spacing:.005em;color:#182e42;white-space:nowrap;margin:.12em 0}
 .desk-byline,.bio-copy{font:400 clamp(21px,1.7vw,30px)/1.35 var(--font-script);color:#182e42}
 .bio-copy{max-width:19em;text-wrap:pretty}
 .desk-links{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);margin-top:1.45rem;flex-wrap:wrap}
-.desk-links a{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;min-height:38px}
-.desk-links a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.desk-links :is(a,button){position:relative;display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;min-height:38px}
+.desk-links :is(a,button):hover{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
 .desk-links svg{width:clamp(20px,1.65vw,28px);height:auto;transition:transform .2s}
-.desk-links a:hover svg{transform:translateY(-2px)}
+.desk-links :is(a,button):hover svg{transform:translateY(-2px)}
 .computer{width:min(24vw,410px,50vh);position:relative;justify-self:start;transform:rotate(3deg);transition:transform .3s}
 .computer:is(:hover,:focus-visible){transform:rotate(-2deg) translateY(-5px)}
 .computer>span{position:absolute;top:94%;left:50%;translate:-50%;white-space:nowrap;font-size:16px;font-weight:700}
@@ -53,7 +50,7 @@
 .utilities,.utilities button,.desk-toolbar .system-tray{display:flex;align-items:center;justify-content:center}
 .utilities{gap:clamp(8px,1.25vw,28px)}
 .utilities>button,.music-launch{position:relative;width:clamp(40px,3.7vw,60px);aspect-ratio:1}
-.utilities .ink-icon{width:93%;transition:rotate .2s,scale .2s}
+.utilities .ink-icon{width:86%;transition:rotate .2s,scale .2s}
 .utilities button:hover .ink-icon{rotate:-8deg;scale:1.12}
 .book-site .desk-toolbar .system-tray{color:var(--icon-ink);gap:5px}
 .book-site.pixel-site .desk-toolbar :is(.tray-icon,.tray-clock){min-width:42px;min-height:42px;gap:0;line-height:1.2;padding:4px;font-size:17px;font-weight:700;color:var(--ink)}
@@ -75,7 +72,7 @@
   .book-desktop{column-gap:3vw;--gutter:20px;--rail:195px}
   .desk-copy{padding:0}
   .desk-links{gap:10px}
-  .desk-links a{font-size:15px}
+  .desk-links :is(a,button){font-size:15px}
 }
 @media(max-width:920px) and (min-width:761px){
   .book-desktop{grid-template-columns:200px 1fr;grid-template-rows:auto auto auto;gap:12px 7vw}
@@ -95,7 +92,7 @@
   .desk-links{margin-top:12px;gap:15px}
   .computer{position:absolute;right:3vw;top:clamp(136px,23vw,170px);width:min(24vw,120px)}
   .computer>span{font-size:12px;top:91%}
-  .desktop-shortcuts{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 0;align-self:center}
+  .desktop-shortcuts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 0;align-self:center}
   .desktop-shortcuts .ink-icon{width:clamp(46px,12vw,62px)}
   .desktop-shortcuts button{font-size:clamp(13px,3.7vw,16px)}
   .utilities{gap:2px}
@@ -112,7 +109,6 @@
   .book-site.pixel-site .desk-toolbar :is(.tray-icon,.tray-clock){min-width:32px}
 }
 @media(max-width:350px){
-  .desktop-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
   .book-desktop{padding-top:55px}
 }
 @media(max-height:630px) and (min-width:921px){
@@ -131,9 +127,21 @@
 .season-music input{width:17px;height:17px;accent-color:#466c88}
 .book-site .desk-toolbar .tray-season .theme-reset{width:100%;border-radius:6px;margin-top:12px;min-height:36px;text-decoration:none}
 .book-site .desk-toolbar .tray-season .season-options button{padding-inline:6px}
-.season-background[data-season] .desktop-wallpaper{opacity:.45}
-.book-site>.winter-snow-layer{z-index:0}
-.book-site .season-background[data-season]:after{background:linear-gradient(90deg,#f7f9f8cd 14%,#f7f9f8b3 48%,#f7f9f80f 95%),linear-gradient(0deg,#f7f9f8de,transparent 32%)}
-@media(max-width:760px){
-  .book-site .season-background[data-season]:after{background:#f7f9f89c}
+.rapid-click-cat{position:fixed;z-index:1100;right:clamp(12px,3vw,36px);display:flex;align-items:center;gap:8px;width:min(300px,90vw);padding:8px 14px 8px 4px;border:2px solid #182e42;border-radius:14px;background:#fff1d7;color:#182e42;box-shadow:3px 4px #182e42;pointer-events:none;animation:settle .2s backwards}
+.rapid-click-cat[data-edge=top]{top:5dvh}
+.rapid-click-cat[data-edge=bottom]{bottom:5dvh}
+.rapid-click-cat .cat-reaction{width:72px}
+
+/* Keep the desktop legible over scenery without tinting the application windows. */
+.book-site[data-dark-wallpaper] :is(.desktop-shortcuts,.computer>span,.desk-copy,.desk-copy h1,.desk-byline,.bio-copy,.guide-toggle,.desk-toolbar .tray-icon,.desk-toolbar .tray-clock){
+  color:#fffaf0;text-shadow:0 1px 3px #091829,0 0 10px #09182988
 }
+.book-site[data-dark-wallpaper] .desk-links :is(a,button):hover{color:#ffe096}
+.book-site[data-dark-wallpaper] .desk-links{--link-icon:#fffaf0}
+.book-site[data-dark-wallpaper] .shortcut-art::after{background:#fff9d9}
+.book-site[data-dark-wallpaper] .utilities [data-launch=arcade] .ink-icon{filter:drop-shadow(0 0 1px #fffaf0) drop-shadow(0 0 1px #fffaf0)}
+.book-site[data-dark-wallpaper] :is(.guide-toggle,.tray-icon,.tray-clock):is(:hover,:focus-visible,[aria-expanded=true]){
+  color:#182e42;text-shadow:none;background:#dee9f1
+}
+.book-site[data-dark-wallpaper] .tray-tooltip{color:#182e42;text-shadow:none}
+.book-site[data-dark-wallpaper] :is(.shortcut-art,.utilities .ink-icon,.tray-icon>svg){filter:drop-shadow(0 1px 2px #04111e80)}

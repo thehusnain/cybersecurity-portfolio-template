@@ -1,7 +1,9 @@
 'use client';
 
-import {useState} from 'react';
-import {ArrowRightLeft,Binary,Check,Copy,Eye,EyeOff,KeyRound,LockKeyhole,ShieldCheck,Sparkles,WandSparkles} from 'lucide-react';
+import Image from 'next/image';
+import {CatReaction} from './CatReaction';
+import {useEffect,useRef,useState} from 'react';
+import {ArrowRightLeft,Mail,Check,Copy,Eye,EyeOff,KeyRound,LockKeyhole,WandSparkles} from 'lucide-react';
 import './message-cipher.css';
 
 type Algorithm='aes-gcm'|'base64'|'rot13'|'caesar';
@@ -76,7 +78,16 @@ async function transform(value:string,algorithm:Algorithm,mode:Mode,passphrase:s
 
 const actionName=(algorithm:Algorithm,mode:Mode)=>algorithm==='base64'?(mode==='encrypt'?'Encode':'Decode'):(mode==='encrypt'?'Encrypt':'Decrypt');
 
+const dispatches=[
+  'THE RED DOT IS A DECOY. FOLLOW THE TUNA.',
+  'I WALKED ON THE KEYBOARD. YOU ARE WELCOME.',
+  'THE DOG KNOWS TOO MUCH. MOVE THE BISCUITS.',
+  'MEET ME AT THE FRIDGE. BRING A CAN OPENER.',
+  'THE BOX IS EMPTY. I AM KEEPING IT.'
+];
+
 export function MessageCipher(){
+  const workbench=useRef<HTMLElement>(null);
   const [algorithm,setAlgorithm]=useState<Algorithm>('aes-gcm');
   const [mode,setMode]=useState<Mode>('encrypt');
   const [message,setMessage]=useState('');
@@ -86,13 +97,24 @@ export function MessageCipher(){
   const [output,setOutput]=useState('');
   const [busy,setBusy]=useState(false);
   const [feedback,setFeedback]=useState<Feedback|null>(null);
-  const dispatches=['MEET AT THE CLOCK TOWER','THE RAVEN CARRIES THE KEY','LOOK BENEATH THE THIRD STONE'];
   const [dispatch,setDispatch]=useState(0);
+  const [mailOpen,setMailOpen]=useState(false);
+  const isMail=mailOpen&&algorithm==='caesar'&&mode==='decrypt';
+  const hasDraft=!mailOpen&&!!message;
+  const delivered=isMail&&output===dispatches[(dispatch-1)%dispatches.length];
+  useEffect(()=>{
+    const panel=workbench.current;
+    if(panel&&output)panel.scrollTop=panel.scrollHeight;
+  },[output]);
   function intercept(){
     const nextShift=3+(dispatch*4)%22;
     setAlgorithm('caesar');setShift(nextShift);setMode('decrypt');
     setMessage(rotateLetters(dispatches[dispatch%dispatches.length],nextShift));
-    setOutput('');setFeedback(null);setDispatch(dispatch+1);
+    setOutput('');setFeedback(null);setMailOpen(true);setDispatch(dispatch+1);
+  }
+  function compose(){
+    setMailOpen(false);setMode('encrypt');setAlgorithm('aes-gcm');
+    setMessage('');setOutput('');setFeedback(null);
   }
   const action=actionName(algorithm,mode);
   const actionProgress=algorithm==='base64'?(mode==='encrypt'?'Encoding':'Decoding'):(mode==='encrypt'?'Encrypting':'Decrypting');
@@ -100,7 +122,7 @@ export function MessageCipher(){
   const outputLabel=algorithm==='base64'?(mode==='encrypt'?'Encoded output':'Decoded output'):(mode==='encrypt'?'Encrypted output':'Decrypted output');
 
   async function run(){
-    if(!message){setFeedback({kind:'error',text:'Add a message before running the recipe.'});return}
+    if(!message){setFeedback({kind:'error',text:'Add a message first.'});return}
     setBusy(true);setOutput('');setFeedback(null);
     try{
       const [result]=await Promise.all([
@@ -112,7 +134,7 @@ export function MessageCipher(){
     }catch(error){
       const text=algorithm==='aes-gcm'&&mode==='decrypt'&&error instanceof DOMException&&error.name==='OperationError'
         ?'Unlock failed. Check the passphrase and encrypted message.'
-        :error instanceof Error?error.message:'This recipe could not process the message.';
+        :error instanceof Error?error.message:'This message could not be processed.';
       setFeedback({kind:'error',text});
     }finally{setBusy(false)}
   }
@@ -121,17 +143,21 @@ export function MessageCipher(){
     catch{setFeedback({kind:'error',text:'Clipboard access is unavailable in this browser.'})}
   }
   function useResult(){
-    setMessage(output);setOutput('');setMode(mode==='encrypt'?'decrypt':'encrypt');setFeedback(null);
+    setMailOpen(false);setMessage(output);setOutput('');setMode(mode==='encrypt'?'decrypt':'encrypt');setFeedback(null);
   }
-  function changeAlgorithm(next:Algorithm){setAlgorithm(next);setOutput('');setFeedback(null)}
+  function changeAlgorithm(next:Algorithm){setMailOpen(false);setAlgorithm(next);setOutput('');setFeedback(null)}
 
-  return <section className="cipher-workbench" aria-label="Message encryption and encoding tool">
+  return <section ref={workbench} className="cipher-workbench" aria-label="Message encryption and encoding tool">
     <header className="cipher-topbar">
       <div className="cipher-identity">
-        <span className="cipher-emblem"><Binary size={22}/></span>
-        <div><h2>Dispatch decoder</h2><p>Intercept a coded dispatch or write your own.</p></div>
+        <span className="cipher-stamp" key={dispatch}>
+          <Image src="/assets/desktop/journal/keyboard-cat.jpeg" width={72} height={72} unoptimized alt="Kitten typing at a keyboard"/>
+        </span>
+        <div><h2>{isMail?'Cat mail · '+String((dispatch-1)%dispatches.length+1).padStart(2,'0'):'The cat post office'}</h2>
+          <p>{delivered?'Read it before the dog does.':isMail?'A coded note just arrived. Press Decrypt message.':hasDraft?'Clear your message to open cat mail.':'Open a secret note from the cat or write your own.'}</p>
+        </div>
       </div>
-      <button type="button" className="cipher-intercept" disabled={busy} onClick={intercept}>Intercept a dispatch ↗</button>
+      <button type="button" className="cipher-intercept" disabled={busy||hasDraft} onClick={delivered?compose:intercept}><Mail size={18}/>{delivered?'Write my own':isMail?'Next note':'Open cat mail'}</button>
     </header>
 
     <div className="cipher-controls">
@@ -139,7 +165,7 @@ export function MessageCipher(){
         {(['encrypt','decrypt'] as const).map(choice=><button key={choice} type="button" disabled={busy} aria-pressed={mode===choice} onClick={()=>{setMode(choice);setOutput('');setFeedback(null)}}>{actionName(algorithm,choice)}</button>)}
       </div>
       <label className="cipher-recipe" htmlFor="cipher-recipe">
-        <span>RECIPE</span><select id="cipher-recipe" disabled={busy} value={algorithm} onChange={event=>changeAlgorithm(event.target.value as Algorithm)}>
+        <span>METHOD</span><select id="cipher-recipe" disabled={busy} value={algorithm} onChange={event=>changeAlgorithm(event.target.value as Algorithm)}>
           <option value="aes-gcm">AES-GCM · authenticated</option>
           <option value="base64">Base64 · text encoding</option>
           <option value="rot13">ROT13 · letter shift</option>
@@ -158,26 +184,29 @@ export function MessageCipher(){
     </div>}
     <div className="cipher-panels" aria-busy={busy}>
       <section className="cipher-panel cipher-input-panel">
-        <header><span><i/>SOURCE</span><button type="button" disabled={busy||(!message&&!output)} onClick={()=>{setMessage('');setOutput('');setFeedback(null)}}>Clear</button></header>
+        <header><span><i/>SOURCE</span><button type="button" disabled={busy||(!message&&!output)} onClick={()=>{setMailOpen(false);setMessage('');setOutput('');setFeedback(null)}}>Clear</button></header>
         <label htmlFor="cipher-message">{sourceLabel}</label>
-        <textarea id="cipher-message" disabled={busy} spellCheck={false} value={message} onChange={event=>{setMessage(event.target.value);setOutput('');setFeedback(null)}} placeholder={mode==='encrypt'?'Type or paste a message…':'Paste the message you want to decrypt…'}/>
-        <footer><span>{message.length.toLocaleString()} characters</span><span>{mode==='encrypt'?'READY TO PROCESS':'AWAITING INPUT'}</span></footer>
+        <textarea id="cipher-message" disabled={busy} spellCheck={false} value={message} onChange={event=>{setMailOpen(false);setMessage(event.target.value);setOutput('');setFeedback(null)}} placeholder={mode==='encrypt'?'Type or paste a message…':'Paste the message you want to decrypt…'}/>
+        <footer><span>{message.length.toLocaleString()} characters</span><span>{message?'READY':'EMPTY'}</span></footer>
       </section>
 
       <section className="cipher-panel cipher-output-panel">
         <header><span><i/>RESULT</span><div><button type="button" disabled={!output||busy} aria-label="Use result as new input" title="Use result as new input" onClick={useResult}><ArrowRightLeft size={15}/></button><button type="button" disabled={!output||busy} aria-label="Copy result" title="Copy result" onClick={()=>void copyResult()}>{feedback?.text==='Result copied to clipboard.'?<Check size={15}/>:<Copy size={15}/>}</button></div></header>
         <label htmlFor="cipher-result">{outputLabel}</label>
-        <div className="cipher-result-wrap">
+        <div className="cipher-result-wrap" data-ready={!!output}>
           <textarea id="cipher-result" readOnly spellCheck={false} value={output} placeholder="Your processed message will appear here…"/>
-          {busy&&<div className="cipher-processing" role="status"><span className="cipher-orbit"><LockKeyhole size={19}/></span><strong>{actionProgress} message</strong><small>{algorithm==='aes-gcm'?'Deriving key · sealing payload':'Transforming your message'}</small><span className="cipher-progress"><i/></span></div>}
+          {busy&&<div className="cipher-processing" role="status"><span className="cipher-orbit"><LockKeyhole size={19}/></span><strong>{actionProgress} message</strong><small>{isMail?'Unfolding the note…':'Working in your browser…'}</small><span className="cipher-progress"><i/></span></div>}
         </div>
-        <footer><span>{output.length.toLocaleString()} characters</span><span>{output?'COMPLETE':'RESULT WINDOW'}</span></footer>
+        <footer><span>{output.length.toLocaleString()} characters</span><span>{output?'COMPLETE':'WAITING'}</span></footer>
       </section>
     </div>
 
     <div className="cipher-actions">
-      <button className="cipher-run" type="button" disabled={busy||!message} onClick={()=>void run()}>{busy?<span className="cipher-spinner"/>:<WandSparkles size={17}/>}<span>{busy?'Working…':`${action} message`}</span><Sparkles className="cipher-action-sparkle" size={15}/></button>
-      <span className="cipher-feedback" data-state={feedback?.kind??'hint'} role="status" aria-live="polite">{feedback?<><ShieldCheck size={15}/>{feedback.text}</>:<><LockKeyhole size={14}/>Your text and passphrase stay in this browser.</>}</span>
+      <button className="cipher-run" type="button" disabled={busy||!message} onClick={delivered?intercept:()=>void run()}>
+        {busy?<span className="cipher-spinner"/>:delivered?<Mail size={17}/>:<WandSparkles size={17}/>}
+        <span>{busy?'Working…':delivered?'Next note':`${action} message`}</span>
+      </button>
+      <span className="cipher-feedback" data-state={feedback?.kind??'hint'} role="status" aria-live="polite">{feedback?<><CatReaction cat={feedback.kind==='error'?'stare':delivered?'dance':'explain'}/>{delivered&&feedback.text!=='Result copied to clipboard.'?'Special delivery! The cat requests payment in tuna.':feedback.text}</>:<><LockKeyhole size={15}/>Your text and passphrase stay in this browser.</>}</span>
     </div>
   </section>;
 }

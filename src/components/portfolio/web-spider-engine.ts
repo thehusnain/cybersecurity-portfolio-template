@@ -10,6 +10,7 @@ const dist=(a:V,b:V)=>Math.hypot(a.x-b.x,a.y-b.y);
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const point=(x:number,y:number):V=>({x,y});
 const makeCanvas=(w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const webLabels='.desk-copy h1,.desk-byline,.bio-copy,.desk-links :is(a,button),.desktop-shortcuts .rooftop,.computer>span,.tray-clock :is(.bar-date,time),.guide-toggle';
 const CONTROL='a,button,input,textarea,select,[role="button"],[role="dialog"],[data-slot="dialog-overlay"],[data-no-spider]';
 
 export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
@@ -20,6 +21,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   let px=W*.7,py=H*.6,fx=px,fy=py,fh=0,inside=false,overControl=false,coarseInput=false,lastMove=0,landed=0,flyAlpha=0;
   let x=Math.max(90,W-627*K-28),y=-900*K,heading=Math.PI/2,vx=0,vy=0,sway=0,quiet=0,sleep=0,jumpHeight=0,landing=0,intro=true,lastAttach=0;
   let lastAnchor:V|null=null;
+  let hoveredLabel:Element|null=null;
   let jump:{start:V;end:V;t:number;duration:number;height:number}|null=null;
   let introProgress=0;
   let ropes:Rope[]=[],drops:Drop[]=[],anchors:V[]=[],legs:Leg[]=[],holdTimer:ReturnType<typeof setTimeout>|undefined,lastTap=0;
@@ -56,7 +58,7 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     });
     x=Math.max(90,W-627*K-28);y=-900*K;heading=Math.PI/2;loaded=true;canvas.dataset.ready='true';
   };
-  type LetterAnchor={position:V;range:Range;inkX:number;inkY:number};
+  type LetterAnchor={label:Element;position:V;range:Range;inkX:number;inkY:number};
   let letters:LetterAnchor[]=[];
   let pins:{el:HTMLElement;position:V}[]=[];
   let anchorTimer:ReturnType<typeof setTimeout>|undefined;
@@ -80,22 +82,30 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     sampleAnchors();
   };
   function sampleAnchors(){
+    // Reuse the points held by existing strands when the clock or theme changes.
+    const oldLetters=new Map<Element,V[]>();
+    for(const {label,position} of letters){
+      if(!oldLetters.has(label))oldLetters.set(label,[]);
+      oldLetters.get(label)!.push(position);
+    }
     letters=[];
     const ink=makeCanvas(192,192).getContext('2d',{willReadFrequently:true})!;
     // Choose an opaque pixel of the glyph rather than the center of its line box.
-    for(const label of document.querySelectorAll('.terminal-command,.desk-copy h1,.desk-byline,.bio-copy,.desktop-shortcuts .rooftop')){
+    for(const label of document.querySelectorAll(webLabels)){
       const style=getComputedStyle(label);
       if(style.opacity==='0')continue;
       const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
       for(let node=walker.nextNode();node;node=walker.nextNode()){
-        const text=node.textContent||'';
+        if(node.parentElement?.closest('svg'))continue;
+        const raw=node.textContent||'';
+        const text=style.textTransform==='uppercase'?raw.toUpperCase():raw;
         let previousX=-Infinity,previousY=-Infinity;
         for(let i=0;i<text.length;i++){
           if(!text[i].trim())continue;
           const range=document.createRange();
           range.setStart(node,i);range.setEnd(node,i+1);
           const box=range.getBoundingClientRect();
-          if(!box.width||!box.height||(Math.abs(box.top-previousY)<1&&box.left-previousX<44))continue;
+          if(!box.width||!box.height||(Math.abs(box.top-previousY)<1&&box.left-previousX<28))continue;
           ink.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
           const metrics=ink.measureText(text[i]);
           const height=Math.min(192,Math.ceil(box.height)),width=Math.min(192,Math.ceil(box.width));
@@ -109,12 +119,13 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
             if(distance<nearest){nearest=distance;pin=j}
           }
           if(pin<0)continue;
-          letters.push({range,position:point(0,0),inkX:(pin%width+.5)/box.width,inkY:(Math.floor(pin/width)+.5)/box.height});
+          letters.push({label,range,position:oldLetters.get(label)?.shift()??point(0,0),inkX:(pin%width+.5)/box.width,inkY:(Math.floor(pin/width)+.5)/box.height});
           previousX=box.left;previousY=box.top;
         }
       }
     }
-    pins=Array.from(document.querySelectorAll<HTMLElement>('[data-web-anchor]'),el=>({el,position:point(0,0)}));
+    const oldPins=new Map(pins.map(pin=>[pin.el,pin.position]));
+    pins=Array.from(document.querySelectorAll<HTMLElement>('[data-web-anchor]'),el=>({el,position:oldPins.get(el)??point(0,0)}));
     placeLetters();
     anchors=[...letters.map(letter=>letter.position),...pins.map(pin=>pin.position)];
     canvas.dataset.anchors=String(anchors.length);
@@ -137,7 +148,9 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     heading=angle;jump={start:point(x,y),end:point(clamp(x+Math.cos(a)*distance,10,W-10),clamp(y+Math.sin(a)*distance,10,H-10)),t:0,duration:clamp(distance/1100,.28,.6),height:clamp(distance*.3,22,130)};quiet=0;sleep=0;canvas.dataset.state='jumping';onPounce();
   };
   listen(window,'pointermove',((e:PointerEvent)=>{
-    if(e.pointerType==='touch')return;inside=true;overControl=!!(e.target as Element).closest(CONTROL);px=e.clientX;py=e.clientY;lastMove=clock;
+    if(e.pointerType==='touch')return;
+    hoveredLabel=(e.target as Element).closest(webLabels);
+    inside=true;overControl=!!(e.target as Element).closest(CONTROL);px=e.clientX;py=e.clientY;lastMove=clock;
     if(sleep>.6&&!jump){jump={start:point(x,y),end:point(x,y),t:0,duration:.3,height:26};vibrate(point(x,y),90,1.5);}sleep=0;
   }) as EventListener,{passive:true});
   listen(document,'pointerout',((e:PointerEvent)=>{if(!e.relatedTarget)inside=false;}) as EventListener);
@@ -146,6 +159,8 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
   listen(window,'portfolio:clear-web',clear);
   listen(window,'resize',resize,{passive:true});
   listen(window,'animationend',placeLetters);
+  const computer=document.querySelector('.computer');
+  if(computer)listen(computer,'transitionend',placeLetters);
   listen(window,'scroll',placeLetters,{passive:true});
   const copy=document.querySelector('.desk-copy');
   const background=document.querySelector('.season-background');
@@ -153,9 +168,23 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
     if(anchorTimer)clearTimeout(anchorTimer);
     anchorTimer=setTimeout(sampleAnchors,260);
   });
+  const clockLabel=document.querySelector('.tray-clock');
+  if(clockLabel)anchorObserver.observe(clockLabel,{subtree:true,childList:true,characterData:true});
   if(copy)anchorObserver.observe(copy,{subtree:true,childList:true,characterData:true});
   if(background)anchorObserver.observe(background,{attributes:true,attributeFilter:['data-season'],childList:true});
-  listen(window,'pointerdown',((e:PointerEvent)=>{coarseInput=e.pointerType==='touch';if(!coarseInput||(e.target as Element).closest(CONTROL))return;px=fx=e.clientX;py=fy=e.clientY;inside=true;overControl=false;lastMove=clock;if(clock-lastTap<.35)pounce();lastTap=clock;holdTimer=setTimeout(()=>{clear();navigator.vibrate?.(30);},650);}) as EventListener,{passive:true});
+  listen(window,'pointerdown',((e:PointerEvent)=>{
+    coarseInput=e.pointerType==='touch';
+    if(!coarseInput)return;
+    const target=e.target as Element;
+    hoveredLabel=target.closest(webLabels);
+    overControl=!!target.closest(CONTROL);
+    if(overControl&&!hoveredLabel)return;
+    inside=true;px=fx=e.clientX;py=fy=e.clientY;lastMove=clock;
+    if(overControl)return;
+    if(clock-lastTap<.35)pounce();
+    lastTap=clock;
+    holdTimer=setTimeout(()=>{clear();navigator.vibrate?.(30);},650);
+  }) as EventListener,{passive:true});
   const endHold=()=>{if(holdTimer)clearTimeout(holdTimer);};listen(window,'pointerup',endHold);listen(window,'pointercancel',endHold);listen(window,'touchmove',endHold,{passive:true});
   listen(document,'visibilitychange',()=>{active=!document.hidden;last=performance.now();});
   const updateRig=(dt:number)=>{
@@ -274,8 +303,15 @@ export function createWebSpider(canvas:HTMLCanvasElement,onPounce:()=>void){
       const spinner=world(point(-450,0));
       if(!intro&&clock-lastAttach>.45){
         let nearest:V|undefined,best=Infinity;
-        for(const anchor of anchors){
-
+        // A label can catch silk without making its button a pounce target.
+        if(inside&&hoveredLabel&&still<3.5){
+          for(const {label,position} of letters){
+            if(label!==hoveredLabel)continue;
+            const distance=Math.hypot(position.x-px,position.y-py);
+            if(distance<best){best=distance;nearest=position}
+          }
+        }
+        if(!nearest)for(const anchor of anchors){
           const fromSilk=dist(anchor,spinner);
           const fromFly=inside&&!overControl?Math.hypot(anchor.x-fx,anchor.y-fy):Infinity;
           const score=Math.min(fromSilk/42,fromFly/32);

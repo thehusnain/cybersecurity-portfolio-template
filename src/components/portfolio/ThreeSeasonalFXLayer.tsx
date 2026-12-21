@@ -15,12 +15,15 @@ type FloatingSprite={
   phase:number;palette:number;sprite:number;aspect:number;softFocus:number;seed:number;isFlower:boolean;baseColor:THREE.Color;
 };
 type Firefly={x:number;y:number;z:number;phase:number;speed:number;slip:number;size:number};
-type SeasonalSpriteConfig={first:number;last:number;count:number;palette:string[]};
+type SeasonalSpriteConfig={sprites:number[];count:number;palette:string[]};
+
+// The full cherry blossom and the green leaves live on different atlas rows.
+const blossom=7;
 
 const SPRITE_CONFIG:Record<'spring'|'summer'|'autumn',SeasonalSpriteConfig>={
-  spring:{first:4,last:7,count:34,palette:['#a2ffd9','#b3ffda','#91eade','#a7ffed']},
-  summer:{first:8,last:11,count:24,palette:['#eff2c1','#d8e8b2','#c5dfbb','#dce6c1']},
-  autumn:{first:0,last:3,count:34,palette:['#fff7ad','#ffda72','#ffe39b','#ffe591']},
+  spring:{sprites:[blossom,10,8,blossom,11],count:34,palette:['#ffffff']},
+  summer:{sprites:[8,9,10,11],count:24,palette:['#eff2c1','#d8e8b2','#c5dfbb','#dce6c1']},
+  autumn:{sprites:[0,1,2,3],count:34,palette:['#fff7ad','#ffda72','#ffe39b','#ffe591']},
 };
 
 const atlasRect=(index:number)=>{
@@ -102,12 +105,14 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
     geometry.setAttribute('aAtlasRect',new THREE.InstancedBufferAttribute(atlasRects,4));
     geometry.setAttribute('aSoftFocus',new THREE.InstancedBufferAttribute(softFocus,1));
     const flexTime={value:0};
+    const springLight={value:false};
     const material=new THREE.MeshLambertMaterial({
       map:atlas,transparent:true,opacity:.99,alphaTest:.045,side:THREE.DoubleSide,
       depthWrite:false,toneMapped:false,
     });
     material.onBeforeCompile=shader=>{
       shader.uniforms.flexTime=flexTime;
+      shader.uniforms.springLight=springLight;
       shader.vertexShader='uniform float flexTime;\n'+shader.vertexShader;
       shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
         float phase = flexTime * 2.2 + float(gl_InstanceID) * 1.87;
@@ -115,8 +120,19 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
                          .16 * sin(phase * .77 + position.x * 5.) * abs(position.x);`);
       shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>\nattribute vec4 aAtlasRect;\nattribute float aSoftFocus;\nvarying float vSoftFocus;`);
       shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv = aAtlasRect.xy + uv * aAtlasRect.zw;\n#endif\n vSoftFocus = aSoftFocus;`);
-      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vSoftFocus;`);
-      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`vec4 atlasSample = texture2D(map, vMapUv);\nif (vSoftFocus > 0.01) {\n vec2 blurStep = vec2(1.0 / 1024.0, 1.0 / 768.0) * vSoftFocus * 2.0;\n atlasSample = (atlasSample + texture2D(map, vMapUv + vec2(blurStep.x, 0.0)) + texture2D(map, vMapUv - vec2(blurStep.x, 0.0)) + texture2D(map, vMapUv + vec2(0.0, blurStep.y)) + texture2D(map, vMapUv - vec2(0.0, blurStep.y))) * 0.2;\n}\ndiffuseColor *= atlasSample;\ndiffuseColor.rgb *= gl_FrontFacing ? vec3(1.0) : vec3(1.03, 1.06, .93);`);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vSoftFocus;\nuniform bool springLight;`);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`vec4 atlasSample = texture2D(map, vMapUv);\nif (vSoftFocus > 0.01) {\n vec2 blurStep = vec2(1.0 / 1024.0, 1.0 / 768.0) * vSoftFocus * 2.0;\n atlasSample = (atlasSample + texture2D(map, vMapUv + vec2(blurStep.x, 0.0)) + texture2D(map, vMapUv - vec2(blurStep.x, 0.0)) + texture2D(map, vMapUv + vec2(0.0, blurStep.y)) + texture2D(map, vMapUv - vec2(0.0, blurStep.y))) * 0.2;\n}
+        if (springLight) {
+          // Suppress the translucent atlas backdrop without a hard cutout.
+          atlasSample.a = smoothstep(.36, .92, atlasSample.a);
+          // Enhance the existing blush, leaving the golden stamens and greens intact.
+          float blush = smoothstep(.0, .055, atlasSample.b - atlasSample.g);
+          atlasSample.g *= 1.0 - .26 * blush;
+          atlasSample.b *= 1.0 - .08 * blush;
+        } else if (!gl_FrontFacing) {
+          atlasSample.rgb *= vec3(1.03, 1.06, .93);
+        }
+        diffuseColor *= atlasSample;`);
     };
     material.customProgramCacheKey=()=> 'seasonal-atlas-instanced-backs-v1';
     const mesh=new THREE.InstancedMesh(geometry,material,MAX_LEAVES);
@@ -187,14 +203,19 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
       mesh.count=0;fireflies.visible=false;glowGeometry.setDrawRange(0,0);
       if(value==='winter'){renderer.clear(true,true,true);return;}
       const config=SPRITE_CONFIG[value];
+      const spring=value==='spring';
+      springLight.value=spring;
+      sky.color.setHex(spring?0xfffcff:0xfff7e2);
+      sky.intensity=spring?2.15:1.65;
+      sun.color.setHex(spring?0xfff9f5:0xffedc8);
       const count=mobile.matches?Math.ceil(config.count/2):config.count;
       const random=seededRandom(seasonSeed(value));
       for(let index=0;index<count;index++){
-        const sprite=config.first+Math.floor(random()*(config.last-config.first+1));
-        const isFlower=value==='spring'&&sprite===7;
-        const layer=value==='spring'?index/count:random();
-        const depth=value==='spring'
-          ?isFlower?{z:34,focus:.12,dim:1,kind:'foreground' as const}:layer<1/6?{z:34,focus:.42,dim:1,kind:'foreground' as const}:layer<35/60?{z:0,focus:0,dim:.8,kind:'middle' as const}:{z:-36,focus:.7,dim:.47,kind:'distant' as const}
+        const sprite=config.sprites[spring?index%config.sprites.length:Math.floor(random()*config.sprites.length)];
+        const isFlower=sprite===blossom;
+        const layer=spring?index/count:random();
+        const depth=spring
+          ?layer<.25?{z:34,focus:.12,dim:1,kind:'foreground' as const}:layer<.73?{z:0,focus:0,dim:.94,kind:'middle' as const}:{z:-36,focus:.7,dim:.8,kind:'distant' as const}
           :layer>.86?{z:34,focus:.32,dim:1,kind:'foreground' as const}:{z:layer<.27?-36:0,focus:0,dim:layer<.27?.74:1,kind:layer<.27?'distant' as const:'middle' as const};
         const aspect=.94+random()*.12;
         const rect=atlasRect(sprite);
@@ -204,7 +225,7 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
         const baseColor=new THREE.Color(config.palette[Math.floor(random()*config.palette.length)]).multiplyScalar(depth.dim);
         mesh.setColorAt(index,baseColor);
         const distance=depth.kind==='foreground'?1.45:depth.kind==='middle'?1:.58;
-        const scale=(isFlower?23+random()*9:17+random()*18)*distance;
+        const scale=(isFlower?28+random()*10:spring?18+random()*10:17+random()*18)*distance;
         const x=(random()-.5)*width;
         const y=(random()-.5)*height;
         particles.push({
@@ -250,7 +271,10 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
         }
         const tumble=time*.001*particle.tumble+particle.phase;
         dummy.position.set(particle.x,particle.y,particle.z);
-        dummy.rotation.set(.22+Math.sin(tumble*.64)*.75,
+        if(particle.isFlower){
+          // Blossoms rock and spin on the breeze while individual leaves tumble.
+          dummy.rotation.set(.16+Math.sin(tumble*.64)*.52,Math.sin(tumble*.45)*.8,particle.phase+time*.00036*particle.roll);
+        }else dummy.rotation.set(.22+Math.sin(tumble*.64)*.75,
           tumble*.39+Math.sin(tumble)*.68,Math.sin(tumble*.78)*.9+particle.roll*.55);
         dummy.scale.set(particle.scale,particle.scale*particle.aspect,particle.scale);
         dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
@@ -327,12 +351,16 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
   useEffect(()=>{currentSeason.current=season;syncSeason.current?.(season)},[season]);
 
   return <div ref={targetRef} data-season={season} className={['three-seasonal-layer',className].filter(Boolean).join(' ')} aria-hidden="true">
+    {fallback&&season==='spring'&&<svg width="0" height="0">
+      <filter id="spring-edges"><feComponentTransfer><feFuncA type="linear" slope="2" intercept="-.76"/></feComponentTransfer></filter>
+    </svg>}
     {fallback&&season!=='winter'&&Array.from({length:24},(_,i)=>{
-      const row=season==='autumn'?0:season==='spring'?1:2;
-      const column=i%4;
+      const sprites=SPRITE_CONFIG[season].sprites;
+      const sprite=sprites[i%sprites.length];
+      const row=Math.floor(sprite/4),column=sprite%4;
       const style={left:`${(i*37)%100}%`,backgroundPosition:`${column/3*100}% ${row*50}%`,
-        '--fall-time':`${10+i%9}s`,'--delay':`-${i*2.67}s`,'--size':`${12+i%17}px`} as CSSProperties;
-      return <i key={i} className="season-drift" style={style}/>;
+        '--fall-time':`${10+i%9}s`,'--delay':`-${i*2.67}s`,'--size':`${sprite===blossom?28+i%10:12+i%17}px`} as CSSProperties;
+      return <i key={i} className="season-drift" data-blossom={sprite===blossom} style={style}/>;
     })}
   </div>;
 }
