@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {CatReaction} from './CatReaction';
 
 export function Computer(){
   return <svg viewBox="0 0 340 318" fill="none" stroke="#172f44" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -29,6 +30,7 @@ export function Computer(){
   </svg>;
 }
 
+const unknown='Unknown command. Did a cat walk across your keyboard?';
 const help='Try whoami, projects, ctf, map, play, or clear.';
 export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>void}){
   const [lines,setLines]=useState<string[]>([]);
@@ -42,12 +44,15 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
     if(cmd==='ctf')return visit('ctfs');
     if(cmd==='play')return visit('arcade');
     const result=cmd==='whoami'?'Husnain Fiaz · BSCS undergraduate · Web security and red teaming':
-      cmd==='help'||cmd==='ls'?help:'Unknown command. '+help;
+      cmd==='help'||cmd==='ls'?help:unknown;
     setLines(old=>[...old.slice(-8),'> '+cmd,result]);
   }
   return <div className="toy-terminal">
     <p>{help}</p>
-    <div role="log" aria-label="Command history">{lines.map((line,i)=><div key={i}>{line}</div>)}</div>
+    <div role="log" aria-label="Command history">{lines.map((line,i)=>
+      line===unknown&&i===lines.length-1
+        ?<div key={i} className="terminal-mistake"><CatReaction cat="explain"/>{line}</div>
+        :<div key={i}>{line}</div>)}</div>
     <form onSubmit={e=>{e.preventDefault();run(command)}}>
       <label htmlFor="toy-command">visitor &gt;</label>
       <input id="toy-command" autoComplete="off" spellCheck={false} value={command} maxLength={60} onChange={e=>setCommand(e.target.value)}/>

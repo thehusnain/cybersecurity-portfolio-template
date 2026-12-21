@@ -147,8 +147,6 @@ export function Portfolio(){
   }
   return <div className="pixel-site book-site" onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
     <link rel="preload" as="image" href="/assets/spider/jumping-spider.webp"/>
-    {['journal-cover.webp','journal-web-lab.webp','journal-linux-lab.webp','journal-ctf-crew.webp','journal/pfp-for-book-journal.jpeg'].map(file=>
-      <link key={file} rel="prefetch" as="image" href={asset('desktop/'+file)}/>)}
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground season={season} defaultWallpaper={wallpaper}/>
     {entered&&season&&(season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}

@@ -1,0 +1,8 @@
+.desk-fallback{min-height:100svh;display:grid;place-items:center;padding:24px;background:url('/assets/desktop/wallpapers/paper.svg') center/cover}
+.desk-fallback section{width:min(100%,420px);display:grid;justify-items:center;gap:22px;padding-bottom:28px;border:3px solid #182e42;border-radius:17px;box-shadow:5px 6px #182e42;overflow:hidden;background:white;text-align:center}
+.desk-fallback h1{width:100%;background:#fff1d7;border-bottom:1px solid #c8d7e2;padding:14px;font-size:clamp(18px,4vw,22px);font-weight:bold}
+.desk-fallback .cat-reaction{width:160px}
+.desk-fallback>section>img{object-fit:contain}
+.desk-fallback p{max-width:36ch;padding:0 12px;font-size:clamp(16px,5vw,18px);text-wrap:balance}
+.desk-fallback :is(a,button){color:white;background:#486f8b;padding:9px 18px;border-radius:6px}
+.desk-fallback :is(a,button):hover{background:#355369}

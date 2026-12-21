@@ -1,13 +1,30 @@
 'use client';
 import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react';
 import {CatLoader} from './CatLoader';
+import {useDeskPreference} from './desk-preferences';
+import {preloadMedia} from './preload-media';
 import {PawPrint} from 'lucide-react';
 import './splash-entry.css';
 
 const tracks=[[3,81,36],[9,79,48],[13,70,40],[20,67,76],[25,58,42],[31,56,60],[35,45,48],[65,41,55],[70,32,53],[77,30,68],[81,21,45],[88,19,56],[93,10,48]];
 
-export function SplashEntry({children}:{children:ReactNode}){
+export function SplashEntry({children,media}:{children:ReactNode;media:string[]}){
   const [open,setOpen]=useState(false);
+  const volume=Number(useDeskPreference('hf-volume','0.7'));
+  const chime=useRef<HTMLAudioElement|null>(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    preloadMedia(media,controller.signal);
+    return ()=>controller.abort();
+  },[media]);
+  function enter(){
+    const sound=chime.current;
+    if(sound&&volume>0){
+      sound.volume=Math.min(1,volume)*.65;
+      void sound.play().catch(()=>{});
+    }
+    setOpen(true);
+  }
   const entry=useRef<HTMLButtonElement>(null);
   const last=useRef({x:0,y:0,step:0});
   useEffect(()=>{
@@ -40,7 +57,8 @@ export function SplashEntry({children}:{children:ReactNode}){
   }
   return <>
     <div className="splash-underlay" inert={!open}>{children}</div>
-    {!open&&<button ref={entry} type="button" className="splash-entry" onClick={()=>setOpen(true)} onPointerMove={follow}
+    <audio ref={chime} src="/sounds/splash.mp3" preload="auto"/>
+    {!open&&<button ref={entry} type="button" className="splash-entry" onClick={enter} onPointerMove={follow}
       aria-label="Enter Husnain’s portfolio">
       <span className="splash-art" aria-hidden="true">
         <span className="cat-tracks">{tracks.map(([x,y,a],i)=><PawPrint key={i} style={{left:x+'%',top:y+'%',rotate:a+'deg',animationDelay:i*.09+'s'}}/>)}</span>

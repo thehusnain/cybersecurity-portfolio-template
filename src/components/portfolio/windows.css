@@ -53,8 +53,6 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
 .os-window .im-composer{padding:15px;border-top:1px dashed #9fbacd;gap:10px}
 .os-window .im-composer :is(input,textarea){font-size:16px}
 .os-window .im-avatar{border-radius:50%}
-.os-window .im-compose-row{grid-template-columns:1fr}
-.os-window .im-guest{display:none}
 @media(max-width:700px) {
   .os-title .desk-drag {font-size:16px;padding:0 30px 0 94px}
   .os-title .desk-drag svg {display:none}
@@ -103,6 +101,7 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
 .toy-terminal{padding:clamp(12px,3vw,25px);overflow:auto}
 .toy-terminal{background:#f5fff7;color:#25503d}
 .toy-terminal [role=log]{overflow-wrap:anywhere;white-space:pre-wrap;padding:12px 0}
+.terminal-mistake{display:flex;gap:12px;align-items:center}
 .toy-terminal form,.prompt-keys{display:flex;gap:8px;align-items:center}
 .toy-terminal input{flex:1;min-width:0;border-bottom:1px solid #5f8372}
 .toy-terminal button{border:1px solid #5685a6;border-radius:6px;background:white;padding:5px 10px}

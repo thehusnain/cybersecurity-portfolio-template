@@ -28,3 +28,5 @@ button,article{transition:background-color .65s,border-color .65s,color .4s}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+.cat-reaction{display:block;width:clamp(64px,18vw,88px);aspect-ratio:1;flex:none}
+.cat-reaction img{width:100%;height:100%;object-fit:contain;border-radius:10px}
