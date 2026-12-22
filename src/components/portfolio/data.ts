@@ -18,6 +18,7 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {category:'Training',title:'Linux Unhatched',meta:'Cisco Networking Academy · August 2026',image:'certificates/linux-unhatched.webp'},
 {category:'Training',title:'Networking Basics',meta:'Cisco Networking Academy · June 2026',image:'certificates/Networking-Basic-From-CISCO.webp'},
 {category:'Training',title:'Introduction to Cybersecurity',meta:'Cisco Networking Academy · 21 November 2025',image:'certificates/cisco-intro-to-cys.png',original:'certificates/intro-to-cys.pdf'},
+{category:'Training',title:'Certified Incident Responder - Foundation',meta:'National CERT / PKCERT · 22 December 2026',description:'Completed the online Certified Incident Responder - Foundation certification.',image:'certificates/pkcert-certified-incident-responder-foundation.webp',original:'certificates/Certificate_of_Completion.pdf'},
 {category:'Training',title:'CSDF IT Battle',meta:'Center for Cyber Security & Digital Forensics · June 2026',image:'certificates/CCSDF_Certificate_CCSDF-2026-IT-CH-190.webp'},
 {category:'Training',title:'Cyber Security Fundamentals',meta:'Secure Dev Labs · Webinar participation',image:'certificates/webinar.webp'},
 {category:'CTF certificates',...l3mon},
