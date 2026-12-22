@@ -8,7 +8,7 @@ function isEntry(value:unknown):value is Entry{
   const row=value as Record<string,unknown>;
   return (row.kind==='project'||row.kind==='achievement')&&['id','title','label','summary','description','link','stack','rank'].every(key=>typeof row[key]==='string')&&(!row.link||/^https?:\/\//i.test(String(row.link)));
 }
-const initial={projects:defaultProjects.map((p,i)=>({...p,id:'p'+i})),logging:false};
+const initial={projects:defaultProjects.map((p,i)=>({...p,id:'fallback-'+i})),logging:false};
 const Content=createContext(initial);
 export const usePortfolioContent=()=>useContext(Content);
 function fromEntries(entries:Entry[],logging:boolean){

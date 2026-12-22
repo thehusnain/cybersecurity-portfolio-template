@@ -7,9 +7,12 @@ import {certificates,ctfs,deferredPlacementCertificateTitles} from './data';
 import {WallpaperArt} from './WallpaperArt';
 import {desktopWallpapers,type DesktopWallpaper} from './desktop-wallpapers';
 import {musicTracks} from './MusicTracks';
+import {browserCountPreference} from './visit-count';
+import {saveDeskPreference,useDeskPreference} from './desk-preferences';
 import {usePortfolioContent} from './PortfolioContent';
 export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|null;wallpaper:DesktopWallpaper;onWallpaper:(value:DesktopWallpaper)=>void}){
   const {projects}=usePortfolioContent();
+  const browserCount=useDeskPreference(browserCountPreference,'off')==='on';
   const [section,setSection]=useState<'Personalize'|'Spider'|'About OS'>('Personalize');
   const spiderEnabled=useSpiderEnabled();
   return <div className="sys-settings">
@@ -38,6 +41,12 @@ export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|nul
         ['Workbench','Tools and builds in the project drawer',projects.length+' projects'],
         ['Crew','Capture-the-flag team','Fsociety pk'],
       ].map(([label,hint,value])=><div key={label}><dt>{label}<small>{hint}</small></dt><dd>{value}</dd></div>)}</dl>
+      <div className="sys-spider-control">
+        <label htmlFor="browser-count">Optional browser statistics</label>
+        <button id="browser-count" role="switch" aria-checked={browserCount} aria-describedby="browser-count-info"
+          onClick={()=>saveDeskPreference(browserCountPreference,browserCount?'off':'on')}><i aria-hidden="true"/>{browserCount?'On':'Off'}</button>
+      </div>
+      <p id="browser-count-info">On future visits, allow FingerprintJS to use browser features to count this browser once per day. The site keeps a daily code for seven days. You can turn this off anytime.</p>
       <p>Music by Kevin MacLeod · {musicTracks.map((track,i)=><span key={track.file}>{i>0?', ':''}<a href={'https://incompetech.com/music/royalty-free/index.html?isrc='+track.isrc} target="_blank" rel="noreferrer"><u>{track.title}</u></a></span>)} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a>. Audio compressed for playback.</p>
       <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"><u>Open-Meteo</u></a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a></p>
     </section>}

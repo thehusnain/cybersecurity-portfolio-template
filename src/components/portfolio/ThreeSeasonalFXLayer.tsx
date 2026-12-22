@@ -50,7 +50,7 @@ function wrap(value:number,min:number,max:number){
   return ((value-min)%span+span)%span+min;
 }
 
-export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;className?:string}){
+export function ThreeSeasonalFXLayer({season}:{season:Season}){
   const [fallback,setFallback]=useState(false);
   const targetRef=useRef<HTMLDivElement>(null);
   const currentSeason=useRef(season);
@@ -350,7 +350,7 @@ export function ThreeSeasonalFXLayer({season,className=''}:{season:Season;classN
 
   useEffect(()=>{currentSeason.current=season;syncSeason.current?.(season)},[season]);
 
-  return <div ref={targetRef} data-season={season} className={['three-seasonal-layer',className].filter(Boolean).join(' ')} aria-hidden="true">
+  return <div ref={targetRef} data-season={season} className="three-seasonal-layer" aria-hidden="true">
     {fallback&&season==='spring'&&<svg width="0" height="0">
       <filter id="spring-edges"><feComponentTransfer><feFuncA type="linear" slope="2" intercept="-.76"/></feComponentTransfer></filter>
     </svg>}

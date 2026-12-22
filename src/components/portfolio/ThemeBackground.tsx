@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- These wallpapers already ship in compressed sizes. */
 import {WallpaperArt} from './WallpaperArt';
 import type {DesktopWallpaper} from './desktop-wallpapers';
-import {THEMES} from './themes';
+import {THEMES,wallpaperSources} from './themes';
 import type {Season} from './seasonal-types';
 import './theme-background.css';
 
@@ -16,10 +16,8 @@ const webAnchors={
 export function ThemeBackground({season,defaultWallpaper}:{season:Season|null;defaultWallpaper:DesktopWallpaper}){
   const scene=season??'default';
   const photo=season?THEMES[season].background:null;
-  const base=photo?.slice(0,-'.webp'.length);
-  const srcSet=photo?`${base}-1280.webp 1280w, ${photo} 1920w, ${base}-4k.webp 3840w`:undefined;
   return <div className="season-background" data-season={season??undefined} aria-hidden="true">
-    {photo?<img className="desktop-wallpaper" src={photo} srcSet={srcSet} sizes="100vw" fetchPriority="high" alt=""/>:
+    {photo?<img className="desktop-wallpaper" src={photo} srcSet={wallpaperSources(photo)} sizes="100vw" fetchPriority="high" alt=""/>:
       <WallpaperArt wallpaper={defaultWallpaper}/>}
     {webAnchors[scene].map(([x,y],index)=><span key={index} className="wallpaper-web-anchor" data-web-anchor style={{left:`${x}%`,top:`${y}%`}}/>)}
   </div>;

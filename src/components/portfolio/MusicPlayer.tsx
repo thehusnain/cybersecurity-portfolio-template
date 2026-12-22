@@ -49,12 +49,6 @@ export function MusicPlayer({volume,ref}:{volume:number;ref:Ref<MusicControls>})
   const getAnchor=useCallback(()=>triggerRef.current,[]);
   useAnchoredPopover(open,getAnchor,panelRef);
   useEffect(()=>{
-    if(open&&audio.current&&!audio.current.getAttribute('src')){
-      audio.current.src='/musics/'+track.file+'.mp3';
-      audio.current.load();
-    }
-  },[open,track.file]);
-  useEffect(()=>{
     if(!open)return;
     const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false)};
     const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);triggerRef.current?.focus()}};
@@ -79,7 +73,8 @@ export function MusicPlayer({volume,ref}:{volume:number;ref:Ref<MusicControls>})
   }));
   return <>
     <audio ref={seasonalAudio} data-portfolio-music="theme" preload="none" loop/>
-    <audio ref={audio} data-portfolio-music="record" preload="metadata" onPlaying={()=>{setPlaying(true);setError('')}} onPause={()=>setPlaying(false)}
+    {/* Only seed the first track. The play handler owns subsequent source changes. */}
+    <audio ref={audio} data-portfolio-music="record" src={'/musics/'+musicTracks[0].file+'.mp3'} preload="metadata" onPlaying={()=>{setPlaying(true);setError('')}} onPause={()=>setPlaying(false)}
       onEnded={()=>play(index+1)} onError={()=>{setPlaying(false);setError('This track could not load. Try another track.')}}
       onTimeUpdate={e=>setElapsed(e.currentTarget.currentTime)}
       onDurationChange={e=>setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0)}/>

@@ -34,12 +34,12 @@ export function useDesktopSounds(volume:number){
   const previousVolume=useRef(volume);
 
   useEffect(()=>{
-    const button=new Howl({preload:false,src:['/sounds/click.wav']});
-    const board=new Howl({preload:false,src:['/sounds/key-bank.wav'],sprite:sprites});
-    const phrase=new Howl({preload:false,src:['/sounds/keyboard-phrase.wav']});
-    const scuttle=new Howl({preload:false,src:['/sounds/spider-pounce.wav']});
-    const paper=new Howl({preload:false,src:['/sounds/page-flip-new.wav']});
-    const sent=new Howl({preload:false,src:['/sounds/message-send.mp3']});
+    const button=new Howl({src:['/sounds/click.wav']});
+    const board=new Howl({src:['/sounds/key-bank.wav'],sprite:sprites});
+    const phrase=new Howl({src:['/sounds/keyboard-phrase.wav']});
+    const scuttle=new Howl({src:['/sounds/spider-pounce.wav']});
+    const paper=new Howl({src:['/sounds/page-flip-new.wav']});
+    const sent=new Howl({src:['/sounds/message-send.mp3']});
     spider.current=scuttle;
     click.current=button;
     keyboard.current=board;

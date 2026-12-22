@@ -4,6 +4,7 @@ import {useDeskPreference,saveDeskPreference} from './desk-preferences';
 import {saveWallpaper,useDesktopWallpaper,type DesktopWallpaper} from './desktop-wallpapers';
 import {Activity,useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
+import {loadApp} from './preload-media';
 import {FaFilePdf,FaGithub,FaLinkedin} from 'react-icons/fa';
 import {FcLinux} from 'react-icons/fc';
 import {InkIcon} from './Drawings';
@@ -39,16 +40,16 @@ import './windows.css';
 import './terminal.css';
 import './learning-apps.css';
 
-const Attacks=dynamic(()=>import('./Attacks').then(module=>module.Attacks),{loading:()=> <CatLoader label="Opening Attacks"/>});
-const ModelLab=dynamic(()=>import('./ModelLab').then(module=>module.ModelLab),{loading:()=> <CatLoader label="Opening AI Studio"/>});
-const ThreatMap=dynamic(()=>import('./ThreatMap').then(module=>module.ThreatMap),{
+const Attacks=dynamic(loadApp.attacks,{loading:()=> <CatLoader label="Opening Attacks"/>});
+const ModelLab=dynamic(loadApp.model,{loading:()=> <CatLoader label="Opening AI Studio"/>});
+const ThreatMap=dynamic(loadApp.map,{
   ssr:false,loading:()=> <CatLoader label="Loading threat map"/>
 });
-const TraceBrowser=dynamic(()=>import('./TraceBrowser').then(module=>module.TraceBrowser),{ssr:false});
-const SystemSettings=dynamic(()=>import('./SystemSettings').then(module=>module.SystemSettings),{ssr:false});
-const MessageCipher=dynamic(()=>import('./MessageCipher').then(module=>module.MessageCipher),{ssr:false});
-const ThreeSeasonalFXLayer=dynamic(()=>import('./ThreeSeasonalFXLayer').then(module=>module.ThreeSeasonalFXLayer),{ssr:false});
-const WinterSnowWorkerLayer=dynamic(()=>import('./WinterSnowWorkerLayer').then(module=>module.WinterSnowWorkerLayer),{ssr:false});
+const TraceBrowser=dynamic(loadApp.browser,{ssr:false});
+const SystemSettings=dynamic(loadApp.settings,{ssr:false});
+const MessageCipher=dynamic(loadApp.cipher,{ssr:false});
+const ThreeSeasonalFXLayer=dynamic(loadApp.seasons,{ssr:false});
+const WinterSnowWorkerLayer=dynamic(loadApp.winter,{ssr:false});
 
 const folders=[['about','About Me'],['certifications','Certificates'],['ctfs','CTF Logbook'],['projects','Projects'],['internships','Internships'],['contact','Messages']] as const;
 const shortcuts=[
@@ -64,7 +65,7 @@ function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:Ap
   return <main id="main" className="book-desktop" tabIndex={-1}>
     <nav className="desktop-shortcuts" aria-label="Applications">
       {shortcuts.map(([id,title],i)=><button key={id} data-opening-sound data-launch={id} data-minimized={minimized.includes(id)}
-          style={{animationDelay:i*.09+'s'}} onClick={()=>launch(id)}>
+          style={{animationDelay:(i%2)*.025+Math.floor(i/2)*.03+'s'}} onClick={()=>launch(id)}>
         <span className="shortcut-art"><InkIcon name={id}/></span>
         <span className="rooftop">{title}</span>
       </button>)}

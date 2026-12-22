@@ -1,41 +1,27 @@
 import type {Season} from './seasonal-types';
 
-type Intensity='minimal'|'subtle'|'moderate'|'bold';
-type SeasonVariant={
-  winter:'light'|'holiday'|'blizzard';
-  spring:'sakura'|'softPetals'|'pollen';
-  summer:'heatHaze'|'sunDust'|'fireflies';
-  autumn:'maple'|'dryLeaves'|'windy';
-};
-
-type ThemeEffect<S extends Season>=
-  {variant:SeasonVariant[S];intensity:Intensity;mobileVariant:SeasonVariant[S];mobileIntensity:Intensity;alternativeVariant?:SeasonVariant[S]};
-type Theme<S extends Season>={
-  label:string;background:string;accent:string;muted:string;ink:string;halo:string;wash:string;effect:ThemeEffect<S>
+type Theme={
+  label:string;background:string;accent:string;muted:string;ink:string;halo:string;wash:string
 };
 
 export const THEMES={
   spring:{
     label:'Spring',background:'/assets/desktop/wallpapers/realistic/spring-photo.webp',accent:'#26766e',muted:'#614f5b',ink:'#231c26',halo:'#fffaf5',wash:'#e0f4f2',
-    effect:{variant:'sakura',intensity:'subtle',mobileVariant:'sakura',mobileIntensity:'minimal',alternativeVariant:'softPetals'}
   },
   summer:{
     label:'Summer',background:'/assets/desktop/wallpapers/realistic/summer-photo.webp',accent:'#3d6f45',muted:'#4a5b4a',ink:'#1b2921',halo:'#fffaf0',wash:'#f1ebd5',
-    effect:{variant:'fireflies',intensity:'minimal',mobileVariant:'fireflies',mobileIntensity:'minimal',alternativeVariant:'sunDust'}
   },
   autumn:{
     label:'Autumn',background:'/assets/desktop/wallpapers/realistic/autumn-photo.webp',accent:'#9b5c34',muted:'#5e4d43',ink:'#261d19',halo:'#fff8ec',wash:'#f4e5d5',
-    effect:{variant:'dryLeaves',intensity:'moderate',mobileVariant:'dryLeaves',mobileIntensity:'subtle',alternativeVariant:'maple'}
   },
   winter:{
     label:'Winter',background:'/assets/desktop/wallpapers/realistic/winter-photo.webp',accent:'#41697f',muted:'#47596a',ink:'#293745',halo:'#f7fcff',wash:'#e5eef0',
-    effect:{variant:'holiday',intensity:'moderate',mobileVariant:'light',mobileIntensity:'subtle',alternativeVariant:'blizzard'}
   }
-} satisfies {[S in Season]:Theme<S>};
+} satisfies Record<Season,Theme>;
 
-export function themeEffectOptions(season:Season,mobile=false){
-  const effect=THEMES[season].effect;
-  return mobile?{variant:effect.mobileVariant,intensity:effect.mobileIntensity}:{variant:effect.variant,intensity:effect.intensity};
+export function wallpaperSources(photo:string){
+  const base=photo.slice(0,-'.webp'.length);
+  return `${base}-1280.webp 1280w, ${photo} 1920w, ${base}-4k.webp 3840w`;
 }
 
 export function applySeasonTheme(season:Season|null){
@@ -49,7 +35,6 @@ export function applySeasonTheme(season:Season|null){
   }
   const theme=THEMES[season];
   delete root.dataset.deskPaper;
-  delete root.dataset.paperTone;
   root.style.removeProperty('--system-wallpaper');
   delete root.dataset.paperTone;
   root.dataset.season=season;

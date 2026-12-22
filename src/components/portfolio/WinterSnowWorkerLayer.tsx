@@ -4,7 +4,7 @@ import {useEffect,useRef} from 'react';
 import type {Season} from './seasonal-types';
 
 type Ledge={x:number;y:number;width:number;height:number;surface:Float32Array;drift:Float32Array;cap:number};
-const ledgeSelector='.desktop-shortcuts .ink-icon,.desktop-shortcuts .rooftop,.computer>svg,.utilities .ink-icon,.effects-test-sample-copy h2';
+const ledgeSelector='.desktop-shortcuts .ink-icon,.desktop-shortcuts .rooftop,.computer>svg,.utilities .ink-icon';
 
 // Project the actual inline artwork into viewport coordinates, including the
 // rotation of the computer and each hanging shortcut. Ignore decorative silk.
@@ -89,7 +89,7 @@ function copyLedges(el:Element,box:DOMRect){
   });
 }
 
-export function WinterSnowWorkerLayer({season,className=''}:{season:Season;className?:string}){
+export function WinterSnowWorkerLayer({season}:{season:Season}){
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const canvas=ref.current;
@@ -247,5 +247,5 @@ export function WinterSnowWorkerLayer({season,className=''}:{season:Season;class
       document.removeEventListener('visibilitychange',sync);
     };
   },[season]);
-  return <div className={`winter-snow-layer ${className}`} aria-hidden="true"><canvas ref={ref}/></div>;
+  return <div className="winter-snow-layer" aria-hidden="true"><canvas ref={ref}/></div>;
 }

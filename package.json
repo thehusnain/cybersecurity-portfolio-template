@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate --config tooling/sites/drizzle.config.ts"
   },
   "dependencies": {
+    "@fingerprintjs/fingerprintjs": "5.3.0",
     "@types/howler": "2.2.12",
     "@types/three": "^0.186.0",
     "class-variance-authority": "0.7.1",

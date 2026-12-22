@@ -106,11 +106,6 @@ export const projects=[
   description:'This interactive Streamlit app models pending orders with a queue and keeps recent orders in a stack, making both data structures visible through the order workflow.',
   stack:['Python','Streamlit'], github:'https://github.com/thehusnain/E-Commerce-Processing-System'
 },
-{
-  title:'IP Tracker Backend', type:'Visitor analytics', short:'A FastAPI service for recording and reviewing page visits.',
-  description:'The service stores visit records in a local JSON file, hashes IP addresses for visitor identification and rate-limits requests per IP. It can look up approximate locations for public addresses.',
-  stack:['FastAPI','JSON'], github:'https://github.com/thehusnain/ip-tracker-backend'
-},
 {title:'WebRekon',type:'Reconnaissance',short:'A clearer starting point for web reconnaissance.',description:'A Linux CLI assistant for CTF web reconnaissance. It collects evidence, explains notable findings, keeps investigation notes, and turns the work into a Markdown report.',stack:['Python','Rich','Nmap','FFUF','WhatWeb'],github:'https://github.com/thehusnain/WebRekon'},
 {title:'VulnSpectra',type:'Web security',short:'Website security checks, with findings I can understand.',description:'A web security framework for authorised testing. It runs security tools, keeps the raw evidence, and adds AI explanations and remediation guidance to verified findings.',stack:['React','TypeScript','Express','MongoDB'],github:'https://github.com/thehusnain/vuln-spectra'}];
 export const internships=[

@@ -3,20 +3,12 @@ import {PortfolioContent} from '@/components/portfolio/PortfolioContent';
 import {Portfolio} from '@/components/portfolio/portfolio';
 import {SplashEntry} from '@/components/portfolio/SplashEntry';
 
-function priority(url:string){
-  if(url.includes('/cursors/'))return -1;
-  if(url.includes('/cats/'))return 0;
-  if(url.includes('/journal'))return 1;
-  if(url.endsWith('-4k.webp')||url.endsWith('.png'))return 3;
-  return 2;
-}
+// Warm the displayed previews, leaving full-size document downloads on demand.
+const media=readdirSync('public/assets',{recursive:true,encoding:'utf8'})
+  .map(file=>'/assets/'+file.replaceAll('\\','/'))
+  .filter(url=>/\.(webp|avif|jpe?g|png|svg|gif|mp4|webm|mov)$/i.test(url))
+  .filter(url=>!/(firefly-|operator-pass|loading-cat|\/wallpapers\/|\/(ctfs|achievements)\/.*\.png$)/.test(url));
 
-export default function Home() {
-  // Refresh the preload list on dev requests and at build time for production.
-  const media=readdirSync('public/assets',{recursive:true,encoding:'utf8'})
-    .filter(file=>/\.(?:webp|avif|jpe?g|png|svg|gif|mp4|webm|mov)$/i.test(file))
-    .filter(file=>!/(?:firefly-(?:working|still)|operator-pass)\.png$/.test(file))
-    .map(file=>'/assets/'+file.replaceAll('\\','/'))
-    .sort((a,b)=>priority(a)-priority(b));
+export default function Home(){
   return <PortfolioContent><SplashEntry media={media}><Portfolio /></SplashEntry></PortfolioContent>;
 }
