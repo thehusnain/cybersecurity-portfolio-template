@@ -9,20 +9,24 @@ import {CatReaction,catFolder,ownerAvatar,type Reaction} from './CatReaction';
 import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 
-type Receipt='dance'|'corrected'|'retry'|'sent';
-type SentNote={body:string;sender:string;time:Date;receipt:Receipt};
 const replies={
-  dance:'Got it! One victory dance, then I’ll get back to you.',
-  corrected:'That did it! Two paws up. Your message made it through.',
-  retry:'Back in business! Your message landed safely.',
-  sent:'Got your follow-up. Thanks!'
-};
+  dance:{cat:'dance',text:'Thanks for reaching out! Your message is in my inbox.'},
+  corrected:{cat:'victory',text:'Thanks! I received your message.'},
+  retry:{cat:'victory',text:'Your message went through. Thanks for trying again!'},
+  sent:{cat:null,text:'Thanks! I got your follow-up.'}
+} satisfies Record<string,{cat:Reaction|null;text:string}>;
+type Receipt=keyof typeof replies;
+type SentNote={body:string;sender:string;time:Date;receipt:Receipt};
+function ReceiptMessage({receipt}:{receipt:Receipt}){
+  const {cat,text}=replies[receipt];
+  return <p className="im-receipt">{cat&&<CatReaction cat={cat}/>}<span>{text}</span></p>;
+}
 type Field='name'|'email'|'message';
 type Feedback={cat:Reaction;text:string;field?:Field};
-const deliveryError:Feedback={cat:'fight',text:'Still fighting the Wi-Fi. I can’t confirm delivery. Your draft is here if you want to retry.'};
+const deliveryError:Feedback={cat:'fight',text:'Delivery couldn’t be confirmed. Your draft is still here. Please try again.'};
 const time=(date:Date)=>date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function Avatar({guest=false}:{guest?:boolean}){
-  return <span className="im-avatar" aria-hidden="true"><Image src={guest?catFolder+'visitor.webp':ownerAvatar} width={48} height={48} alt="" unoptimized/></span>;
+  return <span className="im-avatar" aria-hidden="true"><Image src={guest?catFolder+'user-message-pfp.jpeg':ownerAvatar} width={48} height={48} alt="" unoptimized/></span>;
 }
 
 type StartGreeting=()=>void|(()=>void);
@@ -58,12 +62,12 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
       setError({field,cat,text});
       (form.elements.namedItem(field) as HTMLElement).focus();
     }
-    if(!name.trim())return flag('name','stare','I can’t call you “pspsps” forever. Add your name.');
-    if(!email.trim())return flag('email','stare','Where should I send the reply? Leave an email address.');
+    if(!name.trim())return flag('name','stare','Please enter your name.');
+    if(!email.trim())return flag('email','stare','Please add an email address so I can reply.');
     if(!emailInput.validity.valid||!isReplyEmail(email.trim())){
-      return flag('email','explain','My reply needs a real inbox. Check your address and skip the example domains.');
+      return flag('email','watch','Enter a valid email address where I can reach you.');
     }
-    if(!body)return flag('message','stare','I see the envelope. Did you forget to put a message in it?');
+    if(!body)return flag('message','stare','Please write a message before sending.');
     sending.current=true;setBusy(true);setError(null);
     try{
       const content=JSON.stringify([name.trim(),email.trim(),body]);
@@ -73,10 +77,10 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
         recovery.current=response.status===400?'corrected':'retry';
         const problem:unknown=response.status===400?await response.json().catch(()=>null):null;
         if(problem&&typeof problem==='object'&&'error' in problem&&problem.error==='invalid_email'){
-          return flag('email','explain','My reply can’t reach that domain. Check the part after the @.');
+          return flag('email','watch','Please check the part of your email address after the @.');
         }
-        if(response.status===429)setError({cat:'stare',text:'Even my paws need a break. Try sending again in a minute.'});
-        else if(response.status===400)setError({cat:'explain',text:'The inbox sent this one back. Check your name, email and message.'});
+        if(response.status===429)setError({cat:'stare',text:'Too many messages. Please try again in a minute.'});
+        else if(response.status===400)setError({cat:'watch',text:'Please check your name, email address and message.'});
         else setError(deliveryError);
         return;
       }
@@ -101,12 +105,8 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
     <div className="im-thread" ref={history} role="log" aria-label="Message history">
       <div className="im-row"><Avatar/><div><small>Husnain Fiaz · {time(opened)}</small>{typing?<span className="im-dots" role="img" aria-label="Typing"><i/><i/><i/></span>:<p>Hey! 👋 Drop me a message!</p>}</div></div>
       {notes.map((note,i)=><div className="im-message-pair" key={i}>
-        <div className="im-row outgoing"><div><small>{note.sender} · {time(note.time)} · Delivered to inbox</small><p>{note.body}</p></div><Avatar guest/></div>
-        <div className="im-row"><Avatar/><div><small>Husnain Fiaz · {time(note.time)}</small><p className="im-receipt">
-          {note.receipt==='dance'&&<CatReaction cat="dance"/>}
-          {(note.receipt==='corrected'||note.receipt==='retry')&&<Image className="im-thumbs" src={catFolder+(note.receipt==='corrected'?'host.jpeg':'guest.jpeg')} width={88} height={88} alt="Cat giving a thumbs-up" unoptimized/>}
-          <span>{replies[note.receipt]}</span>
-        </p></div></div>
+        <div className="im-row outgoing"><div><small>{note.sender} · {time(note.time)} · Delivered</small><p>{note.body}</p></div><Avatar guest/></div>
+        <div className="im-row"><Avatar/><div><small>Husnain Fiaz · {time(note.time)}</small><ReceiptMessage receipt={note.receipt}/></div></div>
       </div>)}
     </div>
     <form className="im-composer" noValidate onSubmit={send} onChange={event=>{

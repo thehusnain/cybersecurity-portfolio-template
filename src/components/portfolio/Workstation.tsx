@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import {FcLinux} from 'react-icons/fc';
-import {CatReaction} from './CatReaction';
+import {CatReaction,catFolder} from './CatReaction';
 
 export function LinuxLauncher(){
   return <svg viewBox="0 0 340 308" stroke="#172f44" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true">
@@ -29,12 +29,12 @@ export function LinuxLauncher(){
 }
 
 const about='Husnain Fiaz · BSCS undergraduate · Web security and red teaming';
-const unknown='Command not found. Did a cat walk across your keyboard? Try help.';
+const unknown='Command not found. Type help to see available commands.';
 const shortcuts=['help','whoami','projects','ctf','map','play','meow','clear'];
 const commands=[...shortcuts,'ls','pwd','uname','cat about.txt','echo','history','neofetch'];
-const meows=['A flawless command. Take a victory lap.','I was told there would be tuna.','You called? I was debugging the mouse.'];
+const meows=['A flawless command. Take a victory lap.','You have my full attention. For now.','You called? I was debugging the mouse.'];
 const help='Explore   whoami  projects  ctf  map  play  meow  neofetch\nShell     ls  pwd  cat about.txt  uname  echo  history  clear\nUse ↑ and ↓ for history, or Tab to finish a command.';
-type Entry={command:string;output:string};
+type Entry={command:string;output:string;reaction?:'watch'|'repeat'|'dance'};
 
 export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>void}){
   const [ready,setReady]=useState(false);
@@ -74,10 +74,11 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
     if(cmd==='projects'||cmd==='map')return visit(cmd);
     if(cmd==='ctf')return visit('ctfs');
     if(cmd==='play')return visit('arcade');
-    let output=unknown;
+    let output:string;
+    let reaction:Entry['reaction'];
     switch(cmd){
       case 'neofetch':setShowInfo(true);setLines([]);return;
-      case 'meow':output=meows[(history.current.filter(c=>c.toLowerCase()==='meow').length-1)%meows.length];break;
+      case 'meow':reaction='dance';output=meows[(history.current.filter(c=>c.toLowerCase()==='meow').length-1)%meows.length];break;
       case 'help':output=help;break;
       case 'whoami':case 'cat about.txt':output=about;break;
       case 'ls':output='about.txt   projects/   ctf/   map/   play/';break;
@@ -85,9 +86,19 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
       case 'uname':case 'uname -a':output='Linux · Husnain’s portfolio shell (simulation)';break;
       case 'history':output=history.current.map((line,i)=>`${i+1}  ${line}`).join('\n');break;
       case 'echo':output='';break;
-      default:if(cmd.startsWith('echo '))output=text.slice(5);
+      default:
+        if(cmd.startsWith('echo '))output=text.slice(5);
+        else{
+          // History already contains this attempt. Only tease a repeated command.
+          const repeated=history.current.at(-2)?.toLowerCase()===cmd;
+          const thirdAttempt=repeated&&history.current.at(-3)?.toLowerCase()===cmd;
+          reaction=thirdAttempt?'repeat':'watch';
+          const suggestion=commands.find(item=>item.startsWith(cmd));
+          output=suggestion?'Did you mean '+suggestion+'? Press Tab to complete a command.':
+            repeated?'Still no match. Type help or choose a shortcut below.':unknown;
+        }
     }
-    setLines(old=>[...old.slice(-29),{command:text,output}]);
+    setLines(old=>[...old.slice(-29),{command:text,output,reaction}]);
   }
 
   return <div className="toy-terminal">
@@ -112,11 +123,16 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
           </div>
         </div>}
         <div role="log" aria-label="Command history">
-          {lines.map(({command,output},i)=><div key={i} className="shell-line">
+          {lines.map(({command,output,reaction},i)=><div key={i} className="shell-line">
             <div><strong>$ </strong>{command}</div>
-            {(output===unknown||command.toLowerCase()==='meow')&&i===lines.length-1
-              ?<div className="terminal-mistake"><CatReaction cat={output===unknown?'explain':'dance'}/>{output}</div>
-              :<div>{output}</div>}
+            {reaction&&i===lines.length-1?
+              <div className="terminal-mistake">
+                {reaction==='repeat'?
+                  <Image className="shell-hint-cat" src={catFolder+'dropped-this.jpeg'} width={736} height={801}
+                    alt="A cat offering a brain and saying “Hey, you dropped this.”" unoptimized loading="eager"/>:
+                  <CatReaction cat={reaction}/>}
+                <span>{output}</span>
+              </div>:<div>{output}</div>}
           </div>)}
         </div>
         <form onSubmit={e=>{e.preventDefault();run(command)}}>

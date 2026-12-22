@@ -8,6 +8,8 @@ const tips=[
   ['about','About Me','Open the journal, peel the tape, and turn the pages.'],
   ['web','Search','Try “Activate gravity” to drop the search page.'],
   ['arcade','Web Weaver','Trace each strand once to finish a web.'],
+  ['attacks','Attacks','Compare normal requests, attack payloads and defenses.'],
+  ['model','AI Studio','Teach a model to predict a cat’s next move.'],
   ['map','Threat Map','Explore reported cyberattacks by country.'],
   ['settings','Settings','Pick a wallpaper, hide the spider, or clear its threads.'],
 ] as const;

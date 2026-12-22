@@ -13,11 +13,11 @@
 .silk{pointer-events:none;position:absolute;top:0;right:0;color:#3c5c74}
 .desktop-shortcuts {
   position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start;
-  gap:clamp(12px,3.2dvh,42px) 6px;
+  gap:clamp(8px,2dvh,32px) 6px;
 }
 .desktop-shortcuts button{display:grid;justify-items:center;position:relative;gap:5px;line-height:1.3;font-weight:700;font-size:clamp(16px,1.13vw,19px)}
 .shortcut-art{position:relative}
-.desktop-shortcuts .ink-icon{width:clamp(48px,min(5.1vw,8.65dvh),84px);filter:drop-shadow(1px 3px 0 #182e4224);transform-origin:50% 65%;transition:rotate .22s,scale .22s}
+.desktop-shortcuts .ink-icon{width:clamp(48px,min(5.1vw,7.4dvh),84px);filter:drop-shadow(1px 3px 0 #182e4224);transform-origin:50% 65%;transition:rotate .22s,scale .22s}
 .desktop-shortcuts button:nth-child(even) .ink-icon{rotate:-4deg}
 .desktop-shortcuts button:nth-child(odd) .ink-icon{rotate:3deg}
 .shortcut-art::before,.shortcut-art::after{
@@ -92,7 +92,7 @@
   .desk-links{margin-top:12px;gap:15px}
   .computer{position:absolute;right:3vw;top:clamp(136px,23vw,170px);width:min(24vw,120px)}
   .computer>span{font-size:12px;top:91%}
-  .desktop-shortcuts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 0;align-self:center}
+  .desktop-shortcuts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,2dvh,22px) 0;align-self:center}
   .desktop-shortcuts .ink-icon{width:clamp(46px,12vw,62px)}
   .desktop-shortcuts button{font-size:clamp(13px,3.7vw,16px)}
   .utilities{gap:2px}
@@ -101,6 +101,11 @@
   .book-site.pixel-site .desk-toolbar :is(.tray-icon,.tray-clock){min-width:34px;min-height:40px;padding:3px;font-size:14px}
   .bar-date{display:none}
   .utilities>button,.music-launch{width:36px}
+}
+@media(max-width:760px) and (max-height:740px){
+  .book-desktop{row-gap:14px}
+  .desktop-shortcuts .ink-icon{width:clamp(34px,6.2dvh,46px)}
+  .desktop-shortcuts button{gap:2px}
 }
 @media(max-width:385px){
   .book-site.pixel-site .desk-toolbar{flex-wrap:wrap;gap:12px}

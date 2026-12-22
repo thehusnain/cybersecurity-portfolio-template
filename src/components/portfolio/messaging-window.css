@@ -30,7 +30,6 @@
 .im-row small{overflow-wrap:anywhere}
 @media(max-width:480px){
   .im-compose-row .im-avatar{width:34px;height:34px}
-  .im-row .im-receipt{flex-direction:column;align-items:flex-start}
 }
 .book-index{padding:16px;background:#f4ebdf;margin-top:10px}.book-index nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin:10px 0 16px}.book-index nav button{display:flex;align-items:center;gap:6px;text-align:left;color:#3c5c74;background:#dce6ed;padding:5px}.book-index nav img{width:24px}.book-index>a{color:#3b5b72;text-decoration:underline}.book-index .social-set{display:flex;flex-wrap:wrap;gap:12px}.book-index .social-set a,.book-index .social-set button{color:#3e5f77;font-size:13px}
 @media(max-width:480px){.im-window[data-slot=dialog-content]{padding:10px;width:94vw;height:min(565px,85dvh);max-height:85dvh;border-width:3px}.im-title[data-slot=dialog-title]{font-size:18px}.im-row>div{max-width:calc(100% - 50px)}.im-thread{padding-top:19px}.im-identity{gap:8px}}
@@ -39,4 +38,5 @@
 .im-dots i:nth-child(2){animation-delay:.12s}.im-dots i:nth-child(3){animation-delay:.24s}
 @keyframes im-dot-bounce{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-4px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.im-dots i{animation:none}}
-.im-thumbs{flex:none;width:clamp(64px,18vw,88px);aspect-ratio:1;object-fit:cover;border-radius:10px}
+.im-receipt .cat-reaction{width:clamp(48px,14vw,64px)}
+.im-receipt span{min-width:0}

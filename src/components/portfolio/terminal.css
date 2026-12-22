@@ -7,11 +7,11 @@
 .toy-terminal button{border:1px solid #b3cbdc;border-radius:6px;background:#fff;padding:5px 10px}
 .toy-terminal button:is(:hover,:focus-visible){box-shadow:2px 2px #182e42;background:#e3f3ef;outline-color:#276a68}
 .linux-welcome:focus-visible{outline:none}
-.linux-welcome{position:absolute;inset:0;display:grid;place-items:center;outline:none;overflow:hidden;background:#fffdf7}
-.linux-welcome::before,.linux-welcome::after{content:'';position:absolute;inset:0 0 auto;height:9%;background:#182e42;z-index:1}
+.linux-welcome{position:absolute;inset:0;display:grid;place-items:center;outline:none;overflow:hidden;background:#f3f8fb}
+.linux-welcome::before,.linux-welcome::after{content:'';position:absolute;inset:0 0 auto;height:0;background:#182e42;z-index:1}
 .linux-welcome::after{inset:auto 0 0}
 .shell-scene{display:flex;align-items:center;gap:clamp(15px,3vw,28px);padding:0 12px}
-.shell-scene img{width:clamp(92px,22vw,151px);height:auto;max-height:38dvh;object-fit:cover;transform:rotate(-4deg);border:4px solid white;border-radius:9px;box-shadow:0 0 0 2px #203b50,4px 6px #bfd3dc}
+.shell-scene img{width:clamp(100px,27vw,200px);height:auto;max-height:38dvh;object-fit:cover;transform:rotate(-4deg);border:4px solid white;border-radius:9px;box-shadow:0 0 0 2px #203b50,4px 6px #bfd3dc}
 .linux-welcome h2{color:#1a465c;font-size:clamp(19px,3.6vw,25px);line-height:1.28;margin-bottom:12px}
 .linux-welcome p{font-size:clamp(16px,2.8vw,20px)}
 .linux-welcome p:last-child{color:#146450;font-weight:700}
@@ -25,6 +25,8 @@
 .shell-line{margin:0 0 10px}
 .shell-line>div:first-child{color:#325e8a;font-weight:700}
 .terminal-mistake{display:flex;gap:12px;align-items:center}
+.shell-hint-cat{--size:clamp(128px,24vw,174px);width:var(--size);height:auto;object-fit:contain;flex:none;margin-block:calc(-.22 * var(--size)) calc(-.12 * var(--size));mix-blend-mode:multiply}
+.terminal-mistake span{min-width:0}
 .toy-terminal form,.prompt-keys{display:flex;gap:8px;align-items:center}
 .toy-terminal form{padding-top:5px}
 .shell-prompt{flex:1;display:grid;min-width:0;border-bottom:1px solid #94a9bc}
@@ -43,12 +45,13 @@
   .shell-scene p:last-child{animation-delay:2.28s}
   .shell-info,.shell-line:last-child,.shell-scroll,.prompt-keys{animation:shell-arrive .32s ease-out both}
 }
-@keyframes shell-curtain{0%,98%,100%{height:51%}17%,85%{height:9%}}
+@keyframes shell-curtain{0%,98%,100%{height:51%}17%,85%{height:0}}
 @keyframes shell-opener{0%{opacity:0;transform:scale(.87)}20%{opacity:1}85%{transform:scale(1.025);opacity:1}100%{opacity:0;transform:scale(1.07)}}
 @keyframes shell-reveal{from{opacity:0;transform:translateY(9px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
 @keyframes shell-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:520px){
   .shell-scene{flex-direction:column;text-align:center}
+  .shell-scene img{width:min(142px,36vw);max-height:28dvh}
   .shell-scene h2{margin-bottom:4px}
   .toy-terminal label span{display:none}
   .prompt-keys{gap:6px;padding:9px 12px}

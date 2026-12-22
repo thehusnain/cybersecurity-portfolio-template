@@ -79,7 +79,7 @@ async function transform(value:string,algorithm:Algorithm,mode:Mode,passphrase:s
 const actionName=(algorithm:Algorithm,mode:Mode)=>algorithm==='base64'?(mode==='encrypt'?'Encode':'Decode'):(mode==='encrypt'?'Encrypt':'Decrypt');
 
 const dispatches=[
-  'THE RED DOT IS A DECOY. FOLLOW THE TUNA.',
+  'THE RED DOT IS A DECOY. FOLLOW THE PAW PRINTS.',
   'I WALKED ON THE KEYBOARD. YOU ARE WELCOME.',
   'THE DOG KNOWS TOO MUCH. MOVE THE BISCUITS.',
   'MEET ME AT THE FRIDGE. BRING A CAN OPENER.',
@@ -206,7 +206,7 @@ export function MessageCipher(){
         {busy?<span className="cipher-spinner"/>:delivered?<Mail size={17}/>:<WandSparkles size={17}/>}
         <span>{busy?'Working…':delivered?'Next note':`${action} message`}</span>
       </button>
-      <span className="cipher-feedback" data-state={feedback?.kind??'hint'} role="status" aria-live="polite">{feedback?<><CatReaction cat={feedback.kind==='error'?'stare':delivered?'dance':'explain'}/>{delivered&&feedback.text!=='Result copied to clipboard.'?'Special delivery! The cat requests payment in tuna.':feedback.text}</>:<><LockKeyhole size={15}/>Your text and passphrase stay in this browser.</>}</span>
+      <span className="cipher-feedback" data-state={feedback?.kind??'hint'} role="status" aria-live="polite">{feedback?<><CatReaction cat={feedback.kind==='error'?'stare':'dance'}/>{delivered&&feedback.text!=='Result copied to clipboard.'?'Message delivered!':feedback.text}</>:<><LockKeyhole size={15}/>Your text and passphrase stay in this browser.</>}</span>
     </div>
   </section>;
 }

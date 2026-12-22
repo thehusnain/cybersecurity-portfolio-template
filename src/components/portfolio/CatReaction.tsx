@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-export type Reaction='stare'|'dance'|'explain'|'fight';
+export type Reaction='stare'|'dance'|'watch'|'fight'|'victory';
 export const catFolder='/assets/desktop/cats/';
 
 export const ownerAvatar=catFolder+'messaging-pfp.jpeg';

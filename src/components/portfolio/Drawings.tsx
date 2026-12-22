@@ -50,6 +50,22 @@ const drawings={
     <path fill={honey} d="M31 42L15 58L6 57L5 49L11 44L17 46L16 39L24 32C17 10 42 0 54 13C68 28 52 50 31 42Z"/>
     <circle cx="44" cy="22" r="6" fill={cream}/><path d="M14 51L30 35M30 23q1-7 7-9"/>
   </>,
+  attacks:<>
+    <path fill={cream} d="M6 12Q17 14 30 5Q40 13 54 12V29Q52 48 30 59Q6 47 6 27Z"/>
+    <path fill="#ff957d" d="M12 18Q21 18 30 12Q38 18 48 18V29Q46 45 30 52Q14 44 12 29Z"/>
+    <path fill={honey} d="M30 19L20 34H28L25 44L39 28H31L35 19Z"/>
+    <circle fill={blue} cx="47" cy="43" r="12"/><path d="M56 52L61 58" strokeWidth="5"/>
+    <path d="M40 43Q40 38 45 37" stroke={cream} strokeWidth="3"/>
+  </>,
+  model:<>
+    <path d="M32 18V9"/><circle cx="32" cy="7" r="4.5" fill={orange}/>
+    <rect x="2" y="29" width="60" height="14" rx="5" fill={blue}/>
+    <path fill={leaf} d="M9 27Q9 15 21 15H43Q55 15 55 27V45Q55 55 44 55H20Q9 55 9 45Z"/>
+    <rect x="15" y="24" width="34" height="20" rx="8" fill="#234761"/>
+    <path d="M24 31V36M40 31V36" stroke={cream} strokeWidth="4"/>
+    <path d="M28 38Q32 42 36 38" stroke={cream} strokeWidth="2"/>
+    <path fill={honey} d="M52 6Q53 14 61 15Q53 16 52 24Q50 16 43 15Q51 14 52 6Z"/>
+  </>,
   arcade:<>
     {/* Dorsal view. Each side has four jointed legs and a short palp. */}
     {[false,true].map(mirror=><g key={String(mirror)} transform={mirror?'translate(64 0) scale(-1 1)':undefined} fill="#192f41" strokeWidth="1.2">

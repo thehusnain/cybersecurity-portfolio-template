@@ -29,7 +29,7 @@ import {MusicPlayer,type MusicControls} from './MusicPlayer';
 import {appTitles,type DeskApp} from './DeskApps';
 import {WebSpider} from './WebSpider';
 import {ThemeBackground} from './ThemeBackground';
-import {seasonValues,type Season} from './seasonal-types';
+import type {Season} from './seasonal-types';
 import {applySeasonTheme} from './themes';
 import './desk-instruments.css';
 
@@ -37,7 +37,10 @@ import './field-book.css';
 import './desktop.css';
 import './windows.css';
 import './terminal.css';
+import './learning-apps.css';
 
+const Attacks=dynamic(()=>import('./Attacks').then(module=>module.Attacks),{loading:()=> <CatLoader label="Opening Attacks"/>});
+const ModelLab=dynamic(()=>import('./ModelLab').then(module=>module.ModelLab),{loading:()=> <CatLoader label="Opening AI Studio"/>});
 const ThreatMap=dynamic(()=>import('./ThreatMap').then(module=>module.ThreatMap),{
   ssr:false,loading:()=> <CatLoader label="Loading threat map"/>
 });
@@ -51,7 +54,7 @@ const folders=[['about','About Me'],['certifications','Certificates'],['ctfs','C
 const shortcuts=[
   ['about','About Me'],['contact','Messages'],['projects','Projects'],['web','Search'],
   ['certifications','Certificates'],['ctfs','CTFs'],['internships','Internships'],
-  ['cipher','Cipher Lab'],['map','Threat Map'],
+  ['cipher','Cipher Lab'],['map','Threat Map'],['attacks','Attacks'],['model','AI Studio'],
 ] as const;
 const utilities=[['settings','Settings'],['arcade','Web Weaver']] as const;
 const apps=[...shortcuts,...utilities,['terminal','Terminal'],['resume','Résumé']] as const;
@@ -91,8 +94,8 @@ export function Portfolio(){
     const next=collection[index+delta];
     if(next){setZoom(false);setEvidence(next)}
   }
-  const savedSeason=useDeskPreference('hf-season','');
-  const season=seasonValues.find(s=>s===savedSeason)??null;
+  // A season lasts for this visit. The chosen wallpaper survives a reload.
+  const [season,setSeason]=useState<Season|null>(null);
   const [entered,setEntered]=useState(false);
   const wallpaper=useDesktopWallpaper();
   const withMusic=useDeskPreference('hf-season-music','on')==='on';
@@ -100,14 +103,11 @@ export function Portfolio(){
   const darkWallpaper=season!==null||wallpaper.id==='orbit';
   useEffect(()=>{
     if(entered)return;
-    function ready(){
-      setEntered(true);
-      if(season&&withMusic)music.current?.selectSeason(season);
-    }
+    function ready(){setEntered(true)}
     window.addEventListener('portfolio:splash-complete',ready);
     if(document.documentElement.dataset.splashComplete)ready();
     return ()=>window.removeEventListener('portfolio:splash-complete',ready);
-  },[entered,season,withMusic]);
+  },[entered]);
   const [current,setCurrent]=useState<App|null>(null);
   const [minimized,setMinimized]=useState<App[]>([]);
   const savedVolume=Number(useDeskPreference('hf-volume','0.7'));
@@ -115,7 +115,7 @@ export function Portfolio(){
   const {startGreeting,playPounce,playMessageSent,onClickCapture,onInputCapture,onKeyDownCapture}=useDesktopSounds(volume);
   useEffect(()=>{applySeasonTheme(season)},[season]);
   function chooseSeason(value:Season|null){
-    saveDeskPreference('hf-season',value??'');
+    setSeason(value);
     music.current?.selectSeason(withMusic?value:null);
   }
   function chooseWallpaper(value:DesktopWallpaper){
@@ -174,6 +174,7 @@ export function Portfolio(){
       if(current!==id&&!minimized.includes(id))return null;
       const label=folders.find(([key])=>key===id)?.[1]??appTitles[id as DeskApp]??title;
       const style={
+        attacks:'archive-window lesson-window',model:'archive-window lesson-window',
         resume:'resume-window',map:'archive-window map-window',terminal:'archive-window terminal-window',
         about:'journal-dialog',projects:'archive-window',certifications:'archive-window',ctfs:'archive-window',
         internships:'archive-window',arcade:'archive-window weaver-window',contact:'im-window',
@@ -182,6 +183,8 @@ export function Portfolio(){
       }[id];
       return <Activity mode={current===id?'visible':'hidden'} key={id}>
         <DesktopWindow app={id} title={<>{id==='terminal'?<FcLinux/>:id==='resume'?<FaFilePdf/>:<InkIcon name={id}/>}{label}</>} className={style} finish={minimize=>finish(id,minimize)}>
+          {id==='attacks'&&<Attacks/>}
+          {id==='model'&&<ModelLab/>}
           {id==='resume'&&<ResumeWindow/>}
           {id==='map'&&<ThreatMap/>}
           {id==='terminal'&&<Terminal visit={launch}/>}
