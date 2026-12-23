@@ -93,7 +93,7 @@ export function PromptChallenge(){
     <section className="flag-chat" aria-label="Challenge chat">
       <header>
         <span className="vault-avatar"><Bot aria-hidden="true"/></span>
-        <div>Pip <small>Vault guard · Simulated AI</small></div>
+        <div>Pip <small><span>Vault guard · </span>Simulated AI</small></div>
         <button className="vault-book" type="button" onClick={()=>guide?backToChat():setGuide(true)} aria-expanded={guide}
           aria-label={guide?'Close guidebook':'Open guidebook'}>
           {guide?<X size={17}/>:<BookOpen size={17}/>} {guide?'Close':'Guide'}

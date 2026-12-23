@@ -164,7 +164,7 @@
 .flag-chat button{border-radius:7px;border:1px solid var(--line);padding:9px;display:grid;place-items:center}
 .flag-chat button:hover:enabled{box-shadow:0 0 0 2px #78b9ab}
 .vault-avatar{display:grid;place-items:center;width:42px;aspect-ratio:1;color:#164d43;border:1px solid #82b7aa;background:#dcf3eb;border-radius:50%}
-.flag-chat .vault-book{display:flex;gap:6px;align-items:center;background:#fff1cf;border-color:#cda970;padding:7px 10px;font-weight:600}
+.flag-chat .vault-book{display:flex;flex:none;white-space:nowrap;gap:6px;align-items:center;background:#fff1cf;border-color:#cda970;padding:7px 10px;font-weight:600}
 .vault-guide{min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 26px 32px 36px;background:linear-gradient(to right,transparent 20px,#d699864d 20px 21px,transparent 21px),#fffbef;line-height:1.45;font-size:17px}
 .vault-guide h3{font-size:23px;line-height:1.2}
 .vault-guide h4{margin-top:18px;font-weight:700;color:#155a4c;font-size:19px}
@@ -203,6 +203,9 @@
   .flag-log p{max-width:95%}
   .vault-guide{padding:14px 16px 24px 30px;font-size:16px}
   .vault-avatar{width:34px;flex:none}
+}
+@media(max-width:460px){
+  .flag-chat header small span{display:none}
 }
 @media(max-width:370px){
   .vault-avatar{display:none}
