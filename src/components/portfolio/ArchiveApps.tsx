@@ -11,7 +11,7 @@ import {ProjectPrint} from './ProjectPrint';
 
 type Inspect=(record:Evidence,collection?:Evidence[])=>void;
 
-const categories=['All','Training','CTF certificates','Internships'] as const;
+const categories=['All','Recognition','Training','CTF certificates','Internships'] as const;
 const available=certificates.filter(c=>!deferredPlacementCertificateTitles.has(c.title));
 
 function FilterBar({options,category,select,count,query,search,placeholder}:{
@@ -44,13 +44,14 @@ export function Credentials({inspect}:{inspect:Inspect}){
       query={query} search={setQuery} placeholder="Search certificates"/>
     <section key={category+query} className="certificate-gallery archive-scroll" aria-label="Certificate gallery">
       {records.map(record=><button data-opening-sound className="certificate-card" key={record.title}
-        onClick={()=>inspect(record,records)}>
+        onClick={()=>inspect(record,record.image?records.filter(item=>item.image):[record])}>
         <span className="certificate-print">
-          <img src={asset(record.image)} alt="" loading="lazy"/>
+          {record.image?<img src={asset(record.image)} alt="" loading="lazy"/>:
+            <span className="certificate-summary"><Award aria-hidden="true"/>Certificate of Achievement</span>}
         </span>
         <span className="certificate-info">
           <span className="certificate-kind" data-kind={record.category}>
-            {record.category==='Training'?<Award/>:record.category==='Internships'?<BadgeCheck/>:<Flag/>}
+            {record.category==='CTF certificates'?<Flag/>:record.category==='Internships'?<BadgeCheck/>:<Award/>}
             {record.category==='CTF certificates'?'CTF':record.category==='Internships'?'Internship':record.category}
           </span>
           <strong>{record.title}</strong>

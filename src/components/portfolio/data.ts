@@ -1,11 +1,31 @@
 export const asset=(name:string)=>`/assets/${name}`;
 export type Evidence={title:string;image:string;meta:string;description?:string;original?:string};
-export type CertificateCategory = 'Awards'|'Training'|'CTF certificates'|'Internships';
+export type CertificateCategory = 'Awards'|'Recognition'|'Training'|'CTF certificates'|'Internships';
 export const l3mon:Evidence={
   title:'L3m0n CTF 2026',meta:'Husnain · Fsociety · 2026',
   image:'ctfs/l3m0n-2026.webp',original:'ctfs/L3m0n-CTF-2026-L3M0N26-PAR-YGWWP.pdf'
 };
+const kbxac:Evidence={
+  title:'KBxAc CTF 2026',meta:'sheriff · 61st place · 10 October 2026',
+  image:'ctfs/kbxac-2026.webp',original:'ctfs/kbxac-certificate-sheriff.jpg'
+};
 export const certificates:(Evidence & {category:CertificateCategory})[]=[
+{
+  category:'Recognition',title:'Computing Society Achievement',meta:'Department of Computer Science · 14 November 2026',
+  description:'The Computing Society recognized my contributions to the society at Govt. Akhtar Nawaz Khan Degree College.',
+  image:''
+},
+{
+  category:'Recognition',title:'Haripur Builders Hack Day',meta:'Revnix · Participation · 2026',
+  description:'Revnix presented this certificate of appreciation for taking part in Haripur Builders Hack Day, supported by Major League Hacking and Google Gemini.',
+  image:'certificates/haripur-builders-hack-day.webp',original:'certificates/Husnain_Fiaz_Hack_Day.png'
+},
+{
+  category:'Recognition',title:'Open Agent Hackathon 2026',meta:'GenAI.Works · Sheriff Offsec · 22–27 October 2026',
+  description:'I participated in the GenAI Open Agent Hackathon as Sheriff Offsec, experimenting with AI-assisted coding.',
+  image:'certificates/open-agent-hackathon-2026.webp',original:'certificates/CERT-2026-UMGJ2.pdf'
+},
+{category:'CTF certificates',...kbxac},
 {
   category:'Awards',title:'Build for Campus Hackathon 2026',meta:'GDGoC PAF-IAST × Timetablr · 26 November 2026',
   description:'Our team, Fsociety, presented VenueRelay at PAF-IAST’s virtual website and app development competition.',
@@ -37,6 +57,8 @@ export const deferredPlacementCertificateTitles=new Set([
 ]);
 export type Ctf=Evidence&{team:string;result:string;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[
+{...kbxac,meta:'10 October 2026',team:'sheriff',result:'61st place',certificate:kbxac,
+  description:'I competed as sheriff and placed 61st in KBxAc CTF 2026.'},
 {...l3mon,team:'Fsociety',result:'Participation',certificate:l3mon},
 {
   title:'HackTheWeb CTF 2026',meta:'5 December 2026',team:'Husnain Fiaz',result:'93rd place',

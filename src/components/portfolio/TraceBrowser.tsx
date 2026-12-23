@@ -12,7 +12,7 @@ import {usePortfolioContent} from './PortfolioContent';
 
 const records = [
   {id:'about', title:'About Husnain Fiaz', terms:'who is Husnain Fiaz about me aboutme abouthusnain whoishusnain husnainfiaz profile student cybersecurity', description:'Husnain Fiaz is a BSCS undergraduate interested in web security and red teaming.'},
-  {id:'certifications', title:'Certificates', terms:'certificates certification training badges', description:'Browse cybersecurity training, CTF certificates and internship credentials.'},
+  {id:'certifications', title:'Certificates', terms:'certificates certification training badges recognition', description:'Browse recognition, training, CTF certificates and internship credentials.'},
   {id:'projects', title:'Projects', terms:'projects software tools applications development', description:'Explore security tools, research projects and software built by Husnain.'},
   {id:'internships', title:'Internships', terms:'experience work training internship', description:'Read about hands-on cybersecurity and ethical hacking internship experience.'},
   {id:'ctfs', title:'CTFs', terms:'ctf capture the flag competition writeups challenges', description:'See CTF teams, challenge results, certificates and competition notes.'},
@@ -108,7 +108,7 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
   const {projects}=usePortfolioContent();
   const searchRecords=records.map(record=>({...record,terms:record.terms+' '+(
     record.id==='projects'?projects.map(project=>`${project.title} ${project.short} ${project.description}`).join(' '):
-    record.id==='certifications'?certificates.filter(certificate=>!deferredPlacementCertificateTitles.has(certificate.title)).map(certificate=>certificate.title).join(' '):
+    record.id==='certifications'?certificates.filter(certificate=>!deferredPlacementCertificateTitles.has(certificate.title)).map(certificate=>certificate.title+' '+certificate.meta).join(' '):
     record.id==='ctfs'?ctfs.map(ctf=>`${ctf.title} ${ctf.team} ${ctf.result} ${ctf.description??''}`).join(' '):
     record.id==='internships'?internships.map(internship=>`${internship.title} ${internship.role} ${internship.description} ${internship.skills.join(' ')}`).join(' '):''
   )}));
