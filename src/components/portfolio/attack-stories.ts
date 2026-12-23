@@ -24,12 +24,13 @@ const internet:Actor=[FcGlobe,'Internet'];
 const files:Actor=[FcFilingCabinet,'File storage'];
 const browser:Actor=['pc','User’s browser'];
 
-// Display-only examples. Bracketed text describes the effect of an instruction.
+// Code fragments are display text. The animation never evaluates input.
+export const sqlCondition='OR 1=1';
 export const stories:Story[]=[
   {name:'XSS',title:'Cross-site scripting',icon:FcComments,source:'Cross_Site_Scripting_Prevention',
     normal:{
       path:[['pc','Author'],server,browser],
-      action:'Post a project update',input:'“Report ready”',command:'POST comment = “Report ready”',result:'Report ready',
+      action:'Post a project update',input:'“Report ready”',command:'POST /comments · text=Report ready',result:'Report ready',
       captions:[
         'An employee posts a comment on a shared project page.',
         'The server saves the comment. When a colleague opens the page, the browser displays the text.'
@@ -37,14 +38,14 @@ export const stories:Story[]=[
     },
     attack:{
       path:[attacker,server,browser],
-      payload:'[script showing a fake alert]',result:'Fake alert displayed',
+      payload:'<script>alert(1)</script>',result:'Browser alert: 1',
       captions:[
-        'The attacker submits a comment containing a script. The script is the payload.',
+        'The attacker posts a script as a comment. The alert function asks the browser to display the number 1.',
         'The site inserts the comment into the page as code. The next visitor’s browser runs the script.'
       ]
     },
-    harm:{headline:'The alert appears on a trusted page',
-      caption:'A visitor could mistake the attacker’s warning for a genuine message from the application.'},
+    harm:{headline:'The browser shows an unexpected alert',
+      caption:'The number 1 is harmless. The alert shows that someone else’s code ran on a page the visitor trusts.'},
     fix:{command:'Render comment as text',result:'Script stays inactive',captions:[
       'The application encodes the comment so the browser treats it as text.',
       'The visitor can read the comment. The browser runs no script from it.'
@@ -61,17 +62,17 @@ export const stories:Story[]=[
     },
     attack:{
       path:[attacker,server,database],
-      payload:'POST /login · username=[always true] · password=????',result:'Access granted by mistake',
+      payload:'POST /login · SQL fragment: '+sqlCondition,result:'Access granted by mistake',
       captions:[
-        'The attacker puts a database instruction in the username field. [always true] stands for that instruction in this simulation.',
-        'This login page mixes the username into its database command. The added instruction makes the check pass with a wrong password.'
+        'The attacker sends a login request containing a SQL condition. One always equals one, so this comparison is always true.',
+        'The server mixes input into its query. In this example, the extra OR condition makes the check pass with the wrong password.'
       ]
     },
     harm:{headline:'An account opens without the right password',
       caption:'The attacker can now see private information in someone else’s account.'},
     fix:{command:'POST /login · username sent as text',result:'Sign-in denied',captions:[
       'The server now uses a parameterized query. It keeps the database command separate from the text in the form.',
-      'The database searches for the literal username [always true]. No account matches, so the attacker stays signed out.'
+      'The database treats the entire username as text. No account matches, so the attacker stays signed out.'
     ]}
   },
   {name:'Phishing',title:'Phishing',icon:FcFeedback,source:'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing',
@@ -85,7 +86,7 @@ export const stories:Story[]=[
     },
     attack:{
       path:[attacker,inbox,user],
-      payload:'Link to a fake sign-in page',result:'Password exposed',
+      payload:'https://payroll.example.invalid/login',result:'Password exposed',
       captions:[
         'An attacker copies the payroll email and replaces the link. The new link leads to a fake portal.',
         'The employee follows the link and enters a password. The fake page sends it to the attacker.'
@@ -101,7 +102,7 @@ export const stories:Story[]=[
   {name:'CSRF',title:'Cross-site request forgery',icon:FcSettings,source:'Cross-Site_Request_Forgery_Prevention',
     normal:{
       path:[[FcSettings,'Settings'],browser,server],
-      action:'Enable email alerts',input:'Alerts on · user approved',command:'POST alerts = on',result:'Alerts enabled',
+      action:'Enable email alerts',input:'Alerts on · user approved',command:'POST /settings · alerts=on',result:'Alerts enabled',
       captions:[
         'A signed-in user turns on email alerts and selects Save.',
         'The browser sends the setting and a login cookie. The cookie tells the server which account is signed in.'
@@ -109,7 +110,7 @@ export const stories:Story[]=[
     },
     attack:{
       path:[[FcGlobe,'External site'],browser,server],
-      payload:'Alerts off · forged request',result:'Alerts disabled',
+      payload:'POST /settings · alerts=off',result:'Alerts disabled',
       captions:[
         'The user opens an external page. It triggers a request to turn off alerts without the user’s approval.',
         'Here the browser includes the login cookie. The server accepts the request without checking its origin.'
@@ -125,7 +126,7 @@ export const stories:Story[]=[
   {name:'IDOR',title:'Insecure direct object reference',icon:FcDocument,source:'Insecure_Direct_Object_Reference_Prevention',
     normal:{
       path:[user,server,files],
-      action:'Open an assigned report',input:'Report 41 · assigned',command:'GET report 41',result:'Report 41 opened',
+      action:'Open an assigned report',input:'Report 41 · assigned',command:'GET /reports/41',result:'Report 41 opened',
       captions:[
         'An analyst opens report 41, a file assigned to their account.',
         'The server retrieves the file and sends it to the analyst.'
@@ -133,7 +134,7 @@ export const stories:Story[]=[
     },
     attack:{
       path:[attacker,server,files],
-      payload:'Report 42 · unassigned',result:'Report 42 disclosed',
+      payload:'GET /reports/42',result:'Report 42 disclosed',
       captions:[
         'The attacker requests a different report. The payload is a valid file number that belongs to another team.',
         'The server confirms the attacker is signed in but never checks permission to read report 42.'
@@ -157,7 +158,7 @@ export const stories:Story[]=[
     },
     attack:{
       path:[[FcMultipleDevices,'Many devices'],internet,server],
-      payload:'Thousands of requests at once',result:'Request timed out',
+      payload:'GET /dashboard × 10,000',result:'Request timed out',
       captions:[
         'The payload is an ordinary page request. The attacker makes many devices send it at the same time.',
         'Each request can look ordinary. Together they use up the server’s capacity and delay real customers.'

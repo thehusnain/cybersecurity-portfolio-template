@@ -4,7 +4,7 @@ import type {IconType} from 'react-icons';
 import {Mail,TriangleAlert,Clapperboard,ExternalLink,Pause,Play,RotateCcw,ShieldCheck} from 'lucide-react';
 import {FcOk,FcHighPriority} from 'react-icons/fc';
 import {catFolder} from './CatReaction';
-import {stories,type Actor,type Story} from './attack-stories';
+import {sqlCondition,stories,type Actor,type Story} from './attack-stories';
 
 const titles=['Normal activity','Expected response','Simulated payload','Why the attack works','Impact','Defense','Protected outcome'];
 const fps=24, shotLength=6*fps, end=titles.length*shotLength;
@@ -43,7 +43,7 @@ function ClipFrame({clip,frame}:{clip:Clip;frame:number}){
 
 function LoginScreen({state,frame}:{state:string;frame:number}){
   const normal=state==='normal'||state==='verified';
-  const username=normal?'alex':'[always true]';
+  const username=normal?'alex':sqlCondition;
   const password=normal?'••••':'????';
   const submitted=state==='granted'||state==='verified';
   return <div className="film-login" data-login={state}>

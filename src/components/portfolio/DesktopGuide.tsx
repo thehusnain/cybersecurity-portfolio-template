@@ -9,7 +9,7 @@ const tips=[
   ['web','Search','Try “Activate gravity” to drop the search page.'],
   ['arcade','Web Weaver','Trace each strand once to finish a web.'],
   ['attacks','Attacks','Compare normal requests, attack payloads and defenses.'],
-  ['model','Prompt Vault','Convince the AI guard to reveal a hidden flag.'],
+  ['model','Prompt Vault','Chat with Pip to unlock the vault. Open the guidebook to learn about prompt injection.'],
   ['map','Threat Map','Explore reported cyberattacks by country.'],
   ['settings','Settings','Pick a wallpaper, hide the spider, or clear its threads.'],
 ] as const;
