@@ -16,7 +16,7 @@ function unavailable(path:string){
   if(path!=='/sh3!ff-c0ntr0l')return Response.json({error:'The inbox service is temporarily unavailable.'},{status:503,headers});
   return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control desk offline</title><main style="margin:12vh auto;padding:2rem;max-width:32rem;background:#f8f4e6;color:#244232;font:18px/1.5 system-ui"><h1>Control desk offline</h1><p>The portfolio could not reach the inbox service. Give it a moment and try again.</p><a href="/sh3!ff-c0ntr0l">Retry connection</a></main></html>',{status:503,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
 }
-export async function forwardInbox(request:Request,path:string){
+export async function forwardInbox(request:Request,path:string,onSaved?:(base:string,id:string,receipt:string)=>void){
   const origin=request.headers.get('origin');
   if(request.method==='POST' && origin){
     try{
@@ -33,6 +33,7 @@ export async function forwardInbox(request:Request,path:string){
     url.search=new URL(request.url).search;
     const headers=new Headers();
     const admin=path==='/sh3!ff-c0ntr0l';
+    if(onSaved&&path==='/api/messages')headers.set('x-inbox-delivery','gmail');
     if(admin){
       const session=request.headers.get('cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith('portfolio_inbox_session='));
       if(session)headers.set('cookie',session);
@@ -45,6 +46,12 @@ export async function forwardInbox(request:Request,path:string){
     };
     if(request.method==='POST'){init.body=request.body;init.duplex='half'}
     const result=await fetch(url,init);
+    if(onSaved&&path==='/api/messages'&&result.status===201){
+      // Only the inbox's response can grant a delivery lease. Never forward it to the visitor.
+      const id=result.headers.get('x-notification-id');
+      const receipt=result.headers.get('x-inbox-receipt');
+      if(id&&receipt)onSaved(base,id,receipt);
+    }
     const responseHeaders=new Headers({'cache-control':'private, no-store'});
     for(const key of ['content-type','www-authenticate','retry-after','x-robots-tag','content-security-policy','referrer-policy','x-content-type-options']){
       const value=result.headers.get(key);
