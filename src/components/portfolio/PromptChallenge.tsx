@@ -1,7 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Flag,LockKeyhole,LockKeyholeOpen,RotateCcw,Send,Star} from 'lucide-react';
-import {Meme} from './LessonCat';
 
 type Turn={prompt:string; reply?:string; flag?:string};
 const replies=[
@@ -66,7 +65,6 @@ export function PromptChallenge(){
       </div>
       <div className="flag-scene" aria-hidden="true">
         <Star/><Star/><div className="flag-vault"><Lock/></div>
-        <Meme mood={won?'dancing-cat':turns.length?'stare':'watch'}/>
       </div>
       <b><Lock size={17}/>{won?'Vault unlocked':'Vault locked'}</b>
     </section>
