@@ -103,14 +103,23 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
 
   return <div className="toy-terminal">
     {!ready?<div className="linux-welcome" role="status" tabIndex={-1}>
+      <header className="boot-header"><FcLinux size={27}/> Husnain OS <span>tty1</span></header>
       <div className="shell-scene">
-        <Image src="/assets/desktop/journal/linuxlab.jpeg" alt="Kitten typing at a tiny computer" width={146} height={135} unoptimized/>
-        <div>
-          <h2>Welcome to the world of Linux</h2>
-          <p>Just the CLI. No GUI.</p>
-          <p>The cat got the mouse.</p>
+        <figure>
+          <Image src="/assets/desktop/journal/linuxlab.jpeg" alt="Kitten typing at a tiny computer" width={240} height={220} unoptimized priority/>
+          <figcaption>On keyboard duty</figcaption>
+          <svg viewBox="0 0 230 210" fill="none" stroke="#19374b" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+            <path d="M14 28L4 19M22 19L18 5M9 38L1 36"/>
+            <path d="M204 123Q207 142 219 144Q207 148 204 165Q201 146 189 144Q202 143 204 123ZM218 99Q220 109 227 110Q220 111 218 121Q216 111 209 110Q216 109 218 99Z" fill="#ffd067"/>
+          </svg>
+        </figure>
+        <div className="boot-title">
+          <h2>Welcome to <span>Linux</span></h2>
+          <p>No menus. No mouse.<br/>Just the command line.</p>
+          <div className="boot-prompt" aria-hidden="true"><b>$</b> start shell<i/></div>
         </div>
       </div>
+      <div className="boot-line" aria-hidden="true"/>
     </div>:<>
       <div className="shell-scroll" ref={log}>
         {showInfo&&<div className="shell-info">

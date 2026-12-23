@@ -40,3 +40,4 @@
 @media(prefers-reduced-motion:reduce){.im-dots i{animation:none}}
 .im-receipt .cat-reaction{width:clamp(48px,14vw,64px)}
 .im-receipt span{min-width:0}
+.im-pending p{opacity:.78;border-right-style:dashed}

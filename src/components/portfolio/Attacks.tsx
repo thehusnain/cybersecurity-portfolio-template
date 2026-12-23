@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useState} from 'react';
 import type {IconType} from 'react-icons';
-import {ArrowRight,TriangleAlert,Clapperboard,ExternalLink,Pause,Play,RotateCcw,ShieldCheck} from 'lucide-react';
-import {FcCancel,FcOk,FcHighPriority} from 'react-icons/fc';
+import {Mail,TriangleAlert,Clapperboard,ExternalLink,Pause,Play,RotateCcw,ShieldCheck} from 'lucide-react';
+import {FcOk,FcHighPriority} from 'react-icons/fc';
 import {catFolder} from './CatReaction';
 import {stories,type Actor,type Story} from './attack-stories';
 
@@ -28,100 +28,111 @@ export function Attacks(){
   </div>;
 }
 
-// A single playhead drives the camera, captions and 12 fps transparent video
-// frames. Scrubbing or pausing also stops the memes, including mid-request.
-type Clip='shock'|'smug'|'watch'|'courier'|'typing'|'panic'|'volley'|'victory';
-function ClipFrame({clip,t}:{clip:Clip;t:number}){
-  const frame=Math.min(59,Math.floor(t*60));
+// Transparent video frames use the player's clock so pause and seek work mid-spin.
+// The two longer clips retain their source timing across the six-second scenes.
+type Clip='attacker'|'watch'|'request-spin'|'panic'|'victory';
+function ClipFrame({clip,frame}:{clip:Clip;frame:number}){
+  const [columns,rows,count]=clip==='attacker'?[16,15,235]:clip==='request-spin'?[20,15,299]:[10,6,60];
+  const index=clip==='request-spin'||clip==='attacker'?frame%count:Math.floor(frame*12/fps)%count;
   return <span className={'film-clip clip-'+clip} style={{
     backgroundImage:'url('+catFolder+clip+'-frames.webp)',
-    backgroundPosition:(frame%10)*100/9+'% '+Math.floor(frame/10)*20+'%'
+    backgroundSize:columns*100+'% '+rows*100+'%',
+    backgroundPosition:(index%columns)*100/(columns-1)+'% '+Math.floor(index/columns)*100/(rows-1)+'%'
   }}/>;
 }
 
-function Equipment({actor:[Icon,name],t,signal:Signal}:{actor:Actor;t:number;signal:IconType}){
+function LoginScreen({state,frame}:{state:string;frame:number}){
+  const normal=state==='normal'||state==='verified';
+  const username=normal?'alex':'[always true]';
+  const password=normal?'••••':'????';
+  const submitted=state==='granted'||state==='verified';
+  return <div className="film-login" data-login={state}>
+    <span>{username.slice(0,Math.ceil(username.length*clamp(frame/20)))||'Username'}</span>
+    <span>{password.slice(0,Math.floor(4*clamp((frame-20)/12)))||'Password'}</span>
+    <strong>{state==='denied'?'Denied':submitted?'Signed in':'Sign in'}</strong>
+  </div>;
+}
+
+type EquipmentProps={
+  actor:Actor;frame:number;clip:Clip|null;signal?:IconType;login?:string;status:string;
+};
+function Equipment({actor:[Icon,name],frame,clip,signal:Signal,login,status}:EquipmentProps){
+  const screen=Icon==='pc'||Icon==='phone';
+  const hardware=Icon==='rack'||Icon==='database';
+  const beside=!!login||clip==='attacker'||(clip==='panic'&&name==='Attacker');
   return <div className="film-device">
-    {Icon==='rack'?<div className="film-rack">{[0,1,2].map(i=>
-      <div key={i}><i style={{background:Math.floor(t*16+i)%3?'#82f4b6':'#ffb254'}}/></div>)}
-    </div>:Icon==='pc'||Icon==='phone'?
-      <div className={'film-prop film-'+Icon}><div><Signal/></div></div>:
-      Icon==='database'?<div className="film-prop film-database"><i/><i/><i/></div>:
-      <Icon className="film-prop"/>}
+    <div className="device-art" data-beside={beside}>
+      {Icon==='rack'?<div className="film-rack">
+        <strong>{status}</strong>
+        {[0,1].map(i=><div key={i}><i style={{background:Math.floor(frame/9+i)%3?'#82f4b6':'#ffb254'}}/></div>)}
+      </div>:screen?
+        <div className={'film-prop film-'+Icon}><div>{login?<LoginScreen state={login} frame={frame}/>:
+          clip&&!beside?<ClipFrame clip={clip} frame={frame}/>:<span className="screen-idle"/>}</div></div>:
+        Icon==='database'?<div className="film-prop film-database"><i/><i/><i/></div>:
+        <Icon className="film-prop"/>}
+      {(!screen||beside)&&!hardware&&clip&&<div className="device-cat"><ClipFrame clip={clip} frame={frame}/></div>}
+      {Signal&&<Signal className="device-signal"/>}
+    </div>
     <b>{name}</b>
   </div>;
 }
 
-type ShotProps={story:Story;t:number;shot:number};
 function requestText(story:Story,shot:number){
-  switch(shot){
-    case 1:return story.normal.command;
-    case 3:return story.attack.payload;
-    case 5:return story.fix.command;
-  }
+  return [story.normal.action,story.normal.command,story.attack.payload,story.attack.payload,
+    story.harm.headline,story.fix.command,story.fix.command][shot];
 }
 
-function Transit({story,t,shot}:ShotProps){
-  const fixed=shot===5;
-  const journey=shot===1?story.normal:story.attack;
-  const swarm=shot!==1&&story.name==='DDoS';
+function Network({story,shot,frame}:{story:Story;shot:number;frame:number}){
+  const t=(frame-shot*shotLength)/shotLength;
+  const sequence=frame-(shot<2?0:shot<5?2:5)*shotLength;
+  const normal=shot<2,fixed=shot>=5,attack=!normal&&!fixed;
+  const journey=normal?story.normal:story.attack;
   const stop=fixed?story.fix.stopAt:undefined;
-  const command=requestText(story,shot);
-  // Hold at the server so the viewer can follow the change of hands.
-  const progress=.5*(clamp((t-.04)/.29)+clamp((t-.45)/.29));
-  const destination=stop===1 ? .5 : 1;
-  const arrived=progress>=destination;
-  const label=fixed?story.fix.result:journey.result;
-  const state=fixed?'Defense':shot===1?'Normal activity':swarm?'Traffic pattern':'Simulated payload';
-  return <div className="film-transit" data-swarm={swarm}>
+  const last=stop??2;
+  const swarm=!normal&&story.name==='DDoS';
+  // Keep the setup in view. One six-second beat per leg, then a hold at the destination.
+  const sql=story.name==='SQLi';
+  const typing=sql&&(shot===0||shot===2);
+  const leg=typing?clamp((t-.25)/.53):clamp((t-.12)/.66);
+  const progress=shot<4?(shot%2+leg)/2:shot===5?clamp((t-.05)/.77)*last/2:1;
+  const x=Math.min(progress,last/2);
+  const arrived=x===last/2;
+  const active=Math.round(2*x);
+  const label=fixed?'Defense':shot===0?(sql?'Login page':'Normal action'):shot===1?'Request':shot===4?'Impact':swarm?'Traffic flood':sql?'Simulated payload':'Payload';
+  const result=fixed?story.fix.result:journey.result;
+  const state=fixed?'protected':normal?'normal':'danger';
+  const denied=fixed&&arrived;
+  const login=denied?'denied':arrived?(normal?'verified':'granted'):normal?'normal':'payload';
+  const status=denied?'Blocked':arrived?(attack?'At risk':'OK'):active===1?(swarm?'Busy':'Checking'):'Ready';
+  const clips:(Clip|null)[]=[
+    normal?'watch':denied?'panic':'attacker',
+    null,
+    arrived&&last===2?(attack?'panic':'victory'):null
+  ];
+  return <div className="network" data-state={state} data-login-demo={sql}>
     <div className="film-request">
-      <strong>{fixed?<ShieldCheck/>:shot===1?<story.icon/>:<TriangleAlert/>}{state}</strong>
-      <code>{command}</code>
+      <strong>{fixed?<ShieldCheck/>:normal?<story.icon/>:<TriangleAlert/>}{label}</strong>
+      <code>{requestText(story,shot)}</code>
     </div>
-    {journey.path.map((actor,i)=>
-      <div key={i} className="film-stop" data-active={Math.round(Math.min(progress,destination)*2)===i}>
-        <Equipment actor={actor} t={t} signal={i===2&&arrived&&!stop?(shot===3?FcHighPriority:FcOk):story.icon}/>
-        {fixed&&i===(stop??1)&&<ShieldCheck className="film-shield"/>}
-        {i<2&&<ArrowRight className="film-arrow" strokeWidth={2.5}/>}
-      </div>)}
+    <div className="network-actors">
+      {journey.path.map((actor,i)=>
+        <div key={i} className="film-stop" data-active={active===i} data-blocked={i>last}>
+          <Equipment actor={actor} frame={i===0&&!normal?frame-2*shotLength:sequence} clip={clips[i]}
+            login={i===0&&sql?login:undefined} status={status}
+            signal={arrived&&i===last?(attack?FcHighPriority:FcOk):i===active&&actor[0]!=='rack'&&!sql?story.icon:undefined}/>
+          {fixed&&i===(stop??1)&&<ShieldCheck className="film-shield"/>}
+        </div>)}
+    </div>
     <div className="film-route">
-      {Array.from({length:swarm?7:1},(_,i)=>{
-        const p=swarm?(t*1.7+i/7)%1:progress;
-        const x=Math.min(p,destination);
-        // Use the upright frames on both sides of the roll, even when seeking.
-        const hop=Math.sin((x%0.5)*Math.PI*2);
-        const clipTime=(i%2===0?0:.68)+t*.16;
-        return <span className="film-delivery" key={i} style={{
-          left:x*100+'%',
-          transform:'translate(-50%,'+(-100-13*hop)+'%) rotate('+(8*hop)+'deg)',
-          opacity:arrived&&(swarm||stop===1)||swarm&&p>=destination?0:1
-        }}><ClipFrame clip="courier" t={clipTime}/></span>;
-      })}
-    </div>
-    {arrived&&<b className="film-reply">{shot===3?<FcHighPriority/>:<FcOk/>}{label}</b>}
-  </div>;
-}
-
-function CloseUp({story,t,shot}:ShotProps){
-  const normal=shot===0,hacking=shot===2,impact=shot===4;
-  const actor=normal?story.normal.path[0]:hacking?story.attack.path[0]:impact?story.harm.actor:story.normal.path[2];
-  const line=normal?story.normal.action:impact?story.harm.headline:story.fix.result;
-  const Icon=impact?story.harm.icon:shot===6?FcOk:story.icon;
-  const clip:Clip=normal?'watch':hacking?(story.name==='DDoS'?'volley':story.name==='Phishing'?'smug':'typing'):
-    impact?(story.name==='DDoS'||story.name==='CSRF'?'panic':'shock'):'victory';
-  const rise=1-Math.pow(1-clamp(t*4),3);
-  return <div className="film-close" style={{transform:'scale('+(.96+.055*t)+')'}}>
-    {hacking?<div className="film-compare">
-      <div><b>Normal input</b><code>{story.normal.input}</code></div>
-      <div><b>{story.name==='DDoS'?'Traffic flood':'Payload'}</b><code>{story.attack.payload}</code></div>
-    </div>:<div className="film-dialog" style={{transform:'translateY('+((1-rise)*-20)+'px)'}}>
-      {impact?<FcCancel/>:shot===6?<ShieldCheck/>:<story.icon/>}{line}
-    </div>}
-    <div className="film-cast">
-      <ClipFrame clip={clip} t={t}/>
-      <Equipment actor={actor} t={t} signal={Icon}/>
-      {impact&&<div className="film-callout" style={{transform:'scale('+(.7+.3*rise)+') rotate('+(Math.sin(t*36)*3*(1-t))+'deg)'}}>
-        <Icon/><b>{story.attack.result}</b>
-      </div>}
+      <span className="route-progress" style={{width:x*100+'%'}}/>
+      {[0,1,2].map(i=><i key={i} style={{left:i*50+'%'}} data-lit={i<=2*x}/>)}
+      {swarm&&shot!==4&&shot!==6&&[1,2,3,4,5].map(i=>
+        <Mail className="flood-letter" key={i} style={{left:((t*2+i/5)%1)*50*last+'%'}}/>)}
+      {!arrived&&(!typing||sequence>=32)&&<span className="film-delivery" style={{left:x*100+'%'}}>
+        <ClipFrame clip="request-spin" frame={sequence}/>
+        <Mail/>
+      </span>}
+      {arrived&&<div className="film-reply">{attack?<FcHighPriority/>:<FcOk/>}{result}</div>}
     </div>
   </div>;
 }
@@ -155,10 +166,10 @@ function StoryPlayer({story,replay}:{story:Story;replay:()=>void}){
     return ()=>{cancelAnimationFrame(id);document.removeEventListener('visibilitychange',reset)};
   },[paused,finished]);
   const shot=Math.min(titles.length-1,Math.floor(frame/shotLength));
-  const t=reduce ? .85 : (frame-shot*shotLength)/shotLength;
-  const Scene=shot%2===1?Transit:CloseUp;
+  const displayFrame=reduce?shot*shotLength+Math.floor(.91*shotLength):frame;
   const captions=[...story.normal.captions,...story.attack.captions,story.harm.caption,...story.fix.captions];
   const command=requestText(story,shot);
+  const outcome=shot===1?story.normal.result:shot===3?story.attack.result:shot===6?story.fix.result:'';
   const cisa=story.source.startsWith('https:');
   return <section className="story-player" data-phase={shot} data-paused={paused||finished}>
     <header className="lesson-heading">
@@ -167,13 +178,13 @@ function StoryPlayer({story,replay}:{story:Story;replay:()=>void}){
     </header>
     <div className="film">
       <div className="story-stage" aria-hidden="true">
-        <Scene story={story} t={t} shot={shot}/>
+        <Network story={story} frame={displayFrame} shot={shot}/>
       </div>
       <div className="story-caption" aria-live="polite" aria-atomic="true">
         <strong>{titles[shot]}</strong>
         <p>{captions[shot]}</p>
-        {shot===2&&<span className="sr-only">Normal input, {story.normal.input}. Simulated payload, {story.attack.payload}.</span>}
-        {command&&<span className="sr-only">{command}</span>}
+        {shot===2&&<span className="sr-only">Normal input, {story.normal.input}. Simulated payload, </span>}
+        <span className="sr-only">{command} {outcome}</span>
       </div>
       <div className="film-controls">
         {!finished&&<button aria-label={paused?'Play':'Pause'} title={paused?'Play':'Pause'} onClick={()=>setPaused(!paused)}>

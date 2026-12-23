@@ -2,7 +2,6 @@
 
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {isReplyEmail} from '@/lib/reply-email';
-import {CatLoader} from './CatLoader';
 import {Send} from 'lucide-react';
 import Image from 'next/image';
 import {CatReaction,catFolder,ownerAvatar,type Reaction} from './CatReaction';
@@ -33,6 +32,12 @@ type StartGreeting=()=>void|(()=>void);
 
 function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onEmailChange}:{startGreeting:StartGreeting;playMessageSent:()=>void;name:string;email:string;onNameChange:(value:string)=>void;onEmailChange:(value:string)=>void}){
   const [typing,setTyping]=useState(true);
+  const warmed=useRef(false);
+  useEffect(()=>{
+    if(warmed.current)return;
+    warmed.current=true;
+    void fetch('/api/messages',{method:'HEAD',cache:'no-store'}).catch(()=>{});
+  },[]);
   useEffect(()=>{
     const stop=startGreeting();
     const timer=window.setTimeout(()=>setTyping(false),greetingDelay);
@@ -46,7 +51,7 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
   const sending=useRef(false);
   const lastSent=useRef(-Infinity);
   const history=useRef<HTMLDivElement>(null);
-  useEffect(()=>{if(notes.length&&history.current)history.current.scrollTop=history.current.scrollHeight},[notes]);
+  useEffect(()=>{if(history.current)history.current.scrollTop=history.current.scrollHeight},[notes,busy]);
   function fieldStatus(field:Field){
     const invalid=error?.field===field;
     return {'aria-invalid':invalid,'aria-describedby':invalid?'im-error':undefined};
@@ -108,11 +113,13 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
         <div className="im-row outgoing"><div><small>{note.sender} · {time(note.time)} · Delivered</small><p>{note.body}</p></div><Avatar guest/></div>
         <div className="im-row"><Avatar/><div><small>Husnain Fiaz · {time(note.time)}</small><ReceiptMessage receipt={note.receipt}/></div></div>
       </div>)}
+      {busy&&<div className="im-row outgoing im-pending">
+        <div><small role="status">{name.trim()} · Sending…</small><p>{message.trim()}</p></div><Avatar guest/>
+      </div>}
     </div>
     <form className="im-composer" noValidate onSubmit={send} onChange={event=>{
       if(error&&(!error.field||error.field===event.target.name))setError(null);
     }}>
-      {busy&&<CatLoader label="Sending message" compact/>}
       {error&&<div id="im-error" className="im-error" role="alert">
         <CatReaction cat={error.cat}/><span>{error.text}</span>
       </div>}
@@ -123,7 +130,7 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
       <div className="im-compose-row">
         <Avatar guest/>
         <div className="im-compose-box">
-          <textarea name="message" {...fieldStatus('message')} aria-label="Your message" data-enter-sends placeholder="Type your message" maxLength={1000} required value={message} readOnly={busy}
+          <textarea name="message" {...fieldStatus('message')} aria-label="Your message" data-enter-sends placeholder="Type your message" maxLength={1000} required value={busy?'':message} readOnly={busy}
             onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit()}}}/>
           <button type="submit" disabled={busy} aria-label={busy?'Sending message':'Send message'} title="Send message"><Send size={20} strokeWidth={1.5} aria-hidden="true"/></button>
         </div>

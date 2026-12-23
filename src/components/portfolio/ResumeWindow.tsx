@@ -7,7 +7,7 @@ import {asset} from './data';
 import {catFolder} from './CatReaction';
 import './resume-window.css';
 
-const pdf=asset('desktop/Husnain-Fiaz.pdf')+'?v=90eb2584';
+const pdf=asset('desktop/Husnain-Fiaz.pdf')+'?v=077c5a08';
 
 export function ResumeWindow(){
   const [downloaded,setDownloaded]=useState(false);
@@ -21,7 +21,7 @@ export function ResumeWindow(){
       </nav>
     </aside>
     <a className="resume-paper" href={pdf} target="_blank" rel="noopener noreferrer" aria-label="View Husnain Fiaz’s full résumé in a new tab">
-      <Image src={asset('desktop/resume-90eb2584.webp')} alt="Husnain Fiaz’s résumé" width={1273} height={1800} unoptimized loading="eager"/>
+      <Image src={asset('desktop/resume-077c5a08.webp')} alt="Husnain Fiaz’s résumé" width={1273} height={1800} unoptimized loading="eager"/>
     </a>
   </div>;
 }

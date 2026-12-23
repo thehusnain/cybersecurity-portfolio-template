@@ -41,7 +41,7 @@ import './terminal.css';
 import './learning-apps.css';
 
 const Attacks=dynamic(loadApp.attacks,{loading:()=> <CatLoader label="Opening Attacks"/>});
-const ModelLab=dynamic(loadApp.model,{loading:()=> <CatLoader label="Opening AI Studio"/>});
+const PromptChallenge=dynamic(loadApp.model,{loading:()=> <CatLoader label="Opening Prompt Vault"/>});
 const ThreatMap=dynamic(loadApp.map,{
   ssr:false,loading:()=> <CatLoader label="Loading threat map"/>
 });
@@ -55,7 +55,7 @@ const folders=[['about','About Me'],['certifications','Certificates'],['ctfs','C
 const shortcuts=[
   ['about','About Me'],['contact','Messages'],['projects','Projects'],['web','Search'],
   ['certifications','Certificates'],['ctfs','CTFs'],['internships','Internships'],
-  ['cipher','Cipher Lab'],['map','Threat Map'],['attacks','Attacks'],['model','AI Studio'],
+  ['cipher','Cipher Lab'],['map','Threat Map'],['attacks','Attacks'],['model','Prompt Vault'],
 ] as const;
 const utilities=[['settings','Settings'],['arcade','Web Weaver']] as const;
 const apps=[...shortcuts,...utilities,['terminal','Terminal'],['resume','Résumé']] as const;
@@ -185,7 +185,7 @@ export function Portfolio(){
       return <Activity mode={current===id?'visible':'hidden'} key={id}>
         <DesktopWindow app={id} title={<>{id==='terminal'?<FcLinux/>:id==='resume'?<FaFilePdf/>:<InkIcon name={id}/>}{label}</>} className={style} finish={minimize=>finish(id,minimize)}>
           {id==='attacks'&&<Attacks/>}
-          {id==='model'&&<ModelLab/>}
+          {id==='model'&&<PromptChallenge/>}
           {id==='resume'&&<ResumeWindow/>}
           {id==='map'&&<ThreatMap/>}
           {id==='terminal'&&<Terminal visit={launch}/>}

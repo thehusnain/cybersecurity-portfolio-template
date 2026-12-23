@@ -4,6 +4,7 @@ import {createContext,useContext,useEffect,useId,useRef,useState} from 'react';
 import {
   Bug,
   Camera,
+  Star,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -387,6 +388,7 @@ function PhotoStack(){
         {journalPhotos.map(({src,alt},i)=><img key={src} draggable="false" src={src}
           alt={alt} aria-hidden={current!==i} data-current={current===i}/>)}
       </span>
+      <Star className="photo-badge" aria-hidden="true"/>
       <span className="photo-caption">{journalPhotos[current].caption}</span>
       <svg className="photo-clip" viewBox="0 0 34 82" fill="none" aria-hidden="true">
         <path d="M30 25V17C30 0 4 0 4 17V66C4 81 25 81 25 66V25C25 15 12 15 12 25V60" stroke="#344b65" strokeWidth="4.5" strokeLinecap="round"/>
@@ -399,8 +401,7 @@ function PhotoStack(){
 function Spread1Left({headingRef,...music}:MusicProps & {headingRef?:React.RefObject<HTMLHeadingElement|null>}){
   return <section className="journal-page journal-left journal-profile" aria-label="About me">
     <header className="journal-mast">
-      <span className="journal-ink-label">About me</span>
-      <span className="journal-alias">Husnain Fiaz</span>
+      <span className="journal-profile-title">About me</span>
       <MusicSlip {...music}/>
     </header>
     <div className="journal-introduction">
@@ -408,23 +409,33 @@ function Spread1Left({headingRef,...music}:MusicProps & {headingRef?:React.RefOb
       <TapedPaper className="journal-bio" label="the bio note" underlay={<TerminalSketch/>}>
         <div className="journal-bio-sheet">
           <h2 tabIndex={-1} ref={headingRef}>Hi, I’m <em>Husnain.</em></h2>
-          <p>I’m a BSCS undergraduate focused on web security and red teaming.</p>
-          <p>I build security tools and compete in CTFs with <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer">Fsociety pk</a>.</p>
+          <p>I study computer science and focus on web security and red teaming.</p>
+          <p>I build tools and play CTFs with <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer">Fsociety pk</a>.</p>
         </div>
       </TapedPaper>
     </div>
     <div className="journal-snapshots">
       <figure className="journal-snapshot">
-        <div className="journal-print"><img src="/assets/desktop/journal-linux-lab.webp" alt="A lamplit Linux workstation"/><span>Linux lab</span></div>
-        <figcaption><strong>BSCS Student</strong>Govt. ANKS Degree College, KTS, Pakistan</figcaption>
+        <TapedPaper className="journal-instant" label="the Linux photo" single underlay={<TerminalSketch/>}>
+          <div className="journal-print"><img src="/assets/desktop/journal/linuxlab.jpeg" alt="A kitten using a tiny computer"/><span>Linux lab</span></div>
+        </TapedPaper>
+        <figcaption><strong>BSCS student</strong>Govt. ANKS Degree College</figcaption>
       </figure>
       <svg className="journal-thread" viewBox="0 0 100 52" aria-hidden="true"><path d="M2 30c12 0 11 20 26 17S43 7 55 10c12 2 1 29-7 19-6-10 20-21 47-12"/></svg>
-      <a className="journal-snapshot" href="https://fsocietypk.tech" target="_blank" rel="noreferrer">
-        <div className="journal-print"><img src="/assets/desktop/journal-ctf-crew.webp" alt="The CTF crew’s desk"/><span>CTF crew</span></div>
-        <span className="journal-snapshot-caption"><strong>Fsociety pk ↗</strong>Cybersecurity &amp; CTF team</span>
-      </a>
+      <figure className="journal-snapshot">
+        <TapedPaper className="journal-instant" label="the CTF photo" single underlay={<FlagSketch/>}>
+          <a href="https://fsocietypk.tech" target="_blank" rel="noreferrer" className="journal-print"><img src="/assets/desktop/journal/ctfnight.jpeg" alt="A cat thinking over a laptop beside a cup of coffee"/><span>CTF night</span></a>
+        </TapedPaper>
+        <figcaption><a href="https://fsocietypk.tech" target="_blank" rel="noreferrer"><strong>Fsociety pk ↗</strong>Cybersecurity &amp; CTF team</a></figcaption>
+      </figure>
     </div>
-    <div className="journal-profile-foot"><TerminalSketch/><CompassSketch/></div>
+    <footer className="journal-profile-foot">
+      <svg viewBox="0 0 260 36" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+        <path strokeDasharray="4 5" strokeWidth="1.8" d="M3 15Q35 39 74 18T134 17C160 54 172 -8 146 6S161 42 193 21Q211 9 229 15"/>
+        <path fill="#f9c16c" strokeWidth="2" strokeLinejoin="round" d="m221 10 36-7-19 27-4-11z M234 19l23-16"/>
+      </svg>
+      <CompassSketch/>
+    </footer>
   </section>;
 }
 
@@ -433,14 +444,14 @@ function Spread1Right({activeTool,onSelectTool}:{activeTool:string;onSelectTool:
   return <section className="journal-page journal-right journal-lab" aria-label="Lab notes and toolkit">
     <figure className="journal-lab-figure">
       <TapedPaper className="journal-lab-print" label="the lab photo" underlay={<NetworkSketch/>}>
-        <img draggable="false" src="/assets/desktop/journal-web-lab.webp" alt="A pixel illustration of Husnain’s web lab"/>
-        <span className="journal-ink-label">From my web lab</span>
+        <img draggable="false" src="/assets/desktop/journal-web-lab.webp" alt="Pixel art of a lamp-lit computer and a web security workbench"/>
+        <span className="journal-ink-label">My web lab</span>
       </TapedPaper>
-      <figcaption><span className="journal-pencil-line" aria-hidden="true">↳</span> In my web lab, I use Burp Suite to follow a session from login to logout.</figcaption>
+      <figcaption><span className="journal-pencil-line" aria-hidden="true">↳</span> I use Burp Suite to follow a browser session from login to logout.</figcaption>
     </figure>
     <div className="journal-lab-bottom">
       <section className="journal-experience">
-        <h2>Hands-on <em>security</em></h2>
+        <h2>Experience</h2>
         <ul>
           <li><ShieldCheck/><div><strong>Secured X Wave LLP</strong><small>Intern · Jul–Aug 2026</small></div></li>
           <li><Bug/><div><strong>Secure Dev Labs</strong><small>Ethical hacking intern</small></div></li>
@@ -449,7 +460,7 @@ function Spread1Right({activeTool,onSelectTool}:{activeTool:string;onSelectTool:
       </section>
       <div className="journal-tools-column">
         <section className="journal-tools">
-          <h3>My daily toolkit <span aria-hidden="true">↴</span></h3>
+          <h3>Toolkit</h3>
           <div className="journal-tool-grid" role="group" aria-label="My daily toolkit">
             {toolkit.map(tool=><button key={tool.id} type="button" aria-label={tool.name} aria-pressed={tool.id===selected.id}
               title={tool.name} style={{'--tool-color':tool.color} as React.CSSProperties}
@@ -457,7 +468,9 @@ function Spread1Right({activeTool,onSelectTool}:{activeTool:string;onSelectTool:
           </div>
           <p className="journal-tool-readout" aria-live="polite"><strong>{selected.name}</strong> · {selected.note}</p>
         </section>
-        <div className="journal-core-stamp"><img src="/assets/pixel/core.png" alt=""/><span>CTF mode · 2026</span></div>
+        <div className="journal-stamp" aria-hidden="true">
+          <Terminal/> <span>FIELD NOTES</span>
+        </div>
       </div>
     </div>
   </section>;
@@ -673,6 +686,7 @@ export function AboutJournal({inspect,volume}:{volume:number;inspect:(record:Evi
       <div className="journal-spread">
 
         {!compact?<>
+          <div className="journal-binding" aria-hidden="true"/>
           <div className="journal-slot journal-slot-left">
             {renderSpreadPage(turning||activeLeaf===1?'s1l':'s2l')}
           </div>

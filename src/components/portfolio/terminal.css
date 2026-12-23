@@ -6,15 +6,24 @@
 .toy-terminal :is(label,strong){color:#136451;font-weight:700}
 .toy-terminal button{border:1px solid #b3cbdc;border-radius:6px;background:#fff;padding:5px 10px}
 .toy-terminal button:is(:hover,:focus-visible){box-shadow:2px 2px #182e42;background:#e3f3ef;outline-color:#276a68}
-.linux-welcome:focus-visible{outline:none}
-.linux-welcome{position:absolute;inset:0;display:grid;place-items:center;outline:none;overflow:hidden;background:#f3f8fb}
-.linux-welcome::before,.linux-welcome::after{content:'';position:absolute;inset:0 0 auto;height:0;background:#182e42;z-index:1}
-.linux-welcome::after{inset:auto 0 0}
-.shell-scene{display:flex;align-items:center;gap:clamp(15px,3vw,28px);padding:0 12px}
-.shell-scene img{width:clamp(100px,27vw,200px);height:auto;max-height:38dvh;object-fit:cover;transform:rotate(-4deg);border:4px solid white;border-radius:9px;box-shadow:0 0 0 2px #203b50,4px 6px #bfd3dc}
-.linux-welcome h2{color:#1a465c;font-size:clamp(19px,3.6vw,25px);line-height:1.28;margin-bottom:12px}
-.linux-welcome p{font-size:clamp(16px,2.8vw,20px)}
-.linux-welcome p:last-child{color:#146450;font-weight:700}
+.linux-welcome{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;outline:none;overflow:hidden;container-type:size;background:radial-gradient(#bacfd888 .85px,transparent 1px) 0 0/15px 15px,#fbfdfb}
+.boot-header{display:flex;align-items:center;gap:8px;margin:3cqh 5cqw 0;font-weight:bold;color:#31536a;letter-spacing:.055em}
+.boot-header span{margin-left:auto;color:#326250}
+.boot-header span:before{content:'';display:inline-block;background:#52ae81;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.shell-scene{display:grid;grid-template-columns:44% 49%;gap:7%;align-items:center;width:90%;margin:auto;padding-bottom:6cqh}
+.shell-scene figure{position:relative;width:min(33cqw,57cqh);justify-self:center;background:white;padding:1.3cqw 1.3cqw 0;rotate:-6deg;box-shadow:0 0 0 1px #15375133,0 2px 3px #1637503b,3px 10px 14px #25496131}
+.shell-scene figure:before{content:'';position:absolute;inset:-6% 28% auto;height:12%;background:repeating-linear-gradient(90deg,#f5be5999 0 1px,#ffda86cc 1px 6px);transform:rotate(3deg)}
+.shell-scene img{display:block;width:100%;height:auto;aspect-ratio:1.16;object-fit:cover}
+.shell-scene figcaption{font:clamp(14px,min(3.4cqw,6cqh),24px)/1.75 var(--font-journal);text-align:center}
+.shell-scene svg{position:absolute;width:132%;height:125%;left:-15%;top:-13%;pointer-events:none}
+.boot-title{width:max-content;max-width:100%}
+.linux-welcome h2{font:400 min(4.6cqw,8cqh)/1.2 var(--font-script);color:#213d4b}
+.linux-welcome h2 span{position:relative;display:block;width:max-content;color:#17394b;font:700 min(10.2cqw,18cqh)/1.38 var(--font-display);letter-spacing:-.045em;isolation:isolate}
+.linux-welcome h2 span:before{content:'';position:absolute;z-index:-1;inset:auto -4% 14% -2%;height:20%;rotate:-2deg;background:#95e0be;clip-path:polygon(0 12%,99% 0,96% 55%,100% 80%,0 100%,4% 66%)}
+.boot-title p{font-size:clamp(14px,min(3.3cqw,6cqh),23px);line-height:1.25;margin:2cqh 0 3.2cqh}
+.boot-prompt{display:flex;gap:.6em;align-items:center;white-space:nowrap;font-size:clamp(14px,min(3cqw,5.4cqh),20px);font-weight:700;color:#176046;width:max-content}
+.boot-prompt i{width:.55em;height:1em;background:currentColor;margin-left:-.38em}
+.boot-line{position:absolute;inset:auto 0 0;height:5px;background:#32987a;transform-origin:left}
 .shell-scroll{flex:1;min-height:100px;overflow:auto;padding:clamp(12px,3vw,21px);scrollbar-width:thin}
 .shell-info{display:flex;align-items:center;gap:clamp(12px,2vw,22px);margin:1px 0 19px}
 .shell-info svg{width:clamp(79px,19vw,117px);height:auto;flex-shrink:0}
@@ -38,28 +47,39 @@
 .prompt-keys{padding:13px 18px;gap:7px;flex-wrap:wrap;border-top:1px solid #d7e2ea;background:#f5f9fb}
 .prompt-keys button{padding:4px 9px;font-size:15px}
 @media(prefers-reduced-motion:no-preference){
-  .linux-welcome::before,.linux-welcome::after{animation:shell-curtain 4.55s cubic-bezier(.42,0,.24,1) both}
-  .shell-scene{animation:shell-opener 4.55s ease both}
-  .shell-scene h2,.shell-scene p{animation:shell-reveal .76s .6s ease-out both}
-  .shell-scene p{animation-delay:1.46s}
-  .shell-scene p:last-child{animation-delay:2.28s}
+  .shell-scene{animation:boot-zoom 4.55s ease both}
+  .shell-scene figure{animation:boot-land .8s cubic-bezier(.21,.83,.26,1.19) both}
+  .boot-title h2,.boot-title p{animation:shell-arrive .5s .34s ease-out both}
+  .boot-title h2 span{animation:boot-title .65s .69s cubic-bezier(.2,.85,.15,1) both}
+  .boot-title p{animation-delay:1.4s}
+  .boot-prompt{animation:boot-type .95s steps(13,end) 2.1s both}
+  .boot-prompt i{animation:boot-blink .78s steps(2,end) infinite}
+  .boot-line{animation:boot-run 4.45s ease both}
   .shell-info,.shell-line:last-child,.shell-scroll,.prompt-keys{animation:shell-arrive .32s ease-out both}
 }
-@keyframes shell-curtain{0%,98%,100%{height:51%}17%,85%{height:0}}
-@keyframes shell-opener{0%{opacity:0;transform:scale(.87)}20%{opacity:1}85%{transform:scale(1.025);opacity:1}100%{opacity:0;transform:scale(1.07)}}
-@keyframes shell-reveal{from{opacity:0;transform:translateY(9px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes boot-land{from{opacity:0;transform:translate(-40%,12%) rotate(-18deg)}}
+@keyframes boot-title{from{opacity:0;transform:translateY(.35em);clip-path:inset(0 100% 0 0)}to{clip-path:inset(-10%)}}
+@keyframes boot-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes boot-blink{50%{opacity:0}}
+@keyframes boot-run{from{transform:scaleX(0)}60%{transform:scaleX(.68)}to{transform:scaleX(1)}}
+@keyframes boot-zoom{0%{transform:scale(.94)}88%{opacity:1;transform:scale(1.015)}100%{transform:scale(1.08);opacity:0}}
+@container (width<460px) and (height>300px){
+  .shell-scene{grid-template-columns:40% 55%;gap:5%}
+  .shell-scene figure{width:30cqw}
+  .shell-scene figcaption{font-size:3.6cqw}
+  .linux-welcome h2{font-size:6.1cqw}
+  .linux-welcome h2 span{font-size:11.6cqw}
+  .boot-title p{font-size:clamp(13px,4.5cqw,18px)}
+}
+@container (height<240px){.boot-header{display:none}.shell-scene{grid-row:2;padding:0}.boot-prompt{display:none}}
 @keyframes shell-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:520px){
-  .shell-scene{flex-direction:column;text-align:center}
-  .shell-scene img{width:min(142px,36vw);max-height:28dvh}
-  .shell-scene h2{margin-bottom:4px}
   .toy-terminal label span{display:none}
   .prompt-keys{gap:6px;padding:9px 12px}
   .prompt-keys button{padding:3px 7px}
   .shell-info{font-size:14px}
 }
 @media(max-height:470px){
-  .shell-scene{flex-direction:row}
   .shell-info{display:none}
   .prompt-keys{padding:6px 8px}
 }

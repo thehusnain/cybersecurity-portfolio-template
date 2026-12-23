@@ -1,5 +1,5 @@
 import type {IconType} from 'react-icons';
-import {FcComments,FcDocument,FcFeedback,FcGlobe,FcMultipleDevices,FcSearch,FcSettings,FcFilingCabinet,FcKey,FcHighPriority,FcAlarmClock,FcDataSheet,FcSms} from 'react-icons/fc';
+import {FcComments,FcDocument,FcFeedback,FcGlobe,FcMultipleDevices,FcKey,FcSettings,FcFilingCabinet,FcSms} from 'react-icons/fc';
 
 export type Actor=[icon:IconType|'rack'|'pc'|'phone'|'database',label:string];
 type Journey={
@@ -11,7 +11,7 @@ export type Story={
   name:string;title:string;icon:IconType;source:string;
   normal:Journey & {action:string;input:string;command:string};
   attack:Journey & {payload:string};
-  harm:{icon:IconType;actor:Actor;headline:string;caption:string};
+  harm:{headline:string;caption:string};
   fix:{command:string;result:string;captions:[string,string];stopAt?:1|2};
 };
 
@@ -43,35 +43,35 @@ export const stories:Story[]=[
         'The site inserts the comment into the page as code. The next visitor’s browser runs the script.'
       ]
     },
-    harm:{icon:FcHighPriority,actor:browser,headline:'The alert appears on a trusted page',
+    harm:{headline:'The alert appears on a trusted page',
       caption:'A visitor could mistake the attacker’s warning for a genuine message from the application.'},
     fix:{command:'Render comment as text',result:'Script stays inactive',captions:[
       'The application encodes the comment so the browser treats it as text.',
       'The visitor can read the comment. The browser runs no script from it.'
     ]}
   },
-  {name:'SQLi',title:'SQL injection',icon:FcSearch,source:'SQL_Injection_Prevention',
+  {name:'SQLi',title:'SQL injection',icon:FcKey,source:'SQL_Injection_Prevention',
     normal:{
-      path:[user,server,database],
-      action:'Look up quote Q104',input:'Q104',command:"SELECT total FROM quotes WHERE ref = 'Q104'",result:'Q104 · $850',
+      path:[['pc','Login page'],server,database],
+      action:'Enter a username and password',input:'alex',command:'POST /login · username=alex · password=••••',result:'Signed in as Alex',
       captions:[
-        'A customer enters reference Q104 to check the price on a quote.',
-        'The server sends a SQL command to the database. It asks for one value, the total for Q104.'
+        'Alex types a username and password, then selects Sign in.',
+        'The server looks up Alex’s account and checks the password. Both match, so Alex signs in.'
       ]
     },
     attack:{
       path:[attacker,server,database],
-      payload:'Q104 + [match every quote]',result:'All totals returned',
+      payload:'POST /login · username=[always true] · password=????',result:'Access granted by mistake',
       captions:[
-        'The attacker adds an instruction to the reference. Its goal is to make every quote match.',
-        'The server joins the input directly to the SQL command. The database treats the added text as an instruction.'
+        'The attacker puts a database instruction in the username field. [always true] stands for that instruction in this simulation.',
+        'This login page mixes the username into its database command. The added instruction makes the check pass with a wrong password.'
       ]
     },
-    harm:{icon:FcDataSheet,actor:attacker,headline:'Confidential prices exposed',
-      caption:'The attacker receives totals for other customers’ quotes. The search should have returned one price.'},
-    fix:{command:'SELECT total FROM quotes WHERE ref = ?',result:'No matching quote',captions:[
-      'The server uses a parameterized query. The ? marks where the database accepts a value, keeping the command fixed.',
-      'The database looks for the whole input as one reference. It finds no match and returns no prices.'
+    harm:{headline:'An account opens without the right password',
+      caption:'The attacker can now see private information in someone else’s account.'},
+    fix:{command:'POST /login · username sent as text',result:'Sign-in denied',captions:[
+      'The server now uses a parameterized query. It keeps the database command separate from the text in the form.',
+      'The database searches for the literal username [always true]. No account matches, so the attacker stays signed out.'
     ]}
   },
   {name:'Phishing',title:'Phishing',icon:FcFeedback,source:'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing',
@@ -91,7 +91,7 @@ export const stories:Story[]=[
         'The employee follows the link and enters a password. The fake page sends it to the attacker.'
       ]
     },
-    harm:{icon:FcKey,actor:attacker,headline:'Account access at risk',
+    harm:{headline:'Account access at risk',
       caption:'The attacker now knows the employee’s password and may try to access the real account.'},
     fix:{command:'Verify through saved portal',result:'Suspicious email reported',stopAt:2,captions:[
       'The employee checks the saved payroll portal directly and reports the suspicious email to IT.',
@@ -115,7 +115,7 @@ export const stories:Story[]=[
         'Here the browser includes the login cookie. The server accepts the request without checking its origin.'
       ]
     },
-    harm:{icon:FcAlarmClock,actor:user,headline:'Account settings changed',
+    harm:{headline:'Account settings changed',
       caption:'The user stops receiving email alerts even though they never changed the setting.'},
     fix:{command:'Check CSRF token → missing',result:'Request rejected',stopAt:2,captions:[
       'The server now requires a CSRF token, a secret value supplied by the application’s own form.',
@@ -139,7 +139,7 @@ export const stories:Story[]=[
         'The server confirms the attacker is signed in but never checks permission to read report 42.'
       ]
     },
-    harm:{icon:FcDocument,actor:attacker,headline:'Unauthorized file access',
+    harm:{headline:'Unauthorized file access',
       caption:'The attacker reads another team’s private report. Knowing a file number should never grant access.'},
     fix:{command:'Check permission for report 42',result:'Access denied',stopAt:1,captions:[
       'The server checks the account’s permission for each file before retrieving it.',
@@ -163,7 +163,7 @@ export const stories:Story[]=[
         'Each request can look ordinary. Together they use up the server’s capacity and delay real customers.'
       ]
     },
-    harm:{icon:FcAlarmClock,actor:user,headline:'Service unavailable',
+    harm:{headline:'Service unavailable',
       caption:'Customers wait until their browsers give up. The dashboard is unavailable even though the server is running.'},
     fix:{command:'Filter excess traffic upstream',result:'Dashboard available',stopAt:1,captions:[
       'A filtering service handles the flood before it reaches the application server.',

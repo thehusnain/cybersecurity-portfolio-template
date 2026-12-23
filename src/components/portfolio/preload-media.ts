@@ -3,7 +3,7 @@ import {THEMES,wallpaperSources} from './themes';
 // Share import sites with the app launchers so the bundler emits one chunk per app.
 export const loadApp={
   attacks:()=>import('./Attacks').then(m=>m.Attacks),
-  model:()=>import('./ModelLab').then(m=>m.ModelLab),
+  model:()=>import('./PromptChallenge').then(m=>m.PromptChallenge),
   browser:()=>import('./TraceBrowser').then(m=>m.TraceBrowser),
   settings:()=>import('./SystemSettings').then(m=>m.SystemSettings),
   cipher:()=>import('./MessageCipher').then(m=>m.MessageCipher),
