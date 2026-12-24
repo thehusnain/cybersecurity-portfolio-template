@@ -95,20 +95,38 @@ function Equipment({actor:[Icon,name],frame,login,status,comment}:{
 
 const position=(stop:number)=>15+35*stop;
 
-function Delivery({shot,frame,progress,reduced}:{shot:Shot;frame:number;progress:number;reduced:boolean}){
+// The source clip alternates between an upright pose and bursts of spinning.
+// Play only a complete spin (frames 35–77 or 103–152) on each link.
+function requestPose({from,to,seconds}:Beat,elapsed:number){
+  const hops=Math.abs(to-from);
+  const direction=Math.sign(to-from);
+  const [first,count]=seconds===4?[103,50]:[35,43];
+  const departure=6, stopFrames=14;
+  for(let hop=0;hop<hops;hop++){
+    const origin=from+direction*hop;
+    const tick=elapsed-departure-hop*(count+stopFrames);
+    if(tick<0)return {at:origin,sprite:0};
+    if(tick<count)return {at:origin+direction*(tick+1)/(count+1),sprite:first+tick};
+  }
+  return {at:to,sprite:0};
+}
+
+function Delivery({shot,elapsed,pose}:{shot:Shot;elapsed:number;pose:ReturnType<typeof requestPose>}){
   const {from,to,flood,response,text}=shot;
-  const at=(t:number)=>position(from+(to-from)*t)+'%';
+  const x=position(pose.at)+'%';
   const Arrow=from<to?ArrowRight:ArrowLeft;
-  const t=reduced ? .5 : clamp((progress-.07)/.84);
   return <>
-    {flood&&[1,2,3,4].map(i=>
-      <div className="film-travel" key={i} style={{transform:'translateX('+at((t+i/5)%1)+')'}}>
-        <div className="film-copy"><ClipFrame clip="request-spin" frame={frame+i*12}/></div>
-      </div>)}
-    <div className="film-travel" style={{transform:'translateX('+at(t)+')'}}>
-      <div className="film-delivery"><ClipFrame clip="request-spin" frame={frame}/></div>
+    {flood&&[1,2,3,4].map(i=>{
+      const copy=requestPose(shot,elapsed-i*7);
+      if(!copy.sprite)return null;
+      return <div className="film-travel" key={i} style={{transform:'translateX('+position(copy.at)+'%)'}}>
+        <div className="film-copy"><ClipFrame clip="request-spin" frame={copy.sprite}/></div>
+      </div>;
+    })}
+    <div className="film-travel" style={{transform:'translateX('+x+')'}}>
+      <div className="film-delivery"><ClipFrame clip="request-spin" frame={pose.sprite}/></div>
     </div>
-    <div className="film-travel" style={{transform:'translateX(clamp(var(--limit), '+at(t)+', 100% - var(--limit)))'}}>
+    <div className="film-travel" style={{transform:'translateX(clamp(var(--limit), '+x+', 100% - var(--limit)))'}}>
       <div className="film-packet" data-response={!!response}>
         <strong><i/>{response?'Reply':flood?'Requests':'Request'} <Arrow size={16}/></strong>
         <code>{text}</code>
@@ -120,11 +138,11 @@ function Delivery({shot,frame,progress,reduced}:{shot:Shot;frame:number;progress
 function Network({story,shot,frame,reduced}:{story:Story;shot:Shot;frame:number;reduced:boolean}){
   const {phase,phaseStart,from,to,reaction,last}=shot;
   const elapsed=frame-shot.start;
-  const progress=elapsed/(shot.end-shot.start);
   const moving=from!==to;
-  const active=moving?Math.round(from+(to-from)*progress):from;
+  const pose=requestPose(shot,elapsed);
+  const active=Math.round(pose.at);
   const protectedPhase=phase==='defense';
-  const result=last&&(!moving||progress>=.92);
+  const result=last&&pose.at===to;
   const login=result?(protectedPhase?'denied':phase==='attack'?'granted':'verified'):phase==='normal'?'normal':'payload';
   const overloaded=story.name==='DDoS'&&phase==='attack'&&(from===2||to===2);
   const comment=story.name==='XSS'&&last&&phase!=='normal'?(protectedPhase?'text':'alert'):undefined;
@@ -144,7 +162,7 @@ function Network({story,shot,frame,reduced}:{story:Story;shot:Shot;frame:number;
           <ClipFrame clip={reaction} frame={elapsed}/>
         </div>}
       </div>)}
-    {moving?<Delivery shot={shot} frame={frame} progress={progress} reduced={reduced}/>:
+    {moving?<Delivery shot={shot} elapsed={elapsed} pose={pose}/>:
       <div className="film-speech" data-at={from} style={{transform:'translateY('+(1-enter)*10+'px)'}}>{shot.text}</div>}
   </div>;
 }
@@ -179,8 +197,8 @@ function StoryPlayer({story,replay}:{story:Story;replay:()=>void}){
     return ()=>{cancelAnimationFrame(id);document.removeEventListener('visibilitychange',reset)};
   },[paused,finished,end]);
   const shot=shots.find(item=>frame<item.end)??shots[shots.length-1];
-  const displayFrame=reduce?Math.floor((shot.start+shot.end)/2):frame;
   const moving=shot.from!==shot.to;
+  const displayFrame=reduce?(moving?shot.end-1:Math.floor((shot.start+shot.end)/2)):frame;
   const direction=moving?shot.path[shot.from][1]+' to '+shot.path[shot.to][1]:shot.path[shot.from][1];
   const cisa=story.source.startsWith('https:');
   return <section className="story-player" data-phase={shot.phase} data-paused={paused||finished}>
