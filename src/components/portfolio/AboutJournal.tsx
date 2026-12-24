@@ -508,8 +508,7 @@ function RecordPage({side,inspect}:{side:'left'|'right';inspect:(record:Evidence
 function CoverLettering(){
   return <>
     <span className="journal-lettering">
-      <strong>Field Journal</strong>
-      <span>Husnain Fiaz</span>
+      <strong>Husnain’s<br/>Journal</strong>
     </span>
     <span className="journal-open-hint">Open journal <b aria-hidden="true">↗</b></span>
   </>;
