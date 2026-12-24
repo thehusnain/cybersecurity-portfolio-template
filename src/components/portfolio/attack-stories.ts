@@ -2,173 +2,161 @@ import type {IconType} from 'react-icons';
 import {FcComments,FcDocument,FcFeedback,FcGlobe,FcMultipleDevices,FcKey,FcSettings,FcFilingCabinet,FcSms} from 'react-icons/fc';
 
 export type Actor=[icon:IconType|'rack'|'pc'|'phone'|'database',label:string];
-type Journey={
-  path:[Actor,Actor,Actor];
-  result:string;
-  captions:[string,string];
+export type Stop=0|1|2;
+export type Reaction='attacker'|'watch'|'panic'|'victory';
+export type Beat={
+  from:Stop;to:Stop;text:string;caption:string;seconds:number;
+  reaction?:Reaction;response?:boolean;flood?:boolean;resetPath?:boolean;
 };
 export type Story={
   name:string;title:string;icon:IconType;source:string;
-  normal:Journey & {action:string;input:string;command:string};
-  attack:Journey & {payload:string};
-  harm:{headline:string;caption:string};
-  fix:{command:string;result:string;captions:[string,string];stopAt?:1|2};
+  path:[Actor,Actor,Actor];intruder:Actor;intruderAt?:Stop;shield:Stop;
+  normal:Beat[];attack:Beat[];defense:Beat[];
 };
+
+const say=(at:Stop,text:string,caption:string,reaction?:Reaction,seconds=4):Beat=>
+  ({from:at,to:at,text,caption,reaction,seconds});
+const send=(from:Stop,to:Stop,text:string,caption:string,seconds=Math.abs(to-from)===2?5:3):Beat=>
+  ({from,to,text,caption,seconds});
+const reply=(from:Stop,to:Stop,text:string,caption:string):Beat=>({...send(from,to,text,caption),response:true});
 
 const user:Actor=['phone','User'];
 const attacker:Actor=['pc','Attacker'];
 const server:Actor=['rack','App server'];
-const database:Actor=['database','Database'];
-const inbox:Actor=[FcFeedback,'Inbox'];
-const internet:Actor=[FcGlobe,'Internet'];
-const files:Actor=[FcFilingCabinet,'File storage'];
-const browser:Actor=['pc','User’s browser'];
-
-// Code fragments are display text. The animation never evaluates input.
+const browser:Actor=['pc','Browser'];
+const botnet:Actor=[FcMultipleDevices,'Many devices'];
+// Displayed as text only. No input here is executed or sent over the network.
 export const sqlCondition='OR 1=1';
+const script='<script>alert(1)</script>';
+const flood:Beat={...send(0,1,'GET /dashboard × 10,000','Many devices request the same page at once.',4),flood:true};
+
 export const stories:Story[]=[
   {name:'XSS',title:'Cross-site scripting',icon:FcComments,source:'Cross_Site_Scripting_Prevention',
-    normal:{
-      path:[['pc','Author'],server,browser],
-      action:'Post a project update',input:'“Report ready”',command:'POST /comments · text=Report ready',result:'Report ready',
-      captions:[
-        'An employee posts a comment on a shared project page.',
-        'The server saves the comment. When a colleague opens the page, the browser displays the text.'
-      ]
-    },
-    attack:{
-      path:[attacker,server,browser],
-      payload:'<script>alert(1)</script>',result:'Browser alert: 1',
-      captions:[
-        'The attacker posts a script as a comment. The alert function asks the browser to display the number 1.',
-        'The site inserts the comment into the page as code. The next visitor’s browser runs the script.'
-      ]
-    },
-    harm:{headline:'The browser shows an unexpected alert',
-      caption:'The number 1 is harmless. The alert shows that someone else’s code ran on a page the visitor trusts.'},
-    fix:{command:'Render comment as text',result:'Script stays inactive',captions:[
-      'The application encodes the comment so the browser treats it as text.',
-      'The visitor can read the comment. The browser runs no script from it.'
-    ]}
-  },
+    path:[['pc','Author'],server,['pc','Reader']],intruder:attacker,shield:1,
+    normal:[
+      say(0,'I’ll post an update.','A teammate leaves a comment on a shared page.','watch',3),
+      send(0,1,'Report ready','The server saves the comment.'),
+      send(2,1,'GET /project','A colleague opens the project page.'),
+      reply(1,2,'Report ready','The browser displays the comment as ordinary text.')
+    ],
+    attack:[
+      say(0,'What if I post code?','An attacker uses the same comment box.','attacker',3),
+      send(0,1,script,'This comment contains a script that asks the browser to show the number 1.',4),
+      send(2,1,'GET /project','The reader opens the same page again.'),
+      reply(1,2,script,'The server puts the comment straight into the page as HTML.'),
+      say(2,'Why did I get a pop-up?','An alert shows “1”. The browser ran someone else’s code on a trusted page.','panic',5)
+    ],
+    defense:[
+      say(1,'I’ll encode the comment.','The server now keeps user text separate from the page’s HTML.'),
+      send(2,1,'GET /project','The reader opens the page with the same comment.'),
+      reply(1,2,'&lt;script&gt;…','The server sends the angle brackets as encoded text.'),
+      say(2,'Just text. No pop-up!','The reader can see the script tags, but the browser never runs them.','victory',5)
+    ]},
   {name:'SQLi',title:'SQL injection',icon:FcKey,source:'SQL_Injection_Prevention',
-    normal:{
-      path:[['pc','Login page'],server,database],
-      action:'Enter a username and password',input:'alex',command:'POST /login · username=alex · password=••••',result:'Signed in as Alex',
-      captions:[
-        'Alex types a username and password, then selects Sign in.',
-        'The server looks up Alex’s account and checks the password. Both match, so Alex signs in.'
-      ]
-    },
-    attack:{
-      path:[attacker,server,database],
-      payload:'POST /login · SQL fragment: '+sqlCondition,result:'Access granted by mistake',
-      captions:[
-        'The attacker sends a login request containing a SQL condition. One always equals one, so this comparison is always true.',
-        'The server mixes input into its query. In this example, the extra OR condition makes the check pass with the wrong password.'
-      ]
-    },
-    harm:{headline:'An account opens without the right password',
-      caption:'The attacker can now see private information in someone else’s account.'},
-    fix:{command:'POST /login · username sent as text',result:'Sign-in denied',captions:[
-      'The server now uses a parameterized query. It keeps the database command separate from the text in the form.',
-      'The database treats the entire username as text. No account matches, so the attacker stays signed out.'
-    ]}
-  },
+    path:[['pc','Login page'],server,['database','Database']],intruder:attacker,shield:1,
+    normal:[
+      say(0,'Signing in as Alex.','Alex enters a username and password.','watch',3),
+      send(0,1,'POST /login · alex','The login form sends Alex’s details to the server.'),
+      send(1,2,'Look up alex','The database looks up Alex’s account.'),
+      reply(2,0,'Signed in','The account matches and the server verifies the password. Alex is in.')
+    ],
+    attack:[
+      say(0,'Can I change that check?','An attacker enters a SQL condition in the same form.','attacker'),
+      send(0,1,'POST /login · '+sqlCondition,'The login request carries a condition in the username field.'),
+      send(1,2,sqlCondition,'The server mixes input into the query. One equals one, so the extra condition is true.',4),
+      reply(2,0,'Access granted','The unsafe check passes even though the password is wrong.'),
+      say(0,'I’m in.','The attacker can now see an account that belongs to someone else.','attacker',3)
+    ],
+    defense:[
+      say(1,'The query stays fixed.','A parameterized query keeps the username separate from SQL instructions.'),
+      send(0,1,'POST /login · '+sqlCondition,'The attacker submits the same text again.'),
+      send(1,2,'Look up “'+sqlCondition+'”','The database looks for that literal username. No account matches.',4),
+      reply(2,0,'Sign-in denied','The server refuses the login. The input could not change the query.'),
+      say(0,'Locked out.','The same condition is now just a string of characters.','panic',3)
+    ]},
   {name:'Phishing',title:'Phishing',icon:FcFeedback,source:'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing',
-    normal:{
-      path:[['rack','Payroll'],inbox,user],
-      action:'Review a payslip',input:'Company payroll portal',command:'Open saved payroll portal',result:'Payslip available',
-      captions:[
-        'Payroll emails an employee when a new payslip is available.',
-        'The employee opens the company portal from a saved bookmark and views the payslip.'
-      ]
-    },
-    attack:{
-      path:[attacker,inbox,user],
-      payload:'https://payroll.example.invalid/login',result:'Password exposed',
-      captions:[
-        'An attacker copies the payroll email and replaces the link. The new link leads to a fake portal.',
-        'The employee follows the link and enters a password. The fake page sends it to the attacker.'
-      ]
-    },
-    harm:{headline:'Account access at risk',
-      caption:'The attacker now knows the employee’s password and may try to access the real account.'},
-    fix:{command:'Verify through saved portal',result:'Suspicious email reported',stopAt:2,captions:[
-      'The employee checks the saved payroll portal directly and reports the suspicious email to IT.',
-      'The employee avoids the fake page. The attacker receives no password.'
-    ]}
-  },
+    path:[['pc','Employee'],[FcGlobe,'Browser'],['rack','Payroll site']],intruder:[FcFeedback,'Fake site'],intruderAt:2,shield:1,
+    normal:[
+      say(0,'Time to check my pay.','An employee opens the payroll portal from a saved bookmark.','watch',3),
+      send(0,2,'payroll.example','The browser goes to the company address.'),
+      reply(2,0,'Payslip ready','The payroll site sends back the employee’s payslip.')
+    ],
+    attack:[
+      say(2,'Urgent! Verify your pay.','An impersonator sends a convincing email with a link to a lookalike site.','attacker'),
+      send(2,0,'Payroll notice','The employee receives an unexpected sign-in request.'),
+      send(0,2,'payroll.example.invalid','The link opens a different address. The page looks familiar.'),
+      reply(2,0,'Sign in again','The fake site displays a copy of the payroll form.'),
+      send(0,2,'Password ••••••','The employee submits the form. The password goes to the impersonator.'),
+      say(0,'Where’s my payslip?','The real payroll site never received the request.','panic')
+    ],
+    defense:[
+      say(0,'I’ll check the address.','The employee checks the link against their bookmark, payroll.example.','watch'),
+      send(0,1,'payroll.example.invalid','The address does not match the bookmark.'),
+      reply(1,0,'Different domain','The employee reports the email and leaves the link unopened.'),
+      say(0,'I’ll use my bookmark.','Open the service directly when an unexpected message asks you to sign in.','victory')
+    ]},
   {name:'CSRF',title:'Cross-site request forgery',icon:FcSettings,source:'Cross-Site_Request_Forgery_Prevention',
-    normal:{
-      path:[[FcSettings,'Settings'],browser,server],
-      action:'Enable email alerts',input:'Alerts on · user approved',command:'POST /settings · alerts=on',result:'Alerts enabled',
-      captions:[
-        'A signed-in user turns on email alerts and selects Save.',
-        'The browser sends the setting and a login cookie. The cookie tells the server which account is signed in.'
-      ]
-    },
-    attack:{
-      path:[[FcGlobe,'External site'],browser,server],
-      payload:'POST /settings · alerts=off',result:'Alerts disabled',
-      captions:[
-        'The user opens an external page. It triggers a request to turn off alerts without the user’s approval.',
-        'Here the browser includes the login cookie. The server accepts the request without checking its origin.'
-      ]
-    },
-    harm:{headline:'Account settings changed',
-      caption:'The user stops receiving email alerts even though they never changed the setting.'},
-    fix:{command:'Check CSRF token → missing',result:'Request rejected',stopAt:2,captions:[
-      'The server now requires a CSRF token, a secret value supplied by the application’s own form.',
-      'The external page cannot supply the token. The server rejects the change and keeps alerts enabled.'
-    ]}
-  },
+    path:[[FcSettings,'Settings'],browser,server],intruder:[FcGlobe,'External site'],shield:2,
+    normal:[
+      say(0,'Turn my alerts on.','A signed-in user selects Save on the settings page.','watch',3),
+      send(0,1,'Alerts on','The browser prepares the change the user requested.'),
+      send(1,2,'POST /settings · alerts=on','The browser includes a cookie that identifies the signed-in user.'),
+      reply(2,1,'Alerts enabled','The server saves the setting and confirms it in the browser.')
+    ],
+    attack:[
+      say(0,'Turn their alerts off.','The user visits an unrelated site while still signed in.','attacker'),
+      send(0,1,'Unwanted change','The other site triggers a request the user never approved.'),
+      send(1,2,'POST /settings · alerts=off','The browser sends the request with the user’s login cookie.'),
+      reply(2,1,'Alerts disabled','The server trusts the cookie alone and changes the setting.'),
+      say(1,'I never clicked Save!','The user stops getting alerts without knowing why.','panic')
+    ],
+    defense:[
+      say(2,'Where’s the form token?','The server now requires a secret token from its own settings form.'),
+      send(0,1,'Unwanted change','The external site tries again.'),
+      send(1,2,'Token missing','The browser still sends the cookie, but the external site cannot supply the token.',4),
+      reply(2,1,'Change rejected','The server refuses the request.'),
+      say(1,'Alerts are still on.','A login cookie alone can no longer authorize the change.','victory')
+    ]},
   {name:'IDOR',title:'Insecure direct object reference',icon:FcDocument,source:'Insecure_Direct_Object_Reference_Prevention',
-    normal:{
-      path:[user,server,files],
-      action:'Open an assigned report',input:'Report 41 · assigned',command:'GET /reports/41',result:'Report 41 opened',
-      captions:[
-        'An analyst opens report 41, a file assigned to their account.',
-        'The server retrieves the file and sends it to the analyst.'
-      ]
-    },
-    attack:{
-      path:[attacker,server,files],
-      payload:'GET /reports/42',result:'Report 42 disclosed',
-      captions:[
-        'The attacker requests a different report. The payload is a valid file number that belongs to another team.',
-        'The server confirms the attacker is signed in but never checks permission to read report 42.'
-      ]
-    },
-    harm:{headline:'Unauthorized file access',
-      caption:'The attacker reads another team’s private report. Knowing a file number should never grant access.'},
-    fix:{command:'Check permission for report 42',result:'Access denied',stopAt:1,captions:[
-      'The server checks the account’s permission for each file before retrieving it.',
-      'The attacker cannot open report 42. The assigned team can still read it.'
-    ]}
-  },
+    path:[user,server,[FcFilingCabinet,'File storage']],intruder:attacker,shield:1,
+    normal:[
+      say(0,'I need my report.','An analyst opens report 41, which belongs to their team.','watch',3),
+      send(0,2,'GET /reports/41','The server asks storage for report 41.'),
+      reply(2,0,'Report 41','The correct file travels back to the analyst.')
+    ],
+    attack:[
+      say(0,'What’s in report 42?','A different report belongs to another team.','attacker'),
+      send(0,1,'GET /reports/42','A signed-in attacker requests that file.'),
+      send(1,2,'Report 42','The server checks the login but skips the file permission check.'),
+      reply(2,0,'Report 42','Storage returns the private report through the server.'),
+      say(0,'I can read their file!','The application exposed another team’s data.','attacker')
+    ],
+    defense:[
+      say(1,'Who can read this file?','The server now checks access to each requested report.'),
+      send(0,1,'GET /reports/42','The same request reaches the server.'),
+      say(1,'Wrong team.','This account has no permission for report 42. Storage stays idle.'),
+      reply(1,0,'403 · Access denied','Only a denial comes back. The file never leaves storage.'),
+      say(0,'No report this time.','Knowing a report number does not grant permission to read it.','panic')
+    ]},
   {name:'DDoS',title:'Distributed denial of service',icon:FcSms,source:'Denial_of_Service',
-    normal:{
-      path:[user,internet,server],
-      action:'Open a service dashboard',input:'One page request',command:'GET /dashboard',result:'Dashboard loaded',
-      captions:[
-        'A customer opens a dashboard to check service availability.',
-        'The server receives the request and returns the dashboard.'
-      ]
-    },
-    attack:{
-      path:[[FcMultipleDevices,'Many devices'],internet,server],
-      payload:'GET /dashboard × 10,000',result:'Request timed out',
-      captions:[
-        'The payload is an ordinary page request. The attacker makes many devices send it at the same time.',
-        'Each request can look ordinary. Together they use up the server’s capacity and delay real customers.'
-      ]
-    },
-    harm:{headline:'Service unavailable',
-      caption:'Customers wait until their browsers give up. The dashboard is unavailable even though the server is running.'},
-    fix:{command:'Filter excess traffic upstream',result:'Dashboard available',stopAt:1,captions:[
-      'A filtering service handles the flood before it reaches the application server.',
-      'The server has capacity for legitimate requests again. Customers can open the dashboard.'
+    path:[user,[FcGlobe,'Network'],server],intruder:botnet,shield:1,
+    normal:[
+      say(0,'Open my dashboard.','A customer visits the dashboard.','watch',3),
+      send(0,2,'GET /dashboard','One request travels across the network.'),
+      reply(2,0,'Dashboard ready','The server has enough capacity to answer quickly.')
+    ],
+    attack:[
+      say(0,'All at once!','Many devices begin requesting the same page.','attacker',3),
+      flood,
+      {...send(1,2,flood.text,'The network forwards the flood. Requests pile up faster than the server can respond.',4),flood:true},
+      say(2,'I can’t keep up!','The server is overloaded. Real customers wait for a reply that never arrives.',undefined,5)
+    ],
+    defense:[
+      say(1,'Filter the flood here.','A traffic filter can drop excess requests before they reach the server.'),
+      flood,
+      say(1,'Excess traffic dropped.','The flood stops here. The server has room for legitimate visitors.'),
+      {...send(0,2,'GET /dashboard','A customer tries again. The filter lets this request through.'),resetPath:true},
+      reply(2,0,'Dashboard ready','The page reaches the customer again.'),
+      say(0,'Back online!','Filtering upstream keeps the service available.','victory',3)
     ]}
-  }
 ];

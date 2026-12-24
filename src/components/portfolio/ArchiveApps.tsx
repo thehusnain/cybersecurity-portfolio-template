@@ -34,6 +34,23 @@ function Empty({reset}:{reset:()=>void}){
   return <div className="archive-empty" role="status">No matching records.<button onClick={reset}>Clear filters</button></div>;
 }
 
+export function EvidencePreview({record,thumbnail=false}:{record:Evidence;thumbnail?:boolean}){
+  const form=record.collegeForm;
+  if(!form)return <img src={asset(record.image)} alt={thumbnail?'':record.title} loading={thumbnail?'lazy':'eager'}/>;
+
+  // Match the scan's coordinate system so the fields scale with the form at every zoom.
+  return <svg className="college-form" viewBox="0 0 1247 935" role="img" aria-hidden={thumbnail}
+    aria-label={`Self-filled preview for ${form.recipient}, ${form.service}, session ${form.session}`}>
+    <image href={asset(record.image)} width="1247" height="935"/>
+    <g fill="#193e72" textAnchor="middle" fontFamily="var(--font-script)">
+      <text x="700" y="413" fontSize="46">{form.recipient}</text>
+      <text x="610" y="514" fontSize="33">{form.service}</text>
+      <text x="680" y="610" fontSize="35">{form.session}</text>
+    </g>
+    <text x="623" y="803" textAnchor="middle" fontSize="20" fill="#54645e">Self-filled portfolio preview</text>
+  </svg>;
+}
+
 export function Credentials({inspect}:{inspect:Inspect}){
   const [category,setCategory]=useState('All');
   const [query,setQuery]=useState('');
@@ -44,10 +61,9 @@ export function Credentials({inspect}:{inspect:Inspect}){
       query={query} search={setQuery} placeholder="Search certificates"/>
     <section key={category+query} className="certificate-gallery archive-scroll" aria-label="Certificate gallery">
       {records.map(record=><button data-opening-sound className="certificate-card" key={record.title}
-        onClick={()=>inspect(record,record.image?records.filter(item=>item.image):[record])}>
+        onClick={()=>inspect(record,records)}>
         <span className="certificate-print">
-          {record.image?<img src={asset(record.image)} alt="" loading="lazy"/>:
-            <span className="certificate-summary"><Award aria-hidden="true"/>Certificate of Achievement</span>}
+          <EvidencePreview record={record} thumbnail/>
         </span>
         <span className="certificate-info">
           <span className="certificate-kind" data-kind={record.category}>

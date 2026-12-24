@@ -1,5 +1,8 @@
 export const asset=(name:string)=>`/assets/${name}`;
-export type Evidence={title:string;image:string;meta:string;description?:string;original?:string};
+export type Evidence={
+  title:string;image:string;meta:string;description?:string;original?:string;
+  collegeForm?:{recipient:string;service:string;session:string};
+};
 export type CertificateCategory = 'Awards'|'Recognition'|'Training'|'CTF certificates'|'Internships';
 export const l3mon:Evidence={
   title:'L3m0n CTF 2026',meta:'Husnain · Fsociety · 2026',
@@ -12,8 +15,36 @@ const kbxac:Evidence={
 export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {
   category:'Recognition',title:'Computing Society Achievement',meta:'Department of Computer Science · 14 November 2026',
-  description:'The Computing Society recognized my contributions to the society at Govt. Akhtar Nawaz Khan Degree College.',
-  image:''
+  description:'The Department of Computer Science recognized my contributions to the Computing Society.',
+  image:'certificates/computing-society-2026.webp',original:'certificates/Husnain_Fiaz_Computing_Society.png'
+},
+{
+  category:'Training',title:'Ignite Cybersecurity Workshop · Islamabad (Advanced)',
+  meta:'Workshop participation · 16–17 October 2026',
+  description:'I attended the advanced workshop in Islamabad as part of the 5th Digital Pakistan Cybersecurity Hackathon.',
+  image:'certificates/ignite-5dpch-islamabad-advanced.webp',
+  original:'certificates/Husnain Fiaz - Ignite 5DPCH - Islamabad (Advanced) - Participant Certificate.jpg'
+},
+{
+  category:'Training',title:'Ignite Cybersecurity Workshop · Haripur',
+  meta:'Workshop participation · 10–12 September 2026',
+  description:'I attended the Haripur workshop as part of the 5th Digital Pakistan Cybersecurity Hackathon.',
+  image:'certificates/ignite-5dpch-haripur.webp',
+  original:'certificates/Husnain Fiaz - Ignite 5DPCH - Haripur - Participant Certificate.jpg'
+},
+{
+  category:'Recognition',title:'Cybersecurity Workshop Appreciation',
+  meta:'Ignite · University of Haripur · 10–12 September 2026',
+  description:'Ignite recognized my performance in the hands-on workshop at the 5th Digital Pakistan Cybersecurity Hackathon.',
+  image:'certificates/workshop-certificiate-position.webp'
+},
+{
+  category:'Recognition',title:'Certificate of Appreciation',
+  meta:'Character Building Society · 2023 · Self-filled preview',
+  collegeForm:{recipient:'Mr. Husnain Fiaz',service:'Member',session:'2023'},
+  description:'I filled in my name, service and session for this portfolio preview. The original college form is blank.',
+  image:'certificates/character-building-society-form.webp',
+  original:'certificates/certificate-of-appericiation-from-the-collge-for-representing-good-progess-in-cys.png'
 },
 {
   category:'Recognition',title:'Haripur Builders Hack Day',meta:'Revnix · Participation · 2026',
@@ -31,7 +62,6 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
   description:'Our team, Fsociety, presented VenueRelay at PAF-IAST’s virtual website and app development competition.',
   image:'certificates/build-for-campus-2026.webp',original:'certificates/2nd - Husnain Fiaz (Fsociety).pdf'
 },
-{category:'Awards',title:'Digital Pakistan Cybersecurity Hackathon',meta:'Ignite Hackathon · September 2026',description:'A hands-on workshop covering web security, cryptography, penetration testing, and Wi-Fi security.',image:'certificates/workshop-certificiate.webp'},
 {category:'Training',title:'Certified Cybersecurity Foundations',meta:'Hackviser · July 2026',description:'CORE certification, earned through training modules and practical security exercises.',image:'certificates/hackiver-CORE.webp'},
 {category:'Training',title:'Introduction to Digital Forensics',meta:'Centri · August 2026',description:'Linux, steganography, archive analysis, and an investigation using a mock disk image.',image:'certificates/introduction-to-forensic.webp'},
 {category:'Training',title:'Certified Threat Intelligence & Governance Analyst',meta:'Red Team Leaders · February 2026',image:'ctfs/readteamcertificate.webp'},
@@ -52,8 +82,7 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {category:'Internships',title:'Summer Internship',meta:'Secured X Wave LLP · July–August 2026',image:'internships/internships--securedxwave--certificate.webp'},
 {category:'Internships',title:'Ethical Hacking Internship',meta:'Secure Dev Labs · Completion',image:'internships/internships--securedevlabs--secure-dev-labs.webp'}];
 export const deferredPlacementCertificateTitles=new Set([
-  'Build for Campus Hackathon 2026',
-  'Digital Pakistan Cybersecurity Hackathon'
+  'Build for Campus Hackathon 2026'
 ]);
 export type Ctf=Evidence&{team:string;result:string;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[

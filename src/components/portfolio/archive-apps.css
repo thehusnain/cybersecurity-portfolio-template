@@ -59,14 +59,12 @@
   flex:none;position:relative;background:radial-gradient(ellipse at top,#f6fafc,#dee7ee);
   aspect-ratio:1.78;padding:15px;
 }
-.certificate-print img {
+.certificate-print :is(img,.college-form) {
   position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;
   filter:drop-shadow(0 4px 6px #0005);transition:transform .3s;
 }
-.certificate-summary {position:absolute;inset:10%;display:grid;place-items:center;align-content:center;gap:8px;color:#19354b;background:#fffdf6;border:4px double #bf985e}
-.certificate-summary svg {width:34%;height:auto;max-height:50px;color:#905112}
 .certificate-card:is(:hover,:focus-visible) {border-color:var(--app-accent);background:#eff6fb}
-.certificate-card:is(:hover,:focus-visible) img,.internship-list button:hover img {transform:scale(1.045)}
+.certificate-card:is(:hover,:focus-visible) :is(img,.college-form),.internship-list button:hover img {transform:scale(1.045)}
 .certificate-info {padding:15px 17px 18px;display:grid;gap:5px;font-size:14px;line-height:1.35;color:var(--secondary)}
 .certificate-kind {display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--app-accent);margin-bottom:3px}
 .certificate-kind[data-kind=Internships] {color:#1b7169}
@@ -162,8 +160,8 @@
 .document-controls>div button {padding:9px}
 .document-controls button[aria-disabled=true] {opacity:.35;cursor:default}
 .document-image {background:#e5edf2;overflow:auto;flex:none;border-radius:8px;max-height:60dvh}
-.document-image img {width:100%;max-height:60dvh;object-fit:contain}
-.document-image[data-zoom=true] img {max-width:none;max-height:none;width:max(165%,1050px)}
+.document-image :is(img,.college-form) {width:100%;max-height:60dvh;object-fit:contain}
+.document-image[data-zoom=true] :is(img,.college-form) {max-width:none;max-height:none;width:max(165%,1050px)}
 @media(max-width:900px) {
   .certificate-gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
   .archive-filter>div {gap:3px}

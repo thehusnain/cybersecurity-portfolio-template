@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- Local evidence previews have matching original downloads. */
 import {useDeskPreference,saveDeskPreference} from './desk-preferences';
 import {saveWallpaper,useDesktopWallpaper,type DesktopWallpaper} from './desktop-wallpapers';
 import {Activity,useEffect,useRef,useState} from 'react';
@@ -13,7 +12,7 @@ import {CatLoader} from './CatLoader';
 import {DesktopWindow} from './DesktopWindow';
 import {WebWeaver} from './WebWeaver';
 import {ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
-import {Credentials,Work,Competitions,Internships} from './ArchiveApps';
+import {Credentials,EvidencePreview,Work,Competitions,Internships} from './ArchiveApps';
 import {AboutJournal} from './AboutJournal';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {asset,type Evidence} from './data';
@@ -224,10 +223,10 @@ export function Portfolio(){
                 <button aria-label="Next certificate" aria-disabled={index===collection.length-1} onClick={()=>step(1)}><ChevronRight/></button>
               </div>}
               <button aria-pressed={zoom} aria-label={zoom?'Fit document':'Zoom in'} onClick={()=>setZoom(!zoom)}>{zoom?<ZoomOut/>:<ZoomIn/>}<span>{zoom?'Fit document':'Zoom in'}</span></button>
-              <a href={asset(evidence.original??evidence.image)} target="_blank" rel="noreferrer">Open original <ArrowUpRight/></a>
+              <a href={asset(evidence.original??evidence.image)} target="_blank" rel="noreferrer">{evidence.collegeForm?'Open blank original':'Open original'} <ArrowUpRight/></a>
             </div>
             <div key={evidence.image} className="document-image" data-zoom={zoom} tabIndex={zoom?0:undefined}>
-              <img src={asset(evidence.image)} alt={evidence.title}/>
+              <EvidencePreview record={evidence}/>
             </div>
           </>}
           {evidence.description&&<p>{evidence.description}</p>}
