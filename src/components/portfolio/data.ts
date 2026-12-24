@@ -29,7 +29,7 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
   category:'Training',title:'Ignite Cybersecurity Workshop · Haripur',
   meta:'Workshop participation · 10–12 September 2026',
   description:'I attended the Haripur workshop as part of the 5th Digital Pakistan Cybersecurity Hackathon.',
-  image:'certificates/ignite-5dpch-haripur.webp',
+  image:'certificates/ignite-5dpch-haripur.webp?v=f9a28147',
   original:'certificates/Husnain Fiaz - Ignite 5DPCH - Haripur - Participant Certificate.jpg'
 },
 {
