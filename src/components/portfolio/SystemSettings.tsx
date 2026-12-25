@@ -13,10 +13,11 @@ import {usePortfolioContent} from './PortfolioContent';
 export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|null;wallpaper:DesktopWallpaper;onWallpaper:(value:DesktopWallpaper)=>void}){
   const {projects}=usePortfolioContent();
   const browserCount=useDeskPreference(browserCountPreference,'off')==='on';
-  const [section,setSection]=useState<'Personalize'|'Spider'|'About OS'>('Personalize');
+  const [section,setSection]=useState<'Personalize'|'Companions'|'About OS'>('Personalize');
+  const catEnabled=useDeskPreference('hf-cat','on')==='on';
   const spiderEnabled=useSpiderEnabled();
   return <div className="sys-settings">
-    <nav aria-label="Settings sections">{(['Personalize','Spider','About OS'] as const).map(name=><button data-opening-sound key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>{name}</button>)}</nav>
+    <nav aria-label="Settings sections">{(['Personalize','Companions','About OS'] as const).map(name=><button data-opening-sound key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>{name}</button>)}</nav>
     {section==='Personalize'?<section className="sys-personalize" aria-label="Personalize">
       <h2>Desktop wallpaper</h2><p>{season?'A seasonal scene is active. Pick a wallpaper to leave it.':'Pick a moving wallpaper. Your choice saves automatically.'}</p>
       <div className="paper-choices wallpaper-choices" role="group" aria-label="Desktop wallpapers">
@@ -26,7 +27,13 @@ export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|nul
           {!season&&wallpaper.id===item.id&&<b aria-hidden="true">✓</b>}
         </button>)}
       </div>
-    </section>:section==='Spider'?<section className="sys-spider" aria-label="Spider settings">
+    </section>:section==='Companions'?<section className="sys-spider" aria-label="Desktop companions">
+      <h2>Mochi the cat</h2>
+      <div className="sys-spider-control"><label htmlFor="cat-companion">Show the cat</label>
+        <button id="cat-companion" role="switch" aria-checked={catEnabled} onClick={()=>saveDeskPreference('hf-cat',catEnabled?'off':'on')}><i aria-hidden="true"/>{catEnabled?'On':'Off'}</button>
+      </div>
+      <p>{catEnabled?'Click Mochi for apps and tricks. Drag Mochi onto the Terminal or the name Husnain Fiaz. After a short rest, Mochi hops down.':'Mochi is hidden. Turn on “Show the cat” here in Settings → Companions to bring Mochi back.'}</p>
+      <br/>
       <h2>Spider companion</h2>
       <div className="sys-spider-control"><label htmlFor="spider-companion">Show the spider</label>
         <button id="spider-companion" role="switch" aria-label="Show the spider" aria-checked={spiderEnabled} onClick={()=>setSpiderEnabled(!spiderEnabled)}><i aria-hidden="true"/>{spiderEnabled?'On':'Off'}</button>

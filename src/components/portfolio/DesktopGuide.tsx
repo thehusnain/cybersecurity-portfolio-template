@@ -11,7 +11,7 @@ const tips=[
   ['attacks','Attacks','Compare normal requests, attack payloads and defenses.'],
   ['model','Prompt Vault','Chat with Pip to unlock the vault. Open the guidebook to learn about prompt injection.'],
   ['map','Threat Map','Explore reported cyberattacks by country.'],
-  ['settings','Settings','Pick a wallpaper, hide the spider, or clear its threads.'],
+  ['settings','Settings','Change wallpaper or show and hide the cat and spider.'],
 ] as const;
 export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
   const [open,setOpen]=useState(false);
@@ -30,6 +30,7 @@ export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
     {open&&<aside aria-label="Desk guide">
       <header>Things to try<button aria-label="Close guide" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X/></button></header>
       {tips.map(([id,title,tip])=><button key={id} onClick={()=>{setOpen(false);visit(id)}}><InkIcon name={id}/><span><strong>{title}</strong>{tip}</span></button>)}
+      <p>Click Mochi to open an app or try a trick. Drag the cat onto the Terminal or Husnain’s name. Mochi hops down after a short rest.</p>
       <p>Click or double-tap an empty spot to make the spider jump. Press Escape to close a window.</p>
       <p>Pixel Cat Loaf cursor by <a href="https://sweezy-cursors.com/" target="_blank" rel="noopener noreferrer"><u>Sweezy Cursors</u></a></p>
     </aside>}

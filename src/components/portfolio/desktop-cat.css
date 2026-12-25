@@ -1,0 +1,42 @@
+.desk-kitten{position:fixed;left:0;top:0;z-index:81;pointer-events:none;--kitten-scale:.8}
+.desk-kitten>button{
+  display:block;position:absolute;bottom:0;left:-44px;width:88px;height:122px;transform-origin:50% 100%;
+  transform:scale(var(--kitten-scale));touch-action:none;border-radius:48%;user-select:none;
+  cursor:grab;pointer-events:auto;
+}
+.desk-kitten>button:disabled{pointer-events:none}
+.desk-kitten canvas{position:absolute;left:-96px;bottom:-66px;width:280px;height:240px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
+.desk-kitten>button:before{
+  content:'';position:absolute;left:-5px;width:98px;height:13px;bottom:-6px;border-radius:50%;
+  background:radial-gradient(ellipse,#39201b6b,transparent 70%);
+}
+.desk-kitten:is([data-motion=carry],[data-motion=jump],[data-motion=climb],[data-motion=toss],[data-sloped]) button:before{opacity:0}
+.desk-kitten[data-motion=carry] button{cursor:grabbing}
+.kitten-panel,.kitten-speech,.kitten-reminder{
+  background:#fffaf1;border:2px solid #19374c;box-shadow:3px 4px #19374c;color:#19374c;
+  font:15px/1.28 var(--font-site);
+}
+.kitten-speech{position:absolute;width:max-content;max-width:min(228px,90vw);padding:7px 11px;translate:-50%;border-radius:14px 14px 14px 4px;text-align:center}
+.kitten-panel{position:fixed;z-index:87;width:min(284px,95vw);max-height:calc(100dvh - 20px);overflow:auto;border-radius:16px}
+.kitten-panel header,.kitten-panel footer,.kitten-panel form,.kitten-links,.kitten-panel button{display:flex;align-items:center;gap:6px}
+.kitten-panel header{padding:6px 10px 6px 14px;border-bottom:1px solid #d7cbb5;background:#ffebc8;font-weight:700;font-size:18px}
+.kitten-panel header button{margin-left:auto;padding:6px}
+.kitten-panel button{justify-content:center;min-height:30px;border-radius:7px}
+.kitten-tricks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px}
+.kitten-tricks button{flex-direction:column;gap:4px;padding:8px 2px;background:#edf5fb;border:1px solid #c1d6e4}
+.kitten-tricks svg{color:#2e6482}
+.kitten-panel form{margin:0 12px;padding:3px 4px 3px 9px;background:white;border:1px solid #9fb6c8;border-radius:8px}
+.kitten-panel input{flex:1;min-width:0}
+.kitten-panel form button{background:#285874;color:white;width:30px}
+.kitten-panel form button:disabled{opacity:.55}
+.kitten-links{padding:4px 9px;gap:2px;flex-wrap:wrap;font-size:14px;color:#2d607a}
+.kitten-links button,.kitten-panel footer button{padding:2px 6px;text-decoration:underline;text-underline-offset:3px}
+.kitten-panel footer{justify-content:space-between;padding:4px 10px 5px 15px;border-top:1px solid #d7cbb5;font-size:14px;color:#425e6e}
+.kitten-panel button:is(:hover,:focus-visible):enabled{background:#cce3ee;color:#17374a}
+body:has(.desk-kitten) .book-desktop :is(.computer,.desktop-shortcuts button){touch-action:none;user-select:none}
+.kitten-reminder{
+  position:fixed;bottom:clamp(76px,12vh,115px);left:50%;translate:-50% 0;z-index:87;
+  display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);
+  padding:10px 14px;border-radius:12px;pointer-events:none;text-shadow:none;
+}
+.kitten-reminder svg{flex:none;color:#28654f}

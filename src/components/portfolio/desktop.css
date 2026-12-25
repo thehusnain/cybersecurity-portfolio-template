@@ -1,3 +1,6 @@
+/* The desktop and its portalled windows behave like app surfaces. */
+body:has(.book-site){-webkit-user-select:none;user-select:none}
+body:has(.book-site) :is(input,textarea,[contenteditable=true]){-webkit-user-select:text;user-select:text}
 .book-site.pixel-site{--paper:#f7f9f8;--ink:#182e42;--accent:#406885;--icon-ink:#182e42;--icon-halo:transparent;min-height:100dvh;color:var(--ink);overflow-x:clip}
 .pixel-site #main{pointer-events:auto;outline:none;z-index:auto}
 .book-desktop {
@@ -132,10 +135,6 @@
 .season-music input{width:17px;height:17px;accent-color:#466c88}
 .book-site .desk-toolbar .tray-season .theme-reset{width:100%;border-radius:6px;margin-top:12px;min-height:36px;text-decoration:none}
 .book-site .desk-toolbar .tray-season .season-options button{padding-inline:6px}
-.rapid-click-cat{position:fixed;z-index:1100;right:clamp(12px,3vw,36px);display:flex;align-items:center;gap:8px;width:min(300px,90vw);padding:8px 14px 8px 4px;border:2px solid #182e42;border-radius:14px;background:#fff1d7;color:#182e42;box-shadow:3px 4px #182e42;pointer-events:none;animation:settle .2s backwards}
-.rapid-click-cat[data-edge=top]{top:5dvh}
-.rapid-click-cat[data-edge=bottom]{bottom:5dvh}
-.rapid-click-cat .cat-reaction{width:72px}
 
 /* Keep the desktop legible over scenery without tinting the application windows. */
 .book-site[data-dark-wallpaper] :is(.desktop-shortcuts,.computer>span,.desk-copy,.desk-copy h1,.desk-byline,.bio-copy,.guide-toggle,.desk-toolbar .tray-icon,.desk-toolbar .tray-clock){

@@ -1,35 +1,10 @@
 'use client';
-import {useEffect,useRef,useSyncExternalStore} from 'react';
+import {useEffect,useRef} from 'react';
+import {saveDeskPreference,useDeskPreference} from './desk-preferences';
 import './web-spider.css';
 
-const changeEvent='portfolio:spider-change';
-const preference='hf-spider';
-let visitPreference:boolean|undefined;
-
-function subscribe(update:()=>void){
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  window.addEventListener(changeEvent,update);
-  window.addEventListener('storage',update);
-  motion.addEventListener('change',update);
-  return ()=>{
-    window.removeEventListener(changeEvent,update);
-    window.removeEventListener('storage',update);
-    motion.removeEventListener('change',update);
-  };
-}
-function getEnabled(){
-  try{
-    const saved=localStorage.getItem(preference);
-    if(saved!==null)return saved==='on';
-  }catch{/* The preference can still be changed for this visit. */}
-  return visitPreference??!matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-export function useSpiderEnabled(){return useSyncExternalStore(subscribe,getEnabled,()=>false)}
-export function setSpiderEnabled(enabled:boolean){
-  try{localStorage.setItem(preference,enabled?'on':'off');visitPreference=undefined}
-  catch{visitPreference=enabled}
-  window.dispatchEvent(new Event(changeEvent));
-}
+export function useSpiderEnabled(){return useDeskPreference('hf-spider','off')==='on'}
+export function setSpiderEnabled(enabled:boolean){saveDeskPreference('hf-spider',enabled?'on':'off')}
 
 export function WebSpider({onPounce}:{onPounce:()=>void}){
   const enabled=useSpiderEnabled();

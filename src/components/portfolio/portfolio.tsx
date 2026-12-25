@@ -9,6 +9,7 @@ import {FcLinux} from 'react-icons/fc';
 import {InkIcon} from './Drawings';
 import {LinuxLauncher,Terminal} from './Workstation';
 import {CatLoader} from './CatLoader';
+import {DesktopCat} from './DesktopCat';
 import {DesktopWindow} from './DesktopWindow';
 import {WebWeaver} from './WebWeaver';
 import {ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
@@ -19,7 +20,6 @@ import {asset,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
 import {DesktopGuide} from './DesktopGuide';
 import {SystemTray} from './SystemTray';
-import {RapidClickCat} from './RapidClickCat';
 import {ResumeWindow} from './ResumeWindow';
 import {MessagingWindow} from './MessagingWindow';
 
@@ -152,12 +152,11 @@ export function Portfolio(){
     setCurrent(null);history.replaceState(null,'',location.pathname+location.search);
   }
   return <div className="pixel-site book-site" data-dark-wallpaper={darkWallpaper||undefined} onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
-    <link rel="preload" as="image" href="/assets/spider/jumping-spider.webp"/>
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground season={season} defaultWallpaper={wallpaper}/>
     {entered&&season&&(season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}
     {entered&&<WebSpider onPounce={playPounce}/>}
-    {entered&&<RapidClickCat/>}
+    {entered&&<DesktopCat apps={apps} launch={launch} current={current}/>}
     <DesktopGuide visit={launch}/>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">
