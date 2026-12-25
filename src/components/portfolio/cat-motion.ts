@@ -1,10 +1,10 @@
 import {catPainter,type CatPose} from './cat-painter';
+import {climbTarget,type Point} from './cat-follow';
 import {strideLength} from './cat-gait';
 import {enableDesktopDrag} from './desktop-drag';
 
 export type CatAction='Walk'|'Climb'|'Perch'|'Follow'|'Nap'|'Pet';
-type Motion='walk'|'sit'|'climb'|'jump'|'toss'|'carry'|'perch'|'nap'|'pet'|'follow';
-type Point={x:number;y:number};
+type Motion='walk'|'sit'|'climb'|'jump'|'toss'|'land'|'stand'|'carry'|'perch'|'nap'|'pet'|'follow';
 const limit=(v:number,low:number,high:number)=>Math.max(low,Math.min(high,v));
 const ease=(t:number)=>t*t*(3-2*t);
 const anticipationTime=.14;
@@ -21,7 +21,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
   enableDesktopDrag(signal);
   const paint=catPainter(canvas);
   let blinkAt=2.5;
-  const pose:CatPose={time:0,stride:0,gait:'walk',tailLift:0,slope:0,facing:1,gazeX:0,gazeY:0,walk:0,climb:0,air:0,hang:0,
+  const pose:CatPose={time:0,stride:0,gait:'walk',tailLift:0,facing:1,gazeX:0,gazeY:0,stance:0,reach:0,brace:0,walk:0,climb:0,air:0,hang:0,
     sleep:0,pet:0,squash:0,swing:0,blink:0,wave:0,dizzy:0};
   let width=0,height=0,scale=1,ground=0,home=0,compact=false;
   let x=0,y=0,origin={x,y},goal={x,y},cursor={x,y};
@@ -29,7 +29,13 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
   let wallLeap:'onto'|'off'|null=null;
   let speedX=0,speedY=0,clock=0,sayUntil=0,landed=-1,grumpyUntil=0;
   let nextWalk=10,round=0,manualNap=false;
-  let trail:Point|null=null,pace=0,slope=0;
+  let trail:Point|null=null,pace=0,following=false;
+  let rail:ReturnType<typeof climbTarget>=null;
+  let targetChanged=false,drops=0;
+  let reaction:'drop'|'displaced'|null=null;
+  function stopFollow(){
+    following=false;trail=null;pace=0;rail=null;targetChanged=false;
+  }
   let paused=false,windowOpen=false;
   let support:{node:Element;left:number;top:number}|null=null;
   let complaints=0;
@@ -38,6 +44,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
   const left=()=>compact?scale*78:Math.max(scale*85,width*.27);
   const right=()=>compact?width-scale*75:Math.min(width-scale*85,width*.73);
   function place(){
+    stopFollow();
     width=window.innerWidth;height=window.innerHeight;
     compact=width<=760;
     scale=Math.min(compact ? .49:.91,width/620,height/760);
@@ -60,7 +67,8 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     if(mode==='sit')nextWalk=clock+4;
     if(mode==='perch'||mode==='follow'||mode==='nap')nextWalk=clock+perchSeconds;
     if(mode!=='perch'&&mode!=='pet'&&mode!=='nap'&&mode!=='follow')support=null;
-    if(mode!=='follow'){trail=null;pace=slope=0}
+    if(mode!=='toss')reaction=null;
+    if(mode!=='follow'&&mode!=='climb')pace=0;
     if(mode==='walk'||(mode==='jump'&&!wallLeap))pose.facing=goal.x>=x?1:-1;
   }
   function settle(perched=false){
@@ -117,11 +125,10 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     return true;
   }
   function fall(){
-    const replies=['Whoa! My seat moved!','Hey, I was sitting there!','Good thing I land on my paws!'];
-    manualNap=false;
+    manualNap=false;stopFollow();
     speedX=x>width/2?-65:65;speedY=0;
-    grumpyUntil=clock+1.85;
-    speak(replies[complaints++%replies.length],2.6);
+    sayUntil=0;bubble.hidden=true;
+    reaction='displaced';
     begin('toss');
   }
   function watchSupport(){
@@ -160,6 +167,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     if(quiet.matches&&action!=='Nap'&&action!=='Pet'){
       speak('Reduced motion is on. I’ll stay here.');return;
     }
+    if(action!=='Follow')stopFollow();
     if(action==='Pet'){
       speak('That’s the spot!',1.7);
       begin('pet',1.2,{x,y},()=>{
@@ -174,14 +182,16 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
       return;
     }
     if(action==='Follow'){
-      if(state==='follow'){
+      if(following){
+        stopFollow();
         speak('I’ll stop following now.');
         if(support)begin('perch');
         else floor(()=>settle());
         return;
       }
-      trail=null;pace=slope=0;
-      begin('follow');
+      following=true;
+      if(!support&&y<ground-2)floor(()=>begin('follow'));
+      else begin('follow');
       speak(matchMedia('(pointer: coarse)').matches?'Tap where you want me to go.':'Move your mouse. I’ll follow!');
       return;
     }
@@ -200,9 +210,9 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     button.setPointerCapture(event.pointerId);
   }
   function followPointer(event:PointerEvent){
-    if(state!=='follow'||paused||held||!event.isPrimary||button.contains(event.target as Node))return;
+    if(!following||paused||held||!event.isPrimary||button.contains(event.target as Node))return;
     nextWalk=clock+perchSeconds;
-    trail={x:event.clientX,y:event.clientY};
+    trail={x:event.clientX,y:event.clientY};targetChanged=true;
   }
   function track(event:PointerEvent){
     followPointer(event);
@@ -210,7 +220,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     if(!held||held.id!==event.pointerId)return;
     if(!dragged){
       if(Math.hypot(cursor.x-held.startX,cursor.y-held.startY)<6)return;
-      dragged=true;manualNap=false;paused=false;
+      dragged=true;manualNap=false;paused=false;stopFollow();
       begin('carry');speak('Where are we going?');
     }
     const dt=Math.max(.008,(event.timeStamp-held.last)/1000);
@@ -227,11 +237,33 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     if(!dragged)return;
     if(stale)speedX=speedY=0;
     if(event.type==='pointerup'&&dropOnDesk(event))return;
-    if(quiet.matches){x=home;y=ground;begin('sit');return}
-    const tossed=Math.hypot(speedX,speedY)>410;
-    if(tossed){grumpyUntil=clock+1.4;speak('Whoa! Easy there!',1.5)}
-    else sayUntil=0;
+    sayUntil=0;bubble.hidden=true;
+    reaction=event.type==='pointerup'&&ground-y>160*scale?'drop':null;
+    if(quiet.matches){landDrop();return}
     begin('toss');
+  }
+  function landDrop(){
+    const reason=reaction;
+    y=ground;speedX=speedY=0;
+    function rest(){
+      begin('sit');
+      if(x<left()||x>right())nextWalk=clock+(reason?1.5:.95);
+    }
+    function stand(){
+      if(reason==='displaced'){
+        const replies=['Whoa! My seat moved!','Hey, I was sitting there!','Good thing I land on my paws!'];
+        grumpyUntil=clock+.8;
+        speak(replies[complaints++%replies.length]);
+      }else{
+        const lines=['Landed on all four paws!', 'That was a long way down!', 'I meant to do that.'];
+        speak(lines[drops++%lines.length]);
+      }
+      if(quiet.matches)rest();
+      else begin('stand',1.1,{x,y},rest);
+    }
+    if(!reason)rest();
+    else if(quiet.matches)stand();
+    else begin('land',.52,{x,y},stand);
   }
   // Alternate play with rests. A nap requested by the visitor lasts until touched.
   function wander(){
@@ -259,18 +291,66 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
       case 4:begin('nap');break;
     }
   }
+  function followStep(dt:number){
+    if(trail&&pace>1)nextWalk=clock+perchSeconds;
+    if(clock>=nextWalk){
+      trail=null;rail=null;targetChanged=false;
+    }
+    if(trail&&targetChanged){
+      rail=climbTarget(trail,scale,width,ground);
+      targetChanged=false;
+    }
+    // Finish a jump before changing direction. Never chase diagonally through air.
+    if(state==='climb'){
+      if(!rail||Math.abs(rail.x-x)>5*scale||rail.facing!==pose.facing){
+        const exit=limit(x-pose.facing*78*scale,80*scale,width-80*scale);
+        jump({x:exit,y:ground},()=>{landed=clock;begin('follow')});
+        return;
+      }
+      const dy=rail.y-y;
+      pace=Math.min(180*scale,Math.abs(dy)*9);
+      y+=Math.sign(dy)*Math.min(Math.abs(dy),pace*dt);
+      return;
+    }
+    if(support){
+      if(!trail&&clock<nextWalk)return;
+      if(trail){
+        const r=support.node.getBoundingClientRect();
+        if(trail.x>=r.left&&trail.x<=r.right&&trail.y>=r.top&&trail.y<=r.bottom)return;
+      }
+      floor(()=>{landed=clock;begin('follow')});
+      return;
+    }
+    if(!trail){pace=0;return}
+    const destination=rail?rail.x-rail.facing*85*scale:trail.x;
+    const dx=limit(destination,75*scale,width-75*scale)-x;
+    const distance=Math.max(0,Math.abs(dx)-(rail?0:38*scale));
+    if(rail&&distance<3*scale){
+      const grip=rail;
+      jump({x:grip.x,y:grip.base},()=>{
+        pose.facing=grip.facing;
+        begin('climb');
+      });
+      wallLeap='onto';
+      return;
+    }
+    pace=lerp(pace,Math.min(walkSpeed*scale,distance*7),1-Math.exp(-dt*10));
+    if(distance>1)pose.facing=Math.sign(dx);
+    x+=Math.sign(dx)*Math.min(distance,pace*dt);
+  }
   function step(dt:number){
     age+=dt;
     const t=duration?Math.min(1,age/duration):0;
     const prevX=x,prevY=y;
-    if(state==='toss'){
+    if(following&&(state==='follow'||state==='climb')){
+      followStep(dt);
+    }else if(state==='toss'){
       speedY+=dt*2050; x+=speedX*dt;y+=speedY*dt;
       const edge=scale*55;
       if(x<edge||x>width-edge){x=limit(x,edge,width-edge);speedX*=-.44}
       if(y<120*scale){y=120*scale;speedY=Math.abs(speedY)*.36}
       if(y>=ground){
-        y=ground;settle();
-        if(x<left()||x>right())nextWalk=clock+.95;
+        landDrop();
       }
     }else if(state==='walk'||state==='climb'||state==='jump'){
       // Hold the first few frames for the crouch, then launch on a parabola.
@@ -286,33 +366,15 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
       y=lerp(origin.y,goal.y,progress);
       if(wallLeap==='off'&&u>0)pose.facing=goal.x>=origin.x?1:-1;
       if(leap)y-=4*u*(1-u)*Math.min(110*scale,Math.min(origin.y,goal.y)-scale*106);
-    }else if(state==='follow'){
-      // Wait for fresh input. The Follow button's location isn't a destination.
-      if(clock>=nextWalk&&pace<1&&y<ground-2){
-        floor(()=>begin('follow'));
-      }else if(trail){
-        const dx=limit(trail.x,62*scale,width-62*scale)-x;
-        const dy=limit(trail.y,Math.min(124*scale,y),ground)-y;
-        const distance=Math.hypot(dx,dy);
-        const gap=38*scale;
-        const speed=Math.min(walkSpeed*scale,Math.max(0,distance-gap)*6);
-        pace=lerp(pace,speed,1-Math.exp(-dt*10));
-        const advance=Math.max(0,Math.min(distance-gap,pace*dt));
-        if(advance>.01){
-          support=null;
-          if(Math.abs(dx)>16*scale)pose.facing=Math.sign(dx);
-          x+=dx/distance*advance;y+=dy/distance*advance;
-          slope=dy/distance;
-        }else slope=0;
-      }
     }else if(clock>=nextWalk){
       if(!quiet.matches)wander();
       else if(support)place();
     }
     if(state==='climb'||state==='walk'||state==='follow'){
       pose.gait=state==='climb'?'climb':'walk';
-      const stride=Math.hypot(x-prevX,y-prevY)/(scale*strideLength[pose.gait]);
-      pose.stride=(pose.stride+stride)%1;
+      const travel=state==='climb'?prevY-y:Math.abs(x-prevX);
+      const stride=travel/(scale*strideLength[pose.gait]);
+      pose.stride=(pose.stride+stride+1)%1;
     }
     if(t===1)then?.();
   }
@@ -328,7 +390,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     if(taps.length<4)return;
     taps=[];
     nextReminder=event.timeStamp+3000;
-    speak('Slow down! I only have four paws.',2.8);
+    speak('Easy there! Your mouse has a family too.',2.8);
   }
 
   function draw(dt:number){
@@ -338,7 +400,6 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     const walking=state==='walk'||state==='follow'&&pace>8*scale;
     pose.tailLift=smooth(pose.tailLift,walking?1:0,7);
     pose.walk=smooth(pose.walk,walking?1:0);
-    pose.slope=smooth(pose.slope,state==='follow'?slope:0,9);
     // Turn toward the wall in flight. On departure keep the paws planted
     // through anticipation, then unfold into the leap back to the desk.
     const airborne=state==='jump'&&t>anticipationTime;
@@ -350,25 +411,34 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     }else{
       pose.climb=smooth(pose.climb,state==='climb'?1:0,10);
     }
-    pose.air=smooth(pose.air,state==='toss'||airborne?1:0);
-    pose.hang=smooth(pose.hang,state==='carry'&&!still?1:0,10);
-    pose.swing=smooth(pose.swing,state==='carry'||state==='toss'?speedX/1000:0,7);
+    const falling=state==='toss'&&!!reaction;
+    const recovering=state==='land';
+    pose.air=smooth(pose.air,(state==='toss'&&!falling)||airborne?1:0);
+    // Uncurl under gravity, reach out, and level the paws before impact.
+    pose.stance=falling?ease(Math.min(1,age/.16)):recovering?1:
+      state==='stand'?1-ease(limit((t-.72)/.28,0,1)):0;
+    pose.reach=falling?pose.stance*ease(limit((ground-y)/(130*scale),0,1)):0;
+    pose.brace=recovering?ease(Math.min(1,t/.22))*(1-ease(limit((t-.30)/.70,0,1))):0;
+    pose.hang=state==='carry'||(falling&&reaction==='drop'&&pose.stance<.15)?1:0;
+    const movingHand=state==='carry'&&held&&performance.now()-held.last<80;
+    pose.swing=smooth(pose.swing,!still&&(movingHand||state==='toss')?pose.facing*speedX/1000:0,8);
+    if(falling)pose.swing*=pose.reach;
+    if(recovering)pose.swing=0;
     pose.sleep=smooth(pose.sleep,state==='nap'?1:0,6);
     pose.pet=state==='pet'?wave(Math.min(1,t)):0;
     pose.dizzy=clock<grumpyUntil?1:0;
     pose.wave=still?0:state==='pet'?pose.pet:state==='sit'&&clock<1.6?wave(clock/1.6):0;
     if(clock>blinkAt+.2)blinkAt=clock+2+Math.random()*3.8;
-    pose.blink=still?0:Math.max(0,1-Math.abs(clock-blinkAt-.1)*10);
+    pose.blink=still?0:Math.max(pose.brace,1-Math.abs(clock-blinkAt-.1)*10);
     pose.gazeX=smooth(pose.gazeX,limit((cursor.x-x)/200,-1,1)*pose.facing);
     pose.gazeY=smooth(pose.gazeY,limit((cursor.y-y+90*scale)/180,-1,1));
     const landing=clock-landed;
     const anticipation=state==='jump'&&t<anticipationTime?wave(t/anticipationTime)*.18:0;
-    pose.squash=still?0:anticipation+(landing<.32 ? .23*Math.sin(landing*19)*Math.exp(-landing*7):0);
+    pose.squash=still||falling||recovering?0:anticipation+(landing<.32 ? .23*Math.sin(landing*19)*Math.exp(-landing*7):0);
     pose.time=still?0:clock;
     root.style.transform='translate3d('+x+'px,'+y+'px,0)';
     const size=Math.min(scale,(y-2)/122);
     root.style.setProperty('--kitten-scale',String(size));
-    root.toggleAttribute('data-sloped',state==='follow'&&Math.abs(slope)>.2);
 
     bubble.hidden=paused||sayUntil<=clock;
     if(!bubble.hidden){
@@ -409,7 +479,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
   draw(.06);id=requestAnimationFrame(tick);
   return {
     act,
-    following:()=>state==='follow',
+    following:()=>following,
     toggleMenu(keyboard:boolean){
       if(!keyboard&&dragged){dragged=false;return false}
       manualNap=false;
@@ -419,7 +489,7 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
     },
     resume(){paused=false;nextWalk=clock+(support?perchSeconds:12)},
     window(app:string|null){
-      windowOpen=!!app;
+      stopFollow();windowOpen=!!app;
       root.hidden=windowOpen;
       paused=false;held=null;taps=[];sayUntil=0;
       last=performance.now();

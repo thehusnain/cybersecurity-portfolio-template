@@ -10,7 +10,7 @@
   content:'';position:absolute;left:-5px;width:98px;height:13px;bottom:-6px;border-radius:50%;
   background:radial-gradient(ellipse,#39201b6b,transparent 70%);
 }
-.desk-kitten:is([data-motion=carry],[data-motion=jump],[data-motion=climb],[data-motion=toss],[data-sloped]) button:before{opacity:0}
+.desk-kitten:is([data-motion=carry],[data-motion=jump],[data-motion=climb],[data-motion=toss]) button:before{opacity:0}
 .desk-kitten[data-motion=carry] button{cursor:grabbing}
 .kitten-panel,.kitten-speech,.kitten-reminder{
   background:#fffaf1;border:2px solid #19374c;box-shadow:3px 4px #19374c;color:#19374c;

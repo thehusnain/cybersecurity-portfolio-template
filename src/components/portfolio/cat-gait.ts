@@ -42,6 +42,24 @@ export function stridePose(gait:Gait,phase:number,air:number,amount:number){
 
 type Stride=ReturnType<typeof stridePose>;
 
+// A fall has no walk cycle. Spread the feet in flight, then hold all
+// four contacts fixed while the shoulder and hip absorb the landing.
+export function landingPose(stance:number,reach:number,brace:number):Stride{
+  const hip=-24-7*stance;
+  const shoulder=14+16*stance;
+  const rump=-26-stance*(25-13*brace);
+  const chest=-64+stance*(12+16*brace);
+  function paw(front:boolean,far:boolean):Foot{
+    const rest=front?(far?28:8):-20;
+    const contact=(front?35:-32)+(far?9:-9);
+    const spread=(front?1:-1)*reach*(front===far?15:4);
+    return {x:rest+(contact-rest)*stance+spread,y:(far?-7:-5)-reach*(far?7:3),
+      fold:reach*.18,roll:0};
+  }
+  return {hip,shoulder,rump,chest,arch:3*stance+12*(1-stance),front:paw(true,false),hind:paw(false,false),
+    farFront:paw(true,true),farHind:paw(false,true)};
+}
+
 // Both outlines run from the shoulder to the same wrist. The elbow folds
 // toward the ribs on the way up, then opens as the paw reaches forward.
 function foreleg(s:Stride,f:Foot){
@@ -95,7 +113,7 @@ export function drawStride(c:CanvasRenderingContext2D,s:Stride,fur:(far:boolean,
   const back=`M${h-20} ${r-4} C${h-15} ${r-33} ${h+20} ${r-20-arch} ${h+31} ${r-21-arch}
     C${a-14} ${b-21-arch} ${a+3} ${b-30} ${a+12} ${b-25}
     Q${a+25} ${b-20} ${a+19} ${b}`;
-  const belly=`C${a-26} ${b+26-arch} ${h+25} ${r+11} ${h+16} ${r+11}`;
+  const belly=`C${a-26} ${b+26-Math.min(arch,3)} ${h+25} ${r+11} ${h+16} ${r+11}`;
   for(const far of [true,false]){
     const front=far?s.farFront:s.front,hind=far?s.farHind:s.hind;
     const silhouette=new Path2D(back+foreleg(s,front)+belly+hindleg(s,hind)+'Z');

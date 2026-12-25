@@ -1,8 +1,9 @@
-import {drawStride,stridePose,type Gait} from './cat-gait';
+import {drawStride,landingPose,stridePose,type Gait} from './cat-gait';
 
 // Coordinates are in the kitten's local space, with the floor at y = 0.
 export type CatPose={
-  time:number; stride:number; gait:Gait; tailLift:number; slope:number; facing:number; gazeX:number; gazeY:number;
+  time:number; stride:number; gait:Gait; tailLift:number; facing:number; gazeX:number; gazeY:number;
+  stance:number; reach:number; brace:number;
   walk:number; climb:number; air:number; hang:number; sleep:number; pet:number;
   squash:number; swing:number; blink:number; wave:number; dizzy:number;
 };
@@ -149,7 +150,7 @@ export function catPainter(canvas:HTMLCanvasElement){
       oval(7*side+turn*4,13,10,8,shade(5*side,9,14,'#fffef6','#fff9ee','#d8c9c2'));
     }
     c.translate(turn*5,0);
-    if(p.dizzy>.5)oval(0,18,3.4,3.8,'#6d3330');
+    if(p.dizzy>.5||p.reach>.5)oval(0,18,3.4,3.8,'#6d3330');
     stroke('M0 12V15Q-3 19 -7 16M0 15Q3 19 7 16',1.18,'#714332');
     shape('M-5 9 Q0 7 5 9 Q4 12 0 13.5 Q-4 12-5 9',shade(-1,8,6,'#ffb49e','#aa5147','#562b22'));
     for(const side of [-1,1]){
@@ -172,7 +173,7 @@ export function catPainter(canvas:HTMLCanvasElement){
   function tail(p:CatPose,x:number,y:number){
     // A centerline of constant-length segments keeps the tail attached and
     // lets the tip trail the hips. Its curvature changes with the gait.
-    const motion=Math.max(p.walk,p.air,p.climb,p.hang);
+    const motion=Math.max(p.walk,p.air,p.climb,p.hang,p.stance);
     const points:{x:number;y:number;nx:number;ny:number;r:number}[]=[];
     const phase=p.stride*tau;
     for(let i=0;i<=28;i++){
@@ -182,13 +183,13 @@ export function catPainter(canvas:HTMLCanvasElement){
       const rest=-.94+1.28*k+.54*k*sin(lag);
       const walk=.12+1.49*k+.46*sin(4*k)+(.13+.58*k*k)*sin(lag)+.08*sin(trail);
       const trailing=.12+.22*sin(trail)+.43*sin(5*k-1.4)+.61*k*k*sin(lag);
-      const travel=mix(trailing,walk,p.tailLift);
+      const travel=mix(trailing,walk,Math.max(p.tailLift,p.reach*.9));
       const bend=mix(travel,.06+.42*sin(5*k-.7)+.41*k*sin(lag),p.climb);
-      const drift=mix(bend,-.38+.17*sin(lag)-.4*p.swing,p.hang);
+      const drift=mix(bend,-.5+1.8*k*k+.24*sin(lag)+.2*p.swing,p.hang);
       const angle=Math.PI+mix(rest,drift,motion);
       const r=7.8-3.6*k;
       if(i){
-        const length=2.74-.44*p.climb;
+        const length=2.74-.44*p.climb-.57*p.hang;
         x+=length*cos(angle);
         y=Math.min(-r,y+length*sin(angle));
       }
@@ -255,36 +256,72 @@ export function catPainter(canvas:HTMLCanvasElement){
     oval(tip-4,-7+breath*1.1,10,5.5,end);
   }
 
+  // When picked up, the weight hangs from the shoulders. Keep the head by
+  // the pointer and let the hips, feet and tail lag behind the hand.
+  const belly=coat(()=>{
+    oval(0,0,24,33,shade(-6,-5,38,'#c9cfd7','#838ba1','#404b62'));
+    oval(0,3,16,27,shade(-4,-1,28,'#fffef8','#f5f2ea','#c9c6c3'));
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);
+      shape('M23 -4L15 -1L24 2M23 6L15 9L22 11M21 14L14 16L19 19',stripe);
+      c.restore();
+    }
+  },25,34);
+  function carried(p:CatPose){
+    const sway=p.swing*.32+.035*sin(p.time*3.1);
+    c.save();
+    c.translate(0,-80);c.rotate(sway);c.translate(0,80);
+    tail(p,-8,-25);
+    for(const side of [-1,1]){
+      c.save();c.translate(side*12,-27);c.rotate(-side*.18+.08*sin(p.time*4+side));
+      legFur(0,10,10,16);
+      paw(0,22);c.restore();
+    }
+    belly(0,-41,23,31);
+    for(const side of [-1,1]){
+      c.save();c.translate(side*17,-59);c.rotate(side*.33+.07*sin(p.time*3+side));
+      oval(0,9,8,14,shade(1,4,17,'#bfc6d2','#818ca0','#454f66'));
+      legFur(0,8,10,16);
+      paw(0,20);c.restore();
+    }
+    c.restore();
+    c.save();c.translate(0,-85);c.rotate(-sway*.23);c.scale(.75,.75);
+    stroke('M-22 22 Q1 35 22 22',6,'#137073');
+    oval(0,32,5.5,5.5,shade(-2,29,8,'#fffdc2','#efb237','#91541a'));
+    face(p,0);
+    c.restore();
+  }
+
   return (p:CatPose)=>{
-    const moving=Math.max(p.walk,p.air,p.climb);
+    const moving=Math.max(p.walk,p.air,p.climb,p.stance);
     const phase=p.stride*tau,breath=sin(p.time*2.65);
-    const sleep=p.sleep,hang=p.hang;
+    const sleep=p.sleep;
     c.setTransform(2,0,0,2,280,348);
     c.clearRect(-140,-174,280,240);
     c.save();c.scale(p.facing,1);
+    if(p.hang){carried(p);c.restore();return}
     c.translate(0,-43);
-    c.rotate(p.swing*.32-p.climb*Math.PI/2+p.slope*.75);
+    c.rotate(p.swing*.32-p.climb*Math.PI/2+p.reach*.14);
     c.translate(0,43);
     c.scale(1+p.squash*.5,1-p.squash);
     // Three-quarter seated profile. Keep a longer spine and a clear space
     // between the folded hindquarters and the two weight-bearing front legs.
-    const idle=1-Math.max(moving,sleep,hang);
-    const hipX=-25+6*sleep+7*hang,hipY=-26-19*moving-15*hang+breath*.65;
+    const idle=1-Math.max(moving,sleep);
+    const hipX=-25+6*sleep,hipY=-26-19*moving+breath*.65;
     const lift=(1-cos(phase*2))*3*p.walk;
-    const shoulderX=14+16*moving+5*sleep-5*hang;
-    const shoulderY=-64+15*moving+38*sleep-7*hang-lift+breath;
+    const shoulderX=14+16*moving+5*sleep;
+    const shoulderY=-64+15*moving+38*sleep-lift+breath;
     const torsoX=(hipX+shoulderX)/2,torsoY=(hipY+shoulderY)/2;
-    function leg(front:boolean,far:boolean){
+    function foreleg(far:boolean){
       const side=far?1:-1;
-      const jointX=(front?shoulderX:hipX)+side*(front?7:5);
-      const jointY=front?shoulderY:hipY;
-      const wave=front&&far?p.wave:0;
-      const x=jointX+side*(2.6+hang*3)+wave*19+(front?4+sleep*5:11*idle)
-        +hang*2*sin(p.time*5+side);
-      const y=-6-(far?3:0)-wave*(32+4*sin(p.time*17))+hang*(front?-22:7);
-      const bend=mix(jointX,x,.45)+(front?-4:9);
+      const jointX=shoulderX+side*7;
+      const jointY=shoulderY;
+      const wave=far?p.wave:0;
+      const x=jointX+side*2.6+wave*19+4+sleep*5;
+      const y=-6-(far?3:0)-wave*(32+4*sin(p.time*17));
+      const bend=mix(jointX,x,.45)-4;
       const mid=mix(jointY,y,.52);
-      const width=front?10:13;
+      const width=10;
       // One continuous tapered contour from the shoulder through the wrist.
       // Fade it into the chest so no circular cap sits over the fur.
       const skin=new Path2D();
@@ -305,13 +342,13 @@ export function catPainter(canvas:HTMLCanvasElement){
       c.globalAlpha=far ? .53 : 1;
       legFur(bend,mid-4,14,Math.max(12,(y-jointY)*.55),Math.atan2(jointX-x,y-jointY));
       c.restore();
-      if(front&&!far&&idle>.7)legFur(jointX-2,jointY+12,16,23,-.12);
-      if(!front&&!far)haunch(hipX,hipY+2,17+2*idle,17+3*idle,-.35);
+      if(!far&&idle>.7)legFur(jointX-2,jointY+12,16,23,-.12);
       paw(x,y,far);
     }
     let headX:number,headY:number;
     if(moving>.14){
-      const stride=stridePose(p.gait,p.stride,p.air*(1-p.climb),moving);
+      const stride=p.stance>0?landingPose(p.stance,p.reach,p.brace):
+        stridePose(p.gait,p.stride,p.air*(1-p.climb),moving);
       tail(p,stride.hip-12,stride.rump+3-8*p.walk);
       const {hip,shoulder,rump,chest}=stride;
       drawStride(c,stride,(far,hind,front)=>{
@@ -329,26 +366,21 @@ export function catPainter(canvas:HTMLCanvasElement){
       // The chest stays in front of the far leg when the nearer paw swings back.
       bib(shoulder+10,chest-2,11,17,.25);
       headX=shoulder+6+7*moving+5*p.climb;
-      headY=chest-25+5*moving+6*p.climb-4*p.walk;
+      headY=chest-25+5*moving+6*p.climb-4*p.walk-5*p.stance+8*p.brace;
     }else{
-      const tucked=hang<.25;
-      if(!tucked)tail(p,hipX-8,hipY+5);
-      if(hang>.2)leg(false,true);
-      leg(true,true);
+      foreleg(true);
       body(torsoX-5*sleep,torsoY,46,21+3*sleep+breath*.75,Math.atan2(shoulderY-hipY,shoulderX-hipX));
       bib(shoulderX,shoulderY+6-sleep*5,17,22-sleep*8);
-      if(tucked){
-        haunch(hipX,hipY+2,20,20,-.35);
-        curl(breath,sleep);
-      }else leg(false,false);
-      leg(true,false);
+      haunch(hipX,hipY+2,20,20,-.35);
+      curl(breath,sleep);
+      foreleg(false);
       headX=shoulderX+6*idle+9*sleep;
       headY=shoulderY-25+16*sleep+p.pet*4;
     }
     c.save();c.translate(headX,headY);
     const size=.74+.08*sleep;
     c.scale(size,size);
-    c.rotate(.07*p.gazeX*(1-moving)+.035*moving*sin(phase)+.18*p.pet+.12*sleep+1.16*p.climb-.24*p.slope+.15*p.dizzy*sin(p.time*18));
+    c.rotate(.07*p.gazeX*(1-moving)+.035*moving*sin(phase)+.18*p.pet+.12*sleep+1.16*p.climb+.15*p.dizzy*sin(p.time*18));
     if(sleep<.6){
       stroke('M-22 22 Q1 35 22 22',6,'#137073');
       oval(2,32,5.5,5.5,shade(0,29,8,'#fffdc2','#efb237','#91541a'));
