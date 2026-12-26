@@ -12,13 +12,15 @@ function subscribe(update: () => void) {
   };
 }
 
-export function useDeskPreference(key: string, fallback: string) {
-  return useSyncExternalStore(subscribe, () => {
-    const visitValue = visitValues.get(key);
-    if (visitValue !== undefined) return visitValue;
-    try { return localStorage.getItem(key) ?? fallback; }
-    catch { return fallback; }
-  }, () => fallback);
+export function readDeskPreference(key: string, fallback: string) {
+  const visitValue = visitValues.get(key);
+  if (visitValue !== undefined) return visitValue;
+  try { return localStorage.getItem(key) ?? fallback; }
+  catch { return fallback; }
+}
+
+export function useDeskPreference(key: string, fallback: string, serverFallback = fallback) {
+  return useSyncExternalStore(subscribe, () => readDeskPreference(key, fallback), () => serverFallback);
 }
 
 export function saveDeskPreference(key: string, value: string) {

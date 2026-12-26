@@ -7,8 +7,6 @@ import {preloadMedia} from './preload-media';
 import {PawPrint} from 'lucide-react';
 import './splash-entry.css';
 
-const tracks=[[3,81,36],[9,79,48],[13,70,40],[20,67,76],[25,58,42],[31,56,60],[35,45,48],[65,41,55],[70,32,53],[77,30,68],[81,21,45],[88,19,56],[93,10,48]];
-
 export function SplashEntry({children,media}:{children:ReactNode;media:string[]}){
   const [open,setOpen]=useState(false);
   const [ready,setReady]=useState(false);
@@ -61,7 +59,11 @@ export function SplashEntry({children,media}:{children:ReactNode;media:string[]}
     const angle=Math.atan2(dy,dx)+Math.PI/2;
     stamp.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'rad) translateX('+(step%2?8:-8)+'px)';
     stamp.getAnimations().forEach(a=>a.cancel());
-    stamp.animate([{opacity:.48},{opacity:0}],{duration:1350,easing:'ease-out'});
+    stamp.animate([
+      {opacity:.9},
+      {opacity:.75,offset:.25},
+      {opacity:0},
+    ],{duration:1650,easing:'ease-out'});
     last.current={x,y,step};
   }
   return <>
@@ -70,7 +72,6 @@ export function SplashEntry({children,media}:{children:ReactNode;media:string[]}
     {!open&&<button ref={entry} type="button" className="splash-entry" onClick={enter} onPointerMove={follow}
       aria-label="Enter Husnain’s portfolio">
       <span className="splash-art" aria-hidden="true">
-        <span className="cat-tracks">{tracks.map(([x,y,a],i)=><PawPrint key={i} style={{left:x+'%',top:y+'%',rotate:a+'deg',animationDelay:i*.09+'s'}}/>)}</span>
         <span className="paw-trace">{Array.from({length:10},(_,i)=><PawPrint key={i}/>)}</span>
       </span>
       <span className="splash-group">

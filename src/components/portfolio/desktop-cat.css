@@ -1,29 +1,37 @@
-.desk-kitten{position:fixed;left:0;top:0;z-index:81;pointer-events:none;--kitten-scale:.8}
+.cat-contact-shadow{
+  position:fixed;left:0;top:0;z-index:80;width:104px;height:28px;border-radius:50%;
+  pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(ellipse at center,rgba(32,22,18,0.44) 0%,rgba(32,22,18,0.18) 46%,transparent 74%);
+}
+.desk-kitten{position:fixed;left:0;top:0;z-index:82;opacity:1;visibility:visible;pointer-events:none;--kitten-scale:.8;will-change:transform}
+.desk-kitten[data-window-open=true]{z-index:83}
 .desk-kitten>button{
   display:block;position:absolute;bottom:0;left:-44px;width:88px;height:122px;transform-origin:50% 100%;
   transform:scale(var(--kitten-scale));touch-action:none;border-radius:48%;user-select:none;
   cursor:grab;pointer-events:auto;
 }
 .desk-kitten>button:disabled{pointer-events:none}
-.desk-kitten canvas{position:absolute;left:-96px;bottom:-66px;width:280px;height:240px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
-.desk-kitten>button:before{
-  content:'';position:absolute;left:-5px;width:98px;height:13px;bottom:-6px;border-radius:50%;
-  background:radial-gradient(ellipse,#39201b6b,transparent 70%);
-}
-.desk-kitten:is([data-motion=carry],[data-motion=jump],[data-motion=climb],[data-motion=toss]) button:before{opacity:0}
-.desk-kitten[data-motion=carry] button{cursor:grabbing}
+.desk-kitten canvas{position:absolute;left:-106px;bottom:-70px;width:300px;height:260px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
+.desk-kitten[data-motion=held] button{cursor:grabbing}
 .kitten-panel,.kitten-speech,.kitten-reminder{
   background:#fffaf1;border:2px solid #19374c;box-shadow:3px 4px #19374c;color:#19374c;
   font:15px/1.28 var(--font-site);
 }
 .kitten-speech{position:absolute;width:max-content;max-width:min(228px,90vw);padding:7px 11px;translate:-50%;border-radius:14px 14px 14px 4px;text-align:center}
-.kitten-panel{position:fixed;z-index:87;width:min(284px,95vw);max-height:calc(100dvh - 20px);overflow:auto;border-radius:16px}
+.kitten-panel{position:fixed;z-index:89;width:min(296px,95vw);max-height:calc(100dvh - 20px);overflow:auto;border-radius:16px}
 .kitten-panel header,.kitten-panel footer,.kitten-panel form,.kitten-links,.kitten-panel button{display:flex;align-items:center;gap:6px}
 .kitten-panel header{padding:6px 10px 6px 14px;border-bottom:1px solid #d7cbb5;background:#ffebc8;font-weight:700;font-size:18px}
-.kitten-panel header button{margin-left:auto;padding:6px}
+.kitten-panel header .kitten-follow-pill{
+  margin-left:auto;padding:3px 9px;min-height:28px;font-size:13px;font-weight:700;border-radius:999px;
+  border:1px solid #285874;background:#edf5fb;color:#19374c;
+}
+.kitten-panel header .kitten-follow-pill[aria-pressed=true]{background:#285874;color:#fff}
+.kitten-panel header button:last-child{padding:6px}
 .kitten-panel button{justify-content:center;min-height:30px;border-radius:7px}
-.kitten-tricks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px}
-.kitten-tricks button{flex-direction:column;gap:4px;padding:8px 2px;background:#edf5fb;border:1px solid #c1d6e4}
+.kitten-tricks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px}
+.kitten-tricks button{flex-direction:column;gap:3px;padding:7px 2px;font-size:12px;background:#edf5fb;border:1px solid #c1d6e4}
+.kitten-tricks button[aria-pressed=true]{background:#285874;color:#fff;border-color:#19374c}
+.kitten-tricks button[aria-pressed=true] svg{color:#fff}
 .kitten-tricks svg{color:#2e6482}
 .kitten-panel form{margin:0 12px;padding:3px 4px 3px 9px;background:white;border:1px solid #9fb6c8;border-radius:8px}
 .kitten-panel input{flex:1;min-width:0}
@@ -31,7 +39,7 @@
 .kitten-panel form button:disabled{opacity:.55}
 .kitten-links{padding:4px 9px;gap:2px;flex-wrap:wrap;font-size:14px;color:#2d607a}
 .kitten-links button,.kitten-panel footer button{padding:2px 6px;text-decoration:underline;text-underline-offset:3px}
-.kitten-panel footer{justify-content:space-between;padding:4px 10px 5px 15px;border-top:1px solid #d7cbb5;font-size:14px;color:#425e6e}
+.kitten-panel footer{justify-content:space-between;padding:4px 10px 5px 15px;border-top:1px solid #d7cbb5;font-size:13px;color:#425e6e}
 .kitten-panel button:is(:hover,:focus-visible):enabled{background:#cce3ee;color:#17374a}
 body:has(.desk-kitten) .book-desktop :is(.computer,.desktop-shortcuts button){touch-action:none;user-select:none}
 .kitten-reminder{
@@ -39,4 +47,72 @@ body:has(.desk-kitten) .book-desktop :is(.computer,.desktop-shortcuts button){to
   display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);
   padding:10px 14px;border-radius:12px;pointer-events:none;text-shadow:none;
 }
+.cat-nap-stool{
+  position:fixed;left:clamp(33vw,100vw - 560px,50vw);bottom:max(18px,3vh,env(safe-area-inset-bottom));
+  z-index:77;pointer-events:none;transform:translate(-50%,130%);opacity:0;
+  transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .26s ease;
+}
+.cat-nap-stool[data-visible=true]{transform:translate(-50%,0);opacity:1}
+.cat-nap-stool svg{display:block;width:clamp(112px,10vw,138px);height:auto;filter:drop-shadow(0 3px 4px rgba(24,46,66,0.18))}
+@media(max-width:760px){
+  .cat-nap-stool{left:32%;bottom:clamp(54px,9vh,74px)}
+  .cat-nap-stool svg{width:104px}
+}
+.cat-station{
+  position:fixed;right:clamp(402px,28vw,455px);bottom:max(18px,3vh,env(safe-area-inset-bottom));
+  z-index:78;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none;
+}
+.cat-station-svg{width:clamp(94px,8.2vw,118px);height:auto;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(24,46,66,0.18))}
+.cat-bowl-action{
+  pointer-events:auto;display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:999px;font:700 12px/1.2 var(--font-site);
+  background:#fffaf1;color:#182e42;border:1.8px solid #182e42;box-shadow:1.5px 2px #182e42;
+  position:absolute;bottom:calc(100% + 2px);right:63%;white-space:nowrap;
+  transition:transform .16s,background-color .16s;
+}
+.cat-nap-stool[data-visible=true]+.cat-station .cat-bowl-action{right:0}
+.cat-bowl-action:hover:enabled{background:#e4f2fb;transform:translateY(-1px)}
+.cat-bowl-action:disabled{opacity:.9;cursor:default;background:#eef6fa}
+@media(min-width:761px) and (max-width:960px){
+  .cat-station{right:300px;bottom:85px}
+  .cat-bowl-action{right:0}
+}
+@media(max-width:760px){
+  .cat-station{right:clamp(74px,19vw,108px);bottom:clamp(56px,9.5vh,76px)}
+  .cat-station-svg{width:86px}
+  .cat-bowl-action{right:-20px}
+  .cat-bowl-action:disabled{right:0}
+}
 .kitten-reminder svg{flex:none;color:#28654f}
+
+@media(prefers-reduced-motion:reduce){
+  .cat-nap-stool,.cat-bowl-action{transition:none}
+}
+
+/* The fixed anchor stays measurable while the two painted layers flex. */
+.cat-tree{--fork:clamp(136px,19vh,210px);position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.cat-tree-wood{position:absolute;inset:0 0 0 auto;width:320px;transform-origin:right bottom}
+.cat-tree-wood canvas{position:absolute;inset:0;width:100%;height:100%}
+.cat-tree-wood .cat-bough{height:calc(var(--fork) + 110px)}
+.cat-branch{position:absolute;right:64px;width:112px;top:var(--fork);height:16px}
+.cat-bird{position:absolute;right:-64px;top:-73px;width:128px;height:128px;transform-origin:64px 73px}
+.cat-bird-button{position:absolute;right:86px;top:calc(var(--fork) - 62px);width:68px;height:64px;pointer-events:auto;border-radius:50%;background:transparent;cursor:pointer}
+.cat-bird-button:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+.cat-bird-button:disabled{pointer-events:none}
+.cat-leaves canvas{position:absolute;right:0;top:0;width:30px;height:20px;opacity:0}
+@media(min-width:761px){
+  .book-site:has(.cat-tree) .guide{right:282px}
+  .book-site:has(.cat-tree) .desk-toolbar{margin-right:56px}
+}
+@media(max-width:760px){
+  .cat-tree{--fork:74px}
+  .cat-tree-wood{width:178px}
+  .cat-bird-button{right:44px;top:calc(var(--fork) - 42px);width:44px;height:44px}
+  .cat-branch{right:35px;width:62px;height:9px}
+  .book-site:has(.cat-tree) .computer{right:max(24px,4vw)}
+  .book-site:has(.cat-tree) .desk-toolbar{margin-right:24px}
+}
+@media(max-width:350px){
+  .cat-tree{--fork:65px}
+  .cat-bowl-action:enabled{right:-36px}
+}

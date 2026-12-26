@@ -42,7 +42,7 @@ async function warmQueue(urls:string[],signal:AbortSignal){
 export async function preloadMedia(urls:string[],signal:AbortSignal){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images=urls.filter(url=>reduced?!/(-loop|dancing-cat)\.webp$/.test(url):!url.endsWith('-still.webp'));
-  const first=(url:string)=>/\/cursors\/|\/spider\/|\/(messaging-pfp|user-message-pfp|linuxlab|handshake)\.jpeg$|\/watch-frames\.webp$/.test(url);
+  const first=(url:string)=>/\/desktop\/mochi\/|\/cursors\/|\/spider\/|\/(messaging-pfp|user-message-pfp|linuxlab|handshake)\.jpeg$|\/watch-frames\.webp$/.test(url);
   await Promise.allSettled([
     document.fonts.ready,warmQueue(images.filter(first),signal),
     import('./web-spider-engine'),loadApp.attacks(),loadApp.model(),

@@ -1,0 +1,87 @@
+// Pip's plumage uses Alexis Lours' European robin (CC BY 4.0).
+// The head, breast, tail and folded wing have separate pivots. In flight
+// the two fans of primaries spread from the wrists and fold on recovery.
+type Context=CanvasRenderingContext2D;
+const {sin,cos,PI}=Math;
+const breast='M128 131 Q84 216 66 311 Q63 412 181 516 Q223 534 327 555 Q443 530 480 456 L479 301 Q452 196 362 120 Q225 44 128 131';
+const head='M110 189 Q143 122 133 111 Q99 101 88 79 Q105 74 139 83 Q145 51 207 36 Q279 14 384 124 L403 176 Q333 148 301 175 Q249 231 110 189';
+const wing='M311 155 Q436 164 481 279 L530 384 Q587 521 598 570 Q558 563 538 502 L479 388 Q395 342 311 155';
+
+function spreadWing(c:Context,beat:number,far:boolean){
+  c.save();
+  c.translate(334,232);
+  c.rotate(-.42+.86*sin(beat)+(far?-.42:0));
+  c.scale(far?.8:1,.76+.23*cos(beat));
+  const plumage=c.createLinearGradient(0,-74,340,0);
+  plumage.addColorStop(0,far?'#494139':'#958675');
+  plumage.addColorStop(.45,far?'#382e29':'#706358');
+  plumage.addColorStop(1,'#302c2a');
+  for(let i=0;i<10;i++){
+    c.save();
+    c.rotate(-.7+i*(.114+.025*cos(beat))-.3*cos(beat));
+    c.scale(1-.007*(i-3)**2,1);
+    c.fillStyle=plumage;
+    c.fill(new Path2D('M0 -18 Q204 -66 379 -7 Q403 20 228 28 L0 14Z'));
+    c.strokeStyle='#efe4ca7a';c.lineWidth=4;
+    c.stroke(new Path2D('M169 -7 Q262 -14 365 -7'));
+    c.restore();
+  }
+  c.fillStyle=plumage;
+  c.fill(new Path2D('M-63 1 Q-28 -147 132 -113 Q185 -65 179 14 Q89 87 -63 1'));
+  c.restore();
+}
+
+export function paintBird(c:Context,photo:HTMLImageElement,t:number,flight:number,returning:boolean){
+  const flying=flight>0;
+  const beat=t*PI*10;
+  const blink=Math.max(0,cos(t*1.94+1.6))**165;
+  c.setTransform(2,0,0,2,128,146);
+  c.clearRect(-64,-73,128,128);
+  if(!photo.naturalWidth)return;
+  c.scale(returning?-.096:.096,.096);
+  c.translate(-277,-590);
+  function part(outline:string){
+    c.save();c.clip(new Path2D(outline));
+    c.drawImage(photo,0,0,600,790);
+    c.restore();
+  }
+  function pivot(x:number,y:number,angle:number){
+    c.translate(x,y);c.rotate(angle);c.translate(-x,-y);
+  }
+  c.lineCap='round';
+  if(!flying){
+    c.fillStyle='#2117106e';
+    c.beginPath();c.ellipse(270,594,148,19,0,0,PI*2);c.fill();
+    c.strokeStyle='#694838';c.lineWidth=16;
+    c.stroke(new Path2D('M212 525 L187 580 M381 525 L353 585'));
+    c.lineWidth=10;
+    c.stroke(new Path2D('M215 587 Q173 563 148 603 M186 573 L168 604 M383 597 Q339 566 312 607 M356 580 L351 605'));
+  }
+  c.save();
+  c.translate(0,flying?15*sin(beat):4*sin(3.8*t));
+  if(flying){
+    pivot(280,304,-.93+.08*cos(beat));
+    spreadWing(c,beat-.31,true);
+  }
+  c.save();
+  pivot(417,453,(flying?-.02:-.63)+.065*sin(t*3.4)+.14*Math.max(0,sin(t*4.8))**9);
+  c.fillStyle='#50433b';
+  c.fill(new Path2D('M371 421 L474 412 L541 752 Q509 780 476 731Z'));
+  c.strokeStyle='#bea991';c.lineWidth=6;
+  c.stroke(new Path2D('M446 531 L502 742 M466 535 L532 735'));
+  c.restore();
+  part(breast);
+  if(flying)spreadWing(c,beat,false);
+  else part(wing);
+  c.save();
+  // Small glances towards the cat, with the breast still breathing below.
+  pivot(247,140,flying?.27:-.035-.24*Math.max(0,cos(t*2.3))**6+.04*sin(t*5));
+  part(head);
+  if(blink>.06){
+    c.fillStyle='#87654c';
+    c.beginPath();c.ellipse(236,105,19,16*blink,0,0,PI*2);c.fill();
+    c.lineWidth=5;c.strokeStyle='#34251d';c.stroke(new Path2D('M219 105 Q235 112 252 103'));
+  }
+  c.restore();
+  c.restore();
+}

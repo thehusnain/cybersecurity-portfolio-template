@@ -78,7 +78,11 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
     let reaction:Entry['reaction'];
     switch(cmd){
       case 'neofetch':setShowInfo(true);setLines([]);return;
-      case 'meow':reaction='dance';output=meows[(history.current.filter(c=>c.toLowerCase()==='meow').length-1)%meows.length];break;
+      case 'meow':
+        reaction='dance';
+        window.dispatchEvent(new Event('portfolio:cat-meow'));
+        output=meows[(history.current.filter(c=>c.toLowerCase()==='meow').length-1)%meows.length];
+        break;
       case 'help':output=help;break;
       case 'whoami':case 'cat about.txt':output=about;break;
       case 'ls':output='about.txt   projects/   ctf/   map/   play/';break;

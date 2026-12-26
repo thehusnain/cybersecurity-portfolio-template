@@ -32,7 +32,7 @@ export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|nul
       <div className="sys-spider-control"><label htmlFor="cat-companion">Show the cat</label>
         <button id="cat-companion" role="switch" aria-checked={catEnabled} onClick={()=>saveDeskPreference('hf-cat',catEnabled?'off':'on')}><i aria-hidden="true"/>{catEnabled?'On':'Off'}</button>
       </div>
-      <p>{catEnabled?'Click Mochi for apps and tricks. Drag Mochi onto the Terminal or the name Husnain Fiaz. After a short rest, Mochi hops down.':'Mochi is hidden. Turn on “Show the cat” here in Settings → Companions to bring Mochi back.'}</p>
+      <p>{catEnabled?'Click Mochi for Follow mode, Milk, and tricks. Rub Mochi back-and-forth to make it purr (tap on touch screens), drag by the scruff, or click Add milk on the bowl. Type meow in Terminal to call Mochi over.':'Mochi is hidden. Turn on “Show the cat” here in Settings → Companions to bring Mochi back.'}</p>
       <br/>
       <h2>Spider companion</h2>
       <div className="sys-spider-control"><label htmlFor="spider-companion">Show the spider</label>
@@ -55,6 +55,7 @@ export function SystemSettings({season,wallpaper,onWallpaper}:{season:Season|nul
       </div>
       <p id="browser-count-info">On future visits, allow FingerprintJS to use browser features to count this browser once per day. The site keeps a daily code for seven days. You can turn this off anytime.</p>
       <p>Music by Kevin MacLeod · {musicTracks.map((track,i)=><span key={track.file}>{i>0?', ':''}<a href={'https://incompetech.com/music/royalty-free/index.html?isrc='+track.isrc} target="_blank" rel="noreferrer"><u>{track.title}</u></a></span>)} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a>. Audio compressed for playback.</p>
+      <p>Pip uses an animated crop of <a href="https://commons.wikimedia.org/wiki/File:European_Robin_2023-10-10.jpg" target="_blank" rel="noreferrer"><u>European Robin</u></a> by Alexis Lours · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a>. Bark by <a href="https://polyhaven.com/a/bark_brown_02" target="_blank" rel="noreferrer"><u>Rob Tuytel</u></a> · CC0.</p>
       <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"><u>Open-Meteo</u></a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"><u>CC BY 4.0</u></a></p>
     </section>}
   </div>

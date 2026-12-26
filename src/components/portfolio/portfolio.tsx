@@ -156,7 +156,7 @@ export function Portfolio(){
     <ThemeBackground season={season} defaultWallpaper={wallpaper}/>
     {entered&&season&&(season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}
     {entered&&<WebSpider onPounce={playPounce}/>}
-    {entered&&<DesktopCat apps={apps} launch={launch} current={current}/>}
+    <DesktopCat showTree={season===null} entered={entered} apps={apps} launch={launch} current={current}/>
     <DesktopGuide visit={launch}/>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">
