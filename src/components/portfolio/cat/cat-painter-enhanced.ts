@@ -35,6 +35,11 @@ export type EnhancedCatPose={
   climb:number;
   barkSlope?:number;
   watchBird?:number;
+  catchLean?:number;
+  caughtBird?:HTMLCanvasElement;
+  jaw?:number;
+  biteProgress?:number;
+  lipLick?:number;
   hang:number;
   pullUp:number;
   air:number;
@@ -69,6 +74,7 @@ export type EnhancedCatPose={
   earFlat:number;
   swing:number;
   bellSwing:number;
+  bellOff?:boolean;
   twist:number;
   breathAmp:number;
   purr:number;
@@ -311,9 +317,14 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const yawnOpen=p.yawn;
     const meowOpen=p.meow*0.75;
     const gaspOpen=Math.max(p.dizzy>0.4?0.45:0,p.reach>0.55?0.42:0,p.swipe*0.35);
-    const mouthOpen=Math.max(yawnOpen,meowOpen,gaspOpen);
+    const jaw=p.jaw??0;
+    const mouthOpen=Math.max(yawnOpen,meowOpen,gaspOpen,jaw);
 
-    if(mouthOpen>0.08){
+    if(jaw>.04){
+      oval(0,18+6*jaw,10,6+5*jaw,'#eee5d8');
+      oval(0,16+6*jaw,9.2,4+7*jaw,'#55212a');
+      oval(0,17+11*jaw,5.5,2.6,'#da7980');
+    }else if(mouthOpen>0.08){
       const mw=3.4+yawnOpen*4.6+meowOpen*1.5;
       const mh=3.6+yawnOpen*6.2+meowOpen*2.6;
       oval(0,17.5+yawnOpen*2.2,mw,mh,'#6d3330');
@@ -327,14 +338,42 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
         shape('M1.4 14.5 L2.4 17.8 L3.5 14.5Z','#fffcf6');
       }
     }
+    if(p.caughtBird){
+      // Pip's folded back sits just under the muzzle. Use the same head
+      // transform as the whiskers so the grip follows breathing and gaze.
+      c.save();
+      const progress=p.biteProgress??0;
+      c.translate(0,15+5*jaw);
+      // Keep the top of the grip inside the jaws. As Mochi draws Pip
+      // in, the tail turns down and passes through that same point.
+      c.clip(new Path2D('M-62 5 Q-20 5 -8 -1 Q0 -6 8 -1 Q20 5 62 5 V90 H-62Z'));
+      c.scale(-1.23,1.09);
+      c.translate(-12*progress,-54*progress);
+      c.rotate(.05*sin(p.time*4)+.6*progress);
+      c.drawImage(p.caughtBird,-72,-31,128,128);
+      c.restore();
+      // A small spot at the bite, tucked under the near fang.
+      oval(5,20+3*jaw,1.75,2.4,'#9b2330',.22);
+      oval(4,24+3*jaw,1,1.4,'#aa3035');
+    }
+    if(jaw>.05){
+      for(const side of [-1,1]){
+        c.save();
+        c.scale(side,1);
+        shape('M4 15 Q6 26 8 16Z','#fffcf3');
+        oval(8,13,7,4.7,shade(5,12,10,'#fffef6','#fff9ee','#d8c9c2'));
+        c.restore();
+      }
+    }
     stroke('M0 12V15Q-3 19 -7 16M0 15Q3 19 7 16',1.18,'#714332');
     shape('M-5 9 Q0 7 5 9 Q4 12 0 13.5 Q-4 12 -5 9',shade(-1,8,6,'#ffb49e','#aa5147','#562b22'));
 
     // The tip curls back under the muzzle between licks.
-    const extension=p.lick*Math.max(p.drink,p.groom);
+    const extension=Math.max(p.lick*Math.max(p.drink,p.groom),p.lipLick??0);
     if(extension>0.01){
       c.save();
       c.translate(0,16);
+      c.rotate((p.lipLick??0)*-.86);
       c.scale(1,extension);
       oval(0,1,4,2.4,'#692e32');
       shape('M-3.7 1 Q-4 7 -2 12 C-1 15 4 15 4 11 Q3 6 3.6 1Z','#ed8795');
@@ -371,6 +410,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
 
   function collarAndBell(p:EnhancedCatPose,cx:number,cy:number){
     stroke(`M${cx-22} ${cy+22} Q${cx+1} ${cy+35} ${cx+22} ${cy+22}`,6,'#137073');
+    if(p.bellOff)return;
     c.save();
     c.translate(cx+2,cy+30);
     c.rotate(clamp(p.bellSwing,-0.65,0.65));
@@ -610,8 +650,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const hipX=-25-3*sleep;
     const hipY=-26-19*moveWeight-3*sleep+breath*0.75;
     const lift=(1-cos(phase*2))*3*Math.max(p.walk,p.trot,p.run);
-    const shoulderX=14+16*moveWeight+9*sleep;
-    const shoulderY=-64+15*moveWeight+38*sleep-lift+breath*1.15;
+    const lean=p.catchLean??0;
+    const shoulderX=14+16*moveWeight+9*sleep+12*lean;
+    const shoulderY=-64+15*moveWeight+38*sleep-lift+breath*1.15+16*lean;
     const torsoX=(hipX+shoulderX)/2;
     const torsoY=(hipY+shoulderY)/2;
 
@@ -627,7 +668,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       const scratchWave=scratchAmt>0.05?sin(p.time*18)*12*scratchAmt:0;
       const groomLift=groomAmt*(1-0.035*p.lick);
 
-      const x=jointX+side*2.6+waveAmt*19+swipeAmt*32+scratchAmt*22+groomLift*11+4+sleep*5;
+      const x=jointX-12*lean+side*2.6+waveAmt*19+swipeAmt*32+scratchAmt*22+groomLift*11+4+sleep*5;
       const y=-6-(far?3:0)-waveAmt*(32+4*sin(p.time*17))-swipeAmt*34-scratchAmt*(26+scratchWave)-groomLift*39;
       const bend=mix(jointX,x,0.45)-4-7*groomLift;
       const mid=mix(jointY,y,0.52)+15*groomLift;
@@ -678,6 +719,19 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       if(p.barkSlope!==undefined){
         for(const foot of [pose.front,pose.farFront,pose.hind,pose.farHind]){
           foot.y+=clamp(foot.x*p.barkSlope,-9,8)-foot.fold*7;
+          // A paw darkens the bark under it, fading as it lifts off.
+          if(foot.fold<.6){
+            c.save();
+            c.translate(foot.x-1,foot.y+4);
+            c.scale(1,.65);
+            c.globalAlpha=1-foot.fold/.6;
+            const shade=c.createRadialGradient(0,0,1,0,0,12);
+            shade.addColorStop(0,'#1a0a04b3');
+            shade.addColorStop(1,'#1a0a0400');
+            c.fillStyle=shade;
+            c.fillRect(-12,-12,24,24);
+            c.restore();
+          }
         }
       }
       tail(p,pose.hip-12,pose.rump+3-8*Math.max(p.walk,p.trot,p.run));
@@ -707,8 +761,8 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       haunch(hipX,hipY+2,20,20,-0.35);
       curlTail(breath,sleep);
       seatedForeleg(false);
-      headX=shoulderX+6*(1-sleep)+9*sleep;
-      const restingHead=mix(shoulderY-25+p.pet*4-p.yawn*3,-29+breath*0.32,sleep);
+      headX=shoulderX+6*(1-sleep)+9*sleep+7*lean;
+      const restingHead=mix(shoulderY-25+p.pet*4-p.yawn*3+9*lean,-29+breath*0.32,sleep);
       headY=mix(restingHead,-76+6*p.lick,p.groom);
       headX=mix(headX,18,p.groom);
     }

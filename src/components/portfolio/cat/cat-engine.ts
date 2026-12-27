@@ -1,8 +1,8 @@
 import {trunkGrip} from './tree-geometry';
 import {treeScenes} from './tree-life';
+import type {BirdChoice} from './tree-robins';
 import {nextPerch,perchSteps} from './cat-route';
 import {drinkingAt,drinkDuration} from './cat-lick';
-import {enableDesktopDrag} from '../desktop-drag';
 import {createCatAnimationController} from './cat-animation';
 import {createCatAudio} from './cat-audio';
 import {createCatBehavior} from './cat-behavior';
@@ -138,18 +138,15 @@ export function mountEnhancedCat(
   let stoolVisible=false;
   let nextDecisionAt=4.5;
   let groundBreaks=0;
-  let birdLine=0,escapeLine=0;
-  const escapeLines=[
-    'Oh, right. Wings.',
-    'I was aiming for the branch anyway.',
-    'Well played, Pip. Same time tomorrow?',
-    'Next time, I’m hiding the bell.',
-  ];
+  const bellButton=root.querySelector<HTMLButtonElement>('.kitten-bell')!;
+  const choicePanel=root.querySelector<HTMLElement>('.kitten-choice')!;
+  let terminalWarningUntil=0;
+  let birdLine=0,bellOff=false;
   const birdLines=[
-    'Pip looks tasty. Time for my quiet paws.',
-    'If I sit very still, Pip might think I’m a branch.',
-    'Pip can fly. I have a plan. And claws.',
-    'Easy, whiskers. Don’t tip Pip off.',
+    'Two robins on a date? Looks like lunch to me.',
+    'Pip brought a friend. Better tuck in my tail.',
+    'Two pairs of eyes. Four very quiet paws.',
+    'There’s that pair again. Time to sneak up.',
   ];
   let clock=0;
   let sayUntil=0;
@@ -189,6 +186,37 @@ export function mountEnhancedCat(
   function speak(text:string,seconds=2.2){
     bubble.textContent=text;
     sayUntil=clock+seconds;
+  }
+
+  function openTerminal(event:Event){
+    if(support?.id!=='terminal'||state!=='sit'||root.dataset.windowOpen)return;
+    if(clock<terminalWarningUntil){
+      terminalWarningUntil=sayUntil=0;
+      // Detach before the new window hides the launcher. Otherwise the
+      // loss of support during the crouch would trigger the fall reaction.
+      if(quiet.matches)placeInitial();
+      else{
+        const arc=solveJumpArc({x,y},{x:restingX(),y:floorY()},scale);
+        support=null;
+        facing=arc.vx<0?-1:1;
+        setState('crouch',.13,()=>{
+          jumpArc=arc;
+          setState('jump',arc.duration,placeInitial);
+        });
+      }
+      return;
+    }
+    event.preventDefault();
+    terminalWarningUntil=clock+5;
+    nextDecisionAt=terminalWarningUntil;
+    speak('I’m blocking Terminal! Drag me off or click again.',5);
+  }
+
+  function choose(action:BirdChoice){
+    if(choicePanel.hidden||!support?.element||support.kind!=='tree')return;
+    treeScenes.get(support.element)?.choose(action);
+    if(choicePanel.contains(document.activeElement))button.focus({preventScroll:true});
+    choicePanel.hidden=true;
   }
 
   function floorY(){
@@ -235,7 +263,7 @@ export function mountEnhancedCat(
   function restingX(){
     const station=document.querySelector('.cat-station-svg')?.getBoundingClientRect();
     if(!station?.width)return width*0.58;
-    return compact?Math.min(width*.32,station.left-95*scale):station.left-138*scale;
+    return compact?Math.min(Math.max(114,width*.32),station.left-95*scale):station.left-138*scale;
   }
 
   function refreshSurfaces(force=false){
@@ -251,8 +279,7 @@ export function mountEnhancedCat(
     graph=buildNavGraph(surfaces,scale);
 
     const headroom=minHeadroom(scale);
-    // A resize moves the whole desk. Keep a resting cat on the same part
-    // of its perch, while still reacting to a user dragging that perch.
+    // Keep a resting cat on the same part of its perch across resizes.
     if(activeStep?.surfaceId==='tree'){
       const branch=surfaces.find(s=>s.kind==='tree');
       if(!branch){
@@ -301,11 +328,12 @@ export function mountEnhancedCat(
     y=floor?floor.ledgeY:height-24;
     vx=0;vy=0;peakY=y;
     support=floor??null;
-    setState(manualNap?'sleep':'sit',0);
+    setState('sit',0);
     nextDecisionAt=clock+3.2+Math.random()*2.5;
   }
 
   function setState(next:CatBehaviorState,duration=0,done?:()=>void){
+    if(next!=='sit')terminalWarningUntil=0;
     state=next;
     stateAge=0;
     stateDuration=duration;
@@ -401,7 +429,7 @@ export function mountEnhancedCat(
 
   function jumpToTrunk(branch:CatSurface,topY:number){
     facing=1;
-    const gripY=Math.max(topY,floorY()-152*scale);
+    const gripY=Math.max(topY,floorY()-Math.min(105*scale,(floorY()-branch.ledgeY)*.23));
     const grip={x:trunkGrip(branch,gripY,width,height,scale).x,y:gripY};
     const spring=()=>{
       support=null;
@@ -683,9 +711,11 @@ export function mountEnhancedCat(
   function visitPerch(target:CatSurface){
     const floor=surfaces.find(s=>s.kind==='floor')!;
     pathSteps=perchSteps({x,y},support,target,floor,scale);
-    if(target.kind==='tree'&&target.element&&treeScenes.get(target.element)?.perched()){
+    const scene=target.kind==='tree'&&target.element?treeScenes.get(target.element):undefined;
+    const chase=scene?.perched();
+    if(chase){
       facing=1;
-      speak(birdLines[birdLine++%birdLines.length],2.8);
+      speak(bellOff?'No bell. They’ll never hear me coming.':birdLines[birdLine++%birdLines.length],3);
     }
     pendingAfterNav=()=>{
       facing=target.kind==='tree'||target.kind==='terminal'?-1:1;
@@ -704,16 +734,18 @@ export function mountEnhancedCat(
     if(root.dataset.windowOpen){nextDecisionAt=clock+1;return;}
     const floor=surfaces.find(s=>s.kind==='floor')!;
     const next=nextPerch(surfaces,support?.id,scale);
-    if(next&&(support?.kind!=='floor'||groundBreaks===0)){
+    if(next&&next.id!==support?.id&&(support?.kind!=='floor'||groundBreaks===0)){
+      // Let the pair settle before starting the next circuit.
+      if(next.kind==='tree'&&next.element&&treeScenes.get(next.element)?.returning()){
+        nextDecisionAt=clock+1;
+        return;
+      }
       visitPerch(next);
       return;
     }
     groundBreaks=Math.max(0,groundBreaks-1);
     const decision=behavior.decide(floor);
     switch(decision.kind){
-      case 'nap':
-        setState('yawn',0.95,()=>setState('lie_down',0.85,()=>setState('sleep',12+Math.random()*9,()=>setState('stretch',1.0,()=>setState('sit',0)))));
-        break;
       case 'groom':
         setState('groom',2.4+Math.random()*1.8,()=>setState('sit',0));
         break;
@@ -786,6 +818,7 @@ export function mountEnhancedCat(
   }
 
   function handleRubMove(event:PointerEvent){
+    if(!choicePanel.hidden)return;
     if(grab||paused||milkActive||manualNap||state==='held'||state==='fall'||state==='jump'||state==='climb'||state==='drink')return;
     const distToCat=Math.hypot(pointer.x-x,pointer.y-(y-56*scale));
     if(distToCat>76*scale){
@@ -1130,7 +1163,8 @@ export function mountEnhancedCat(
           support=hit;
           if(hit)y=hit.ledgeY;
           audio.thud(0.28);
-          advancePathStep();
+          if(hit?.kind==='tree')setState('land_low',.16,advancePathStep);
+          else advancePathStep();
         }
       }
     }else if(state==='climb'&&activeStep){
@@ -1139,7 +1173,7 @@ export function mountEnhancedCat(
       // The hind legs push in short bursts, with a slower reset between grips.
       const onTrunk=branch&&activeStep.surfaceId==='tree';
       const pull=onTrunk?1-.43*Math.cos(stateAge*2*Math.PI*3.5):1;
-      const stepY=Math.sign(dy)*Math.min(Math.abs(dy),CLIMB_SPEED*scale*dt*pull);
+      const stepY=Math.sign(dy)*Math.min(Math.abs(dy),(onTrunk?103:CLIMB_SPEED)*scale*dt*pull);
       y=clamp(y+stepY,headroom,floorY());
       if(onTrunk)x=trunkGrip(branch,y,width,height,scale).x;
       vy=stepY/Math.max(dt,0.001);
@@ -1151,7 +1185,9 @@ export function mountEnhancedCat(
         }else{
           const destSurf=surfaces.find(s=>s.id===activeStep!.surfaceId)??null;
           if(destSurf?.kind==='tree'){
-            // Spring up and turn onto the branch without snapping the pivot.
+            // Turn while vertical. The hop, landing and seated pose all face
+            // out along the branch, so the hindquarters never swap sides.
+            facing=-1;
             const perch={x:(destSurf.left+destSurf.right)/2,y:destSurf.ledgeY};
             jumpArc=solveJumpArc({x,y},perch,scale);
             setState('jump',jumpArc.duration);
@@ -1219,8 +1255,38 @@ export function mountEnhancedCat(
     const contact=support?.kind==='tree'?'perch':climbing?'climb':
       treeStep&&state==='jump'?'launch':near?'near':approaching?'watch':'clear';
     const scene=branch?.element&&treeScenes.get(branch.element);
-    const motion=scene?.update(dt,contact,y,quiet.matches,support?.kind==='floor'&&!stoolVisible);
-    if(motion?.tookOff)speak(escapeLines[escapeLine++%escapeLines.length],2.45);
+    const seated=contact==='perch'&&state==='sit'&&!following;
+    const landing=contact==='perch'||(treeStep&&state==='jump'&&!onStateDone);
+    const grounded=support?.kind==='floor'&&!stoolVisible;
+    const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing);
+    if(motion?.busy){
+      nextDecisionAt=clock+1;
+      gazeTarget={x:x-100*scale,y:y-50*scale};
+    }
+    switch(motion?.cue){
+      case 'escape':speak('There they go!',.55);break;
+      case 'waiting':speak('I’ll wait here. Maybe they’ll come back.',4.1);break;
+      case 'miss':speak('Still no robins. Time to move on.',2);break;
+      case 'release':speak('You’ve got a kind heart. Fly home, Pip!',3.1);break;
+      case 'thanks':speak('That hit the spot. Thanks for helping me!',3.1);break;
+      case 'continue':nextDecisionAt=clock;break;
+    }
+    // One quiet attempt. A new command, a drag or leaving the tree ends it.
+    if(bellOff&&(!scene||(!treeStep&&!landing&&!pathSteps.some(step=>step.surfaceId==='tree'))))bellOff=false;
+    const offerBell=grounded&&motion?.perched===true&&!quiet.matches&&!bellOff&&!following&&
+      !grab&&!milkActive&&!root.dataset.windowOpen&&state==='sit'&&sayUntil<=clock;
+    if(bellButton.hidden===offerBell)bellButton.hidden=!offerBell;
+    if(offerBell){
+      const centre=compact?x+(x<96?84:-87):x;
+      bellButton.style.left=clamp(centre,53,width-53)-x+'px';
+    }
+    const deciding=motion?.prompt===true;
+    if(choicePanel.hidden===deciding)choicePanel.hidden=!deciding;
+    if(deciding){
+      const half=choicePanel.offsetWidth/2+10;
+      choicePanel.style.left=clamp(compact?half:x,half,width-half)-x+'px';
+      choicePanel.style.top=compact?12-y+'px':Math.min(48*scale,height-y-choicePanel.offsetHeight-10)+'px';
+    }
     if(branch&&approaching)gazeTarget={x:(branch.left+branch.right)/2,y:branch.top-24*scale};
 
     const distToFloor=Math.max(0,floorY()-y);
@@ -1266,6 +1332,15 @@ export function mountEnhancedCat(
         pose.barkSlope=trunkGrip(branch,y,width,height,scale).slope;
       }
     }
+    pose.bellOff=bellOff;
+    pose.caughtBird=motion?.carried;
+    pose.catchLean=motion?.lean;
+    pose.jaw=motion?.jaw;
+    if(motion?.meal){
+      pose.biteProgress=motion.meal.draw;
+      pose.blink=Math.max(pose.blink,motion.meal.blink);
+      pose.lipLick=motion.meal.lick;
+    }
     painter(pose);
     updateShadow();
     shadowEl.style.translate=contact==='perch'&&motion?`${motion.x}px ${motion.y}px`:'';
@@ -1275,10 +1350,16 @@ export function mountEnhancedCat(
 
     bubble.hidden=paused||sayUntil<=clock;
     if(!bubble.hidden){
+      bubble.toggleAttribute('data-perched',seated);
       const half=bubble.offsetWidth/2+8;
-      bubble.style.left=clamp(x,half,width-half)-x+'px';
       const top=scale*128;
-      bubble.style.bottom=(y>top+bubble.offsetHeight+8?top:-bubble.offsetHeight-8)+'px';
+      const byTree=seated||((climbing||landing)&&motion?.busy);
+      const left=byTree&&branch?(compact?half+6:width-70*scale-half):
+        terminalWarningUntil>clock&&!compact?x-half-18:x;
+      const bottom=byTree?(compact?y-74:-bubble.offsetHeight-68*scale):
+        y>top+bubble.offsetHeight+8?top:-bubble.offsetHeight-8;
+      bubble.style.left=clamp(left,half,width-half)-x+'px';
+      bubble.style.bottom=bottom+'px';
     }
   }
 
@@ -1300,7 +1381,6 @@ export function mountEnhancedCat(
 
   function start(){
     if(raf||signal.aborted)return;
-    enableDesktopDrag(signal);
     resizeObserver.observe(document.body);
     mutationObserver.observe(document.body,{childList:true,subtree:true});
     button.addEventListener('pointerdown',handlePointerDown,{signal});
@@ -1311,10 +1391,17 @@ export function mountEnhancedCat(
     window.addEventListener('resize',()=>{surfaceDirty=true;refreshSurfaces(true);},{signal});
     window.addEventListener('scroll',()=>{surfaceDirty=true;},{signal,passive:true});
     window.addEventListener('portfolio:cat-meow',handleTerminalMeow,{signal});
+    window.addEventListener('portfolio:open-terminal',openTerminal,{signal});
     window.addEventListener('portfolio:cat-milk',handleMilkAdded,{signal});
+    bellButton.addEventListener('click',()=>{
+      if(bellButton.hidden||paused||grab||quiet.matches||support?.kind!=='floor')return;
+      bellButton.hidden=true;
+      bellOff=true;
+      triggerCommand('Climb');
+    },{signal});
     window.addEventListener('portfolio:chase-pip',()=>{
-      if(grab||root.dataset.windowOpen)return;
-      if(quiet.matches){speak('Pip’s safe. I’m on a snack break.',2.6);return;}
+      if(grab||root.dataset.windowOpen||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree'))return;
+      if(quiet.matches){speak('The robins are safe. I’m on a snack break.',2.6);return;}
       triggerCommand('Climb');
     },{signal});
     quiet.addEventListener('change',()=>{surfaceDirty=true;refreshSurfaces(true);},{signal});
@@ -1331,11 +1418,14 @@ export function mountEnhancedCat(
 
   return {
     start,
+    choose,
     act:triggerCommand,
     following:()=>following,
     toggleMenu(keyboard:boolean){
       if(!keyboard&&dragging){dragging=false;return false;}
       paused=true;
+      bellButton.hidden=true;
+      choicePanel.hidden=true;
       bubble.hidden=true;
       audio.setPurr(false);
       return true;

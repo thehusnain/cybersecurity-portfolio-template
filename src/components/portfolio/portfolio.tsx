@@ -143,6 +143,7 @@ export function Portfolio(){
     return()=>{window.removeEventListener('popstate',read);window.removeEventListener('hashchange',read)};
   },[entered]);
   function launch(id:App){
+    if(id==='terminal'&&!window.dispatchEvent(new Event('portfolio:open-terminal',{cancelable:true})))return;
     setMinimized(list=>list.filter(item=>item!==id));
     setCurrent(id);
     if(folders.some(([key])=>key===id)&&location.hash!=='#'+id)history.pushState(null,'','#'+id);

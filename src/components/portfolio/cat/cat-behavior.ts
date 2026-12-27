@@ -6,7 +6,6 @@ const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 export type AutonomyDecision=
   | {kind:'explore';target:Point}
   | {kind:'watch_spider';target:Point}
-  | {kind:'nap'}
   | {kind:'groom'}
   | {kind:'stretch'}
   | {kind:'yawn'}
@@ -38,7 +37,8 @@ export function createCatBehavior(){
       needs.affection=clamp(needs.affection+dt*0.08,0,1);
       needs.energy=clamp(needs.energy+dt*0.006,0,1);
     }else{
-      needs.energy=clamp(needs.energy-dt*0.004,0,1);
+      // Quiet breaks recharge Mochi. Only an explicit Nap puts the cat to sleep.
+      needs.energy=clamp(needs.energy+dt*0.008,0,1);
       needs.curiosity=clamp(needs.curiosity+dt*0.016,0,1);
       needs.playfulness=clamp(needs.playfulness+dt*0.013,0,1);
       needs.affection=clamp(needs.affection-dt*0.003,0,1);
@@ -71,10 +71,6 @@ export function createCatBehavior(){
 
     const options:Array<{item:AutonomyDecision;weight:number}>=[];
 
-    // Sleep when tired.
-    if(needs.energy<0.42){
-      options.push({item:{kind:'nap'},weight:(1-needs.energy)*2.6*(lastKind==='nap'?0.25:1)});
-    }
     // Grooming and stretching occur naturally between activities.
     options.push({item:{kind:'groom'},weight:0.55*(lastKind==='groom'?0.15:1)});
     options.push({item:{kind:'stretch'},weight:(needs.energy>0.55?0.62:0.35)*(lastKind==='stretch'?0.15:1)});

@@ -1,5 +1,5 @@
-import {paintLeaf,paintTree} from './tree-art';
-import {paintBird} from './tree-bird';
+import {paintLeaf,paintPetal,paintTree} from './tree-art';
+import {createRobins} from './tree-robins';
 import {branchWidth,forkX,perchX} from './tree-geometry';
 
 type Interaction='watch'|'launch'|'climb'|'perch'|'near'|'clear';
@@ -10,16 +10,13 @@ const {sin,cos,PI}=Math;
 // desktop can't leave an independent animation or respawn timer running.
 export const treeScenes=new WeakMap<Element,ReturnType<typeof createTreeScene>>();
 
-export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,bird:HTMLCanvasElement,leaves:HTMLElement,button:HTMLButtonElement){
+export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLElement,pair:HTMLElement){
   const [trunk,branch]=wood.querySelectorAll('canvas');
-  const birdCtx=bird.getContext('2d');
-  const photo=new Image(),bark=new Image();
-  button.disabled=true;
-  let onFloor=false;
+  const robins=createRobins(pair);
+  const treeArt=new Image();
   let unit=1,forkY=0,h=0;
-  let time=0,phase=0,flex=0,flexSpeed=0,sway=0,swaySpeed=0;
-  let birdState:'perched'|'leaving'|'away'|'returning'='perched';
-  let previous:Interaction='clear',lastPull=0,lastPaint=-1;
+  let time=0,flex=0,flexSpeed=0,sway=0,swaySpeed=0;
+  let previous:Interaction='clear',lastPull=0,nextPetal=3;
   let litter:Leaf[]=[];
   function shed(count:number){
     for(let i=0;i<count&&litter.length<10;i++){
@@ -28,9 +25,10 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,bird:HTMLCanv
       const c=el.getContext('2d');
       if(!c)return;
       c.setTransform(2,0,0,2,6,24);
-      paintLeaf(c,65+Math.random()*39,42+Math.random()*16);
+      if(i===2&&Math.random()<.45)paintLeaf(c,65+Math.random()*26,42+Math.random()*16);
+      else paintPetal(c);
       leaves.appendChild(el);
-      litter.push({el,x:-181-Math.random()*47,y:Math.random()*36-25,
+      litter.push({el,x:-215-Math.random()*38,y:Math.random()*27-14,
         phase:Math.random()*PI*2,age:-i*.083,speed:85+Math.random()*55});
     }
   }
@@ -48,45 +46,15 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,bird:HTMLCanv
       return true;
     });
   }
-  function animateBird(dt:number,danger:boolean,dx:number,dy:number){
-    if(!birdCtx)return;
-    phase+=dt;
-    if((danger&&birdState==='perched')||((danger||!onFloor)&&birdState==='returning')){
-      if(birdState==='returning')phase=Math.max(0,1-phase/1.95)*1.75;
-      else phase=0;
-      birdState='leaving';
-    }
-    if(birdState==='leaving'&&phase>=1.75){birdState='away';phase=0}
-    if(birdState==='away'){
-      if(danger||!onFloor)phase=0;
-      if(phase<1.25){bird.hidden=true;button.disabled=true;return}
-      birdState='returning';phase=0;
-    }
-    bird.hidden=false;
-    const disabled=birdState!=='perched'||!photo.naturalWidth;
-    if(button.disabled!==disabled)button.disabled=disabled;
-    const flight=birdState!=='perched',back=birdState==='returning';
-    const progress=Math.min(1,phase/(back?1.95:1.75));
-    const p=back?1-progress:progress;
-    const distance=flight?p*(.6+.4*p):0;
-    const travel=(window.innerWidth+70)*distance;
-    const lift=flight?Math.min(82*unit,forkY*.57)*(1-Math.exp(-16*p))*(.84+.23*sin(11*p)):0;
-    const size=unit*(1-distance*.33);
-    const bx=perchX*unit-travel+dx;
-    const by=forkY+dy-lift;
-    bird.style.transform=`translate3d(${bx}px,${by}px,0) scale(${size})`;
-    if(flight||time-lastPaint>.072||lastPaint<0){
-      paintBird(birdCtx,photo,time,flight?p:0,back);
-      lastPaint=time;
-    }
-    if(back&&progress>=1){birdState='perched';phase=0;flexSpeed+=20}
-  }
-  function update(dt:number,contact:Interaction,catY:number,quiet:boolean,grounded:boolean){
-    onFloor=grounded;
+  function update(dt:number,contact:Interaction,catY:number,quiet:boolean,grounded:boolean,seated:boolean,scale:number,silent:boolean,landing:boolean){
     if(quiet)dt=0;
     time+=dt;
     const climbing=contact==='climb',loaded=contact==='perch';
     if(!quiet){
+      if(time>=nextPetal){
+        if(!litter.length)shed(1);
+        nextPetal=time+4+Math.random()*6;
+      }
       if(climbing&&previous!=='climb'){
         swaySpeed-=86;flexSpeed+=54;lastPull=catY;
         shed(3);
@@ -100,12 +68,11 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,bird:HTMLCanv
     }else{
       flex=flexSpeed=sway=swaySpeed=0;
       litter.forEach(l=>l.el.remove());litter=[];
-      birdState=loaded||climbing||!onFloor?'away':'perched';phase=0;
     }
     previous=contact;
-    // Two damped springs. The canopy sways around the roots and the
+    // Two damped springs. The canopy sways around the base and the
     // thinner branch flexes vertically around the fork, under load.
-    const target=loaded?5:climbing?1.7:0;
+    const target=loaded?4:climbing?1.2:0;
     for(let remaining=dt;remaining>0;remaining-=.012){
       const step=Math.min(.012,remaining);
       flexSpeed+=((target-flex)*174-11*flexSpeed)*step;
@@ -116,36 +83,35 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,bird:HTMLCanv
     const offset=unit*(sway+.88*sin(time*1.61));
     const skew=-offset/Math.max(1,h-forkY);
     wood.style.transform=`skewX(${skew}rad)`;
-    const dip=flex+.38*sin(time*2.1);
-    branch.style.transform=`rotate(${dip/(perchX-forkX)}rad)`;
+    const dip=.58*flex+.18*sin(time*2.1);
+    branch.style.transform=`skewY(${Math.atan(dip/(perchX-forkX))}rad)`;
     const dy=dip*unit;
-    const watching=birdState==='perched'&&photo.naturalWidth>0;
-    animateBird(dt,contact!=='clear'&&contact!=='watch',offset,dy);
+    const close=loaded||contact==='near'||landing||(climbing&&catY-forkY<124*scale);
+    const birds=robins.update({dt,time,unit,forkY,dx:offset,dy,alert:(!silent&&(climbing||contact==='launch'))||landing,
+      close,seated,grounded,quiet,silent,landing});
+    if(birds.touchdown)flexSpeed+=20;
     if(litter.length)flutter(dt);
     return {
       x:climbing?(catY-h)*skew:loaded?offset:0,
       y:loaded?dy:0,
-      perched:birdState==='perched',
-      tookOff:watching&&birdState==='leaving',
+      ...birds,
     };
   }
 
   function resize(){
     h=trunk.clientHeight;
     if(!h)return;
-    unit=ledge.offsetWidth/branchWidth;
+    unit=ledge.getBoundingClientRect().width/branchWidth;
     forkY=ledge.offsetTop;
     branch.style.transformOrigin=`calc(100% + ${forkX*unit}px) ${forkY}px`;
-    paintTree(trunk,branch,ledge,bark);
-    update(0,previous,0,false,onFloor);
+    // The perch and both birds become available together, after the first paint.
+    ledge.toggleAttribute('data-ready',paintTree(trunk,branch,ledge,treeArt));
   }
-  bark.onload=resize;
-  photo.onload=()=>{lastPaint=-1;update(0,previous,0,false,onFloor)};
-  bark.src='/assets/desktop/mochi/oak.webp';
-  photo.src='/assets/desktop/mochi/robin.webp';
+  treeArt.onload=resize;
+  treeArt.src='/assets/desktop/mochi/robin-cherry.webp';
   return {
     update,resize,
-    perched:()=>birdState==='perched'&&photo.naturalWidth>0,
-    dispose(){photo.onload=bark.onload=null},
+    perched:robins.perched,returning:robins.returning,choose:robins.choose,
+    dispose(){treeArt.onload=null;ledge.removeAttribute('data-ready')},
   };
 }

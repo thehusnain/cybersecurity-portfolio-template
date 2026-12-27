@@ -102,7 +102,7 @@ export function measureSurfaces(width:number,height:number,scale:number):CatSurf
   });
 
   if(!coveredDesktop){
-    const branch=document.querySelector('.cat-branch');
+    const branch=document.querySelector('.cat-branch[data-ready]');
     if(branch){
       const r=branch.getBoundingClientRect();
       if(r.width>0&&r.top>=headroom&&r.top<floorY-70*scale){

@@ -1,7 +1,6 @@
 import {catPainter,type CatPose} from './cat-painter';
 import {climbTarget,type Point} from './cat-follow';
 import {strideLength} from './cat-gait';
-import {enableDesktopDrag} from './desktop-drag';
 
 export type CatAction='Walk'|'Climb'|'Perch'|'Follow'|'Nap'|'Pet';
 type Motion='walk'|'sit'|'climb'|'jump'|'toss'|'land'|'stand'|'carry'|'perch'|'nap'|'pet'|'follow';
@@ -18,7 +17,6 @@ export function mountCat(root:HTMLDivElement,button:HTMLButtonElement,canvas:HTM
   const quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const listeners=new AbortController();
   const {signal}=listeners;
-  enableDesktopDrag(signal);
   const paint=catPainter(canvas);
   let blinkAt=2.5;
   const pose:CatPose={time:0,stride:0,gait:'walk',tailLift:0,facing:1,gazeX:0,gazeY:0,stance:0,reach:0,brace:0,walk:0,climb:0,air:0,hang:0,

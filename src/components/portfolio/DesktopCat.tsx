@@ -4,6 +4,8 @@ import {createPortal} from 'react-dom';
 import {
   ArrowRight,
   Armchair,
+  BellOff,
+  Bird,
   Footprints,
   Heart,
   Milk,
@@ -12,6 +14,7 @@ import {
   MousePointer2,
   PawPrint,
   Sparkles,
+  Utensils,
   X,
 } from 'lucide-react';
 import {mountEnhancedCat,type CatCommand} from './cat/cat-engine';
@@ -195,6 +198,20 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
         <canvas ref={canvas} aria-hidden="true"/>
       </button>
       <span className="kitten-speech" role="status" ref={bubble} hidden/>
+      <button type="button" className="kitten-bell" hidden title="Help Mochi sneak up on the robins for one chase">
+        <BellOff size={14} aria-hidden="true"/> Remove bell
+      </button>
+      <div className="kitten-choice" role="group" aria-labelledby="mochi-choice" hidden>
+        <span id="mochi-choice" role="status">I caught Pip! What now?</span>
+        <div>
+          <button type="button" onClick={()=>cat.current?.choose('release')}>
+            <Bird size={16} aria-hidden="true"/> Let go
+          </button>
+          <button type="button" onClick={()=>cat.current?.choose('eat')}>
+            <Utensils size={15} aria-hidden="true"/> Eat
+          </button>
+        </div>
+      </div>
     </div>
 
     {open&&<div role="group" aria-label="Mochi’s controls" className="kitten-panel" ref={menu} id="mochi-actions" data-no-spider="">

@@ -31,6 +31,7 @@ export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
       <header>Things to try<button aria-label="Close guide" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X/></button></header>
       {tips.map(([id,title,tip])=><button key={id} onClick={()=>{setOpen(false);visit(id)}}><InkIcon name={id}/><span><strong>{title}</strong>{tip}</span></button>)}
       <p>Click Mochi to open an app or try a trick. Drag the cat onto the Terminal or Husnain’s name. Mochi hops down after a short rest.</p>
+      <p>Click the robins to start a chase. When Mochi is on the floor, choose “Remove bell” to help sneak up on the pair.</p>
       <p>Click or double-tap an empty spot to make the spider jump. Press Escape to close a window.</p>
       <p>Pixel Cat Loaf cursor by <a href="https://sweezy-cursors.com/" target="_blank" rel="noopener noreferrer"><u>Sweezy Cursors</u></a></p>
     </aside>}

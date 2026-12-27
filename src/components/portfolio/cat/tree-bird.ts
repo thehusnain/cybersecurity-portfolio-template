@@ -31,14 +31,17 @@ function spreadWing(c:Context,beat:number,far:boolean){
   c.restore();
 }
 
-export function paintBird(c:Context,photo:HTMLImageElement,t:number,flight:number,returning:boolean){
-  const flying=flight>0;
+type RobinPose={flying:boolean;right:boolean;alert:boolean;hop:number;held:boolean;flutter:number};
+export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,right,alert,hop,held,flutter}:RobinPose){
   const beat=t*PI*10;
-  const blink=Math.max(0,cos(t*1.94+1.6))**165;
+  const blink=alert&&!held?0:Math.max(0,cos(t*1.94+1.6))**165;
+  // Quick feather movements between long, still looks.
+  const flick=Math.max(0,cos(t*2.24))**26;
+  const look=alert?Math.tanh(4*sin(t*6.1)):-(Math.max(0,cos(t*2.3))**6);
   c.setTransform(2,0,0,2,128,146);
   c.clearRect(-64,-73,128,128);
   if(!photo.naturalWidth)return;
-  c.scale(returning?-.096:.096,.096);
+  c.scale(right?-.096:.096,.096);
   c.translate(-277,-590);
   function part(outline:string){
     c.save();c.clip(new Path2D(outline));
@@ -49,22 +52,36 @@ export function paintBird(c:Context,photo:HTMLImageElement,t:number,flight:numbe
     c.translate(x,y);c.rotate(angle);c.translate(-x,-y);
   }
   c.lineCap='round';
-  if(!flying){
-    c.fillStyle='#2117106e';
-    c.beginPath();c.ellipse(270,594,148,19,0,0,PI*2);c.fill();
+  if(!flying&&!held){
+    if(hop<.02){
+      c.fillStyle='#2117106e';
+      c.beginPath();c.ellipse(270,594,148,19,0,0,PI*2);c.fill();
+    }
     c.strokeStyle='#694838';c.lineWidth=16;
     c.stroke(new Path2D('M212 525 L187 580 M381 525 L353 585'));
     c.lineWidth=10;
     c.stroke(new Path2D('M215 587 Q173 563 148 603 M186 573 L168 604 M383 597 Q339 566 312 607 M356 580 L351 605'));
   }
   c.save();
-  c.translate(0,flying?15*sin(beat):4*sin(3.8*t));
+  c.translate(0,flying?15*sin(beat):4*sin(3.8*t)+7*flick);
   if(flying){
     pivot(280,304,-.93+.08*cos(beat));
     spreadWing(c,beat-.31,true);
+  }else if(held){
+    pivot(280,240,-.55+.06*sin(5*t)+flutter*.12*sin(beat));
+    if(flutter>.18){
+      c.save();
+      c.translate(334,232);
+      c.scale(.86,.32+.54*flutter);
+      c.translate(-334,-232);
+      spreadWing(c,beat-.25,true);
+      c.restore();
+    }
+  }else{
+    pivot(265,530,alert?-.12+.07*look:.045*sin(t*3.2)-.12*hop);
   }
   c.save();
-  pivot(417,453,(flying?-.02:-.63)+.065*sin(t*3.4)+.14*Math.max(0,sin(t*4.8))**9);
+  pivot(417,453,(flying||held?-.02:-.63)+.065*sin(t*3.4)-.34*flick-.16*hop);
   c.fillStyle='#50433b';
   c.fill(new Path2D('M371 421 L474 412 L541 752 Q509 780 476 731Z'));
   c.strokeStyle='#bea991';c.lineWidth=6;
@@ -72,10 +89,15 @@ export function paintBird(c:Context,photo:HTMLImageElement,t:number,flight:numbe
   c.restore();
   part(breast);
   if(flying)spreadWing(c,beat,false);
-  else part(wing);
+  else{
+    c.save();
+    pivot(347,205,-.17*flick-.09*hop-flutter*(.67+.62*cos(beat)));
+    part(wing);
+    c.restore();
+  }
   c.save();
   // Small glances towards the cat, with the breast still breathing below.
-  pivot(247,140,flying?.27:-.035-.24*Math.max(0,cos(t*2.3))**6+.04*sin(t*5));
+  pivot(247,140,flying||held?.27+.17*flutter*sin(beat*.5):alert?-.26+.21*look:-.035+.24*look+.04*sin(t*5));
   part(head);
   if(blink>.06){
     c.fillStyle='#87654c';
