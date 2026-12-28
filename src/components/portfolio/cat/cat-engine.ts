@@ -3,7 +3,7 @@ import {enhancedStrideLength} from './cat-gait-enhanced';
 import {branchWidth,trunkGrip} from './tree-geometry';
 import {treeScenes} from './tree-life';
 import type {BirdChoice} from './tree-robins';
-import {findFollowClimbRail,perchSteps} from './cat-route';
+import {perchSteps} from './cat-route';
 import {createPlay,type ToyKind} from './cat-play';
 import {drinkingAt,drinkDuration} from './cat-lick';
 import {createCatAnimationController} from './cat-animation';
@@ -30,8 +30,6 @@ import type {
   PathStep,
   Point,
 } from './cat-types';
-
-export type CatCommand='Pet'|'Ball'|'Walk'|'Climb'|'Petal'|'Follow'|'Nap';
 
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 function ease(n:number){
@@ -116,14 +114,6 @@ export function mountEnhancedCat(
   let pointer:Point={x:width*0.5,y:height*0.42};
   let gazeTarget:Point={x:width*0.5,y:height*0.42};
 
-  // Follow mode state (including real vertical climbing along the trunk).
-  let following=false;
-  let followPending:Point|null=null;
-  let followDelayAt=0;
-  let followGoal:Point|null=null;
-  let followRail:Point|null=null;
-  let followStoppedAt=0;
-
   // Milk bowl state.
   let milkLevel=0;
   let milkActive=false;
@@ -131,11 +121,11 @@ export function mountEnhancedCat(
   let bowlUnit=1;
   let goingToMilk=false;
 
-  let paused=false;
-  let manualNap=false;
-  let stoolVisible=false;
   let nextDecisionAt=4.5;
-  let nextHuntAt=9+Math.random()*4;
+  // Count only time on the desk. Give visitors a full play session before a nap.
+  let napIn=75+Math.random()*25;
+  let activities=0;
+  let nextHuntAt=14+Math.random()*4;
   let descent:{phase:'look'|'leap'|'bark';turn:number;after?:()=>void}|null=null;
   let tailDrape=0;
   const toy=root.querySelector<HTMLElement>('.kitten-toy')!;
@@ -155,6 +145,55 @@ export function mountEnhancedCat(
   const attempt=(index:number)=>attempts[index<2?index:2+(index-2)%(attempts.length-2)];
   let clock=0;
   let sayUntil=0;
+  // Count visible use, including time spent inside an app. The invitation
+  // itself waits for an idle moment on the desktop.
+  let starRemaining=70;
+  let noticedEmptyBranch=false;
+  try{if(sessionStorage.getItem('hf-star-declined'))starRemaining=Infinity}catch{}
+  let glance:{target:Point;start:number}|null=null;
+
+  const songPrompt=root.querySelector<HTMLElement>('.kitten-song')!;
+  const stopButton=root.querySelector<HTMLButtonElement>('.kitten-stop')!;
+  let songAt=11;
+  let song:ReturnType<typeof audio.sing>;
+  let inviteTimer:number|undefined;
+
+  function endSong(){
+    if(!song&&songPrompt.hidden)return;
+    window.clearTimeout(inviteTimer);
+    song?.stop();
+    if(document.activeElement===stopButton||songPrompt.contains(document.activeElement))button.focus({preventScroll:true});
+    song=undefined;
+    songPrompt.hidden=stopButton.hidden=true;
+    nextDecisionAt=clock+1;
+  }
+  function offerSong(){
+    songAt=Infinity;
+    songPrompt.hidden=false;
+    positionControl(songPrompt);
+    inviteTimer=window.setTimeout(endSong,7000);
+  }
+  function perform(){
+    if(songPrompt.hidden||root.dataset.windowOpen)return;
+    window.clearTimeout(inviteTimer);
+    song=audio.sing();
+    if(!song){endSong();return;}
+    const focusStop=songPrompt.contains(document.activeElement);
+    songPrompt.hidden=true;
+    stopButton.hidden=false;
+    if(focusStop)stopButton.focus({preventScroll:true});
+    positionControl(stopButton);
+    facing=1;
+    napIn=Math.max(napIn,40);
+  }
+  function positionControl(control:HTMLElement){
+    const half=control.offsetWidth/2+8;
+    control.style.left=clamp(x,half,width-half)-x+'px';
+  }
+  function musicPlaying(){
+    return Array.from(document.querySelectorAll<HTMLAudioElement>('audio[data-portfolio-music]'))
+      .some(player=>!player.paused);
+  }
 
   // Genuine rub-gesture detection (requires back-and-forth horizontal strokes!).
   let overPet=0;
@@ -189,8 +228,16 @@ export function mountEnhancedCat(
   let surfaceDirty=true;
 
   function speak(text:string,seconds=2.2){
+    glance=null;
     bubble.textContent=text;
     sayUntil=clock+seconds;
+  }
+
+  function lookUp(target:Point,line:string){
+    facing=target.x<x?-1:1;
+    speak(line,3.8);
+    glance={target,start:clock};
+    nextDecisionAt=Math.max(nextDecisionAt,sayUntil+.6);
   }
 
   function choose(action:BirdChoice){
@@ -206,21 +253,6 @@ export function mountEnhancedCat(
 
   function emitMilkProgress(level:number,drinking:boolean,ripple=0){
     window.dispatchEvent(new CustomEvent('portfolio:cat-milk-progress',{detail:{level,drinking,ripple}}));
-  }
-
-  function emitNapStool(visible:boolean){
-    if(stoolVisible===visible)return;
-    stoolVisible=visible;
-    window.dispatchEvent(new CustomEvent('portfolio:cat-nap-stool',{detail:{visible}}));
-  }
-
-  function stoolSpot():Point|null{
-    const el=document.querySelector<HTMLElement>('[data-cat-nap-stool="true"]');
-    if(!el)return null;
-    const r=el.getBoundingClientRect();
-    if(r.width<20)return null;
-    // offsetTop ignores the slide-in transform, so we aim for the final cushion.
-    return {x:r.left+r.width/2,y:el.offsetTop+r.height*14/76};
   }
 
   function bowlSpot():Point|null{
@@ -270,7 +302,7 @@ export function mountEnhancedCat(
         if(support){activeStep=null;pendingAfterNav=undefined;setState('sit',0);}
         else startFall();
       }else if(resized&&state==='climb'){
-        activeStep.to.y=descent?floorY():followRail?clamp(followRail.y,branch.ledgeY+80*scale,floorY()):branch.ledgeY+80*scale;
+        activeStep.to.y=descent?floorY():branch.ledgeY+80*scale;
         y=clamp(y,branch.ledgeY+80*scale,floorY());
         x=trunkGrip(branch,y,height,scale).x;
         if(descent)descent.turn=1;
@@ -281,10 +313,6 @@ export function mountEnhancedCat(
       const spot=bowlSpot();
       if(spot){x=spot.x;y=spot.y;}
       else {cancelMilk();setState('sit',0);}
-    }else if(stoolVisible&&manualNap&&(state==='lie_down'||state==='sleep')){
-      const spot=stoolSpot();
-      if(spot){x=spot.x;y=spot.y;}
-      else {manualNap=false;emitNapStool(false);startFall();}
     }
     if(support){
       const updated=surfaces.find(s=>s.id===support!.id);
@@ -320,7 +348,9 @@ export function mountEnhancedCat(
   }
 
   function setState(next:CatBehaviorState,duration=0,done?:()=>void){
-    if(state!==next)audio.action(next,support?.kind==='tree');
+    if(state!==next&&(next==='groom'||next==='stretch'||next==='climb'||next==='walk'||next==='pounce'||next==='scratch'||next==='drink'))activities++;
+    if(next!=='sit')endSong();
+    if(state!==next)audio.action(next,support?.kind==='tree',bellOff);
     state=next;
     stateAge=0;
     stateDuration=duration;
@@ -336,9 +366,6 @@ export function mountEnhancedCat(
     }else if(next!=='sleep'&&next!=='drink'){
       audio.setPurr(false);
     }
-    if(next!=='sleep'&&next!=='lie_down'&&next!=='crouch'&&next!=='jump'&&next!=='walk'&&next!=='trot'&&next!=='run'&&manualNap===false){
-      emitNapStool(false);
-    }
   }
 
   function startFall(initVx=0,initVy=0,reason:'drop'|'displaced'='drop'){
@@ -348,7 +375,6 @@ export function mountEnhancedCat(
     activeStep=null;
     pathSteps=[];
     jumpArc=null;
-    followRail=null;
     pendingAfterNav=undefined;
     sayUntil=0;
     bubble.hidden=true;
@@ -365,14 +391,6 @@ export function mountEnhancedCat(
     advancePathStep();
   }
 
-  function startClimbToRail(rail:Point){
-    const branch=surfaces.find(s=>s.kind==='tree');
-    if(!branch){setState('follow_wait',0);return;}
-    followRail=rail;
-    activeStep={type:'climb',from:{x,y},to:rail,surfaceId:'tree'};
-    jumpToTrunk(branch,rail.y);
-  }
-
   function onTree(){
     return !!descent||support?.kind==='tree'||(activeStep?.surfaceId==='tree'&&!support);
   }
@@ -385,10 +403,9 @@ export function mountEnhancedCat(
     y=support.ledgeY;
     setState('land_low',.33,()=>{
       facing=-1;
-      setState(following?'follow_wait':'sit',0);
+      setState('sit',0);
       nextDecisionAt=clock+1.2;
       if(after){after();return;}
-      if(following)return;
       const branch=surfaces.find(s=>s.kind==='tree');
       if(misses!==1&&branch&&floorY()-branch.ledgeY>187*scale&&!quiet.matches&&!root.dataset.windowOpen){
         startPlay('petal',walkPastBowls);
@@ -405,7 +422,6 @@ export function mountEnhancedCat(
     pendingAfterNav=undefined;
     pathSteps=[];
     jumpArc=null;
-    followRail=null;
     facing=-1;
     if(support?.kind==='tree'){
       descent={phase:'look',turn:0,after};
@@ -420,7 +436,6 @@ export function mountEnhancedCat(
       });
       return;
     }
-    // Follow mode can also stop partway up the trunk.
     descent={phase:'bark',turn:1,after};
     activeStep={type:'climb',surfaceId:'tree',from:{x,y},to:{x,y:floorY()}};
     support=null;
@@ -442,8 +457,7 @@ export function mountEnhancedCat(
     };
     // A brief head lift, hind-leg compression, then the first grab.
     const crouch=()=>setState('crouch',.2,spring);
-    if(following)crouch();
-    else setState('idle',bellOff?.4:misses===0?.85:misses%2?1.35:2,crouch);
+    setState('idle',bellOff?.4:misses===0?.85:misses%2?1.35:2,crouch);
   }
 
   function jumpAcross(end:number,clearance:number,resume:CatBehaviorState){
@@ -473,11 +487,6 @@ export function mountEnhancedCat(
         done();
         return;
       }
-      if(following){
-        setState('follow_wait',0);
-        followStoppedAt=clock;
-        return;
-      }
       setState('sit',0);
       return;
     }
@@ -486,7 +495,7 @@ export function mountEnhancedCat(
     if(next.type==='walk'){
       facing=next.to.x>=x?1:-1;
       const mode:CatBehaviorState=
-        (following||goingToMilk)&&dist>220*scale?'run':(following||goingToMilk)&&dist>110*scale?'trot':
+        goingToMilk&&dist>220*scale?'run':goingToMilk&&dist>110*scale?'trot':
         pathSteps[0]?.surfaceId==='tree'&&!misses&&dist>420*scale?'trot':'walk';
       setState(mode,0);
     }else{
@@ -496,140 +505,42 @@ export function mountEnhancedCat(
     }
   }
 
-  function triggerCommand(cmd:CatCommand){
-    paused=false;
-    if(quiet.matches&&cmd!=='Nap'&&cmd!=='Pet'){
-      speak('Reduced motion is on.',1.8);
-      return;
-    }
+  function pet(keyboard:boolean){
+    if(!keyboard&&dragging){dragging=false;return;}
+    if(grab||play||activeStep||milkActive||onTree()||!choicePanel.hidden)return;
+    if(state!=='sit'&&state!=='sleep'&&state!=='lie_down')return;
+    napIn=Math.max(napIn,30);
+    behavior.boostAffection(.18);
+    audio.chirp();
+    speak(state==='sit'?RUB_REACTIONS[rubMsgIndex++%RUB_REACTIONS.length]:'Oh, hi! I was just resting my eyes.',2.2);
+    setState('pet',1.65,()=>setState('sit',0));
+    nextDecisionAt=clock+3;
+  }
+
+  function chaseRobins(){
+    if(onTree()||grab)return;
     stopPlay();
-    if(onTree()){
-      if(cmd==='Climb'&&!descent){
-        if(following&&activeStep){
-          following=false;
-          followRail=null;
-          activeStep.to.y=(surfaces.find(s=>s.kind==='tree')?.ledgeY??y)+80*scale;
-          pendingAfterNav=settleOnBranch;
-        }
-        return;
-      }
-      if(cmd==='Follow'){
-        following=!following;
-        followGoal=null;
-        followPending=following?pointer:null;
-        climbDown();
-        return;
-      }
-      following=false;
-      climbDown(()=>triggerCommand(cmd));
-      return;
-    }
     cancelMilk();
-    manualNap=false;
+    napIn=Math.max(napIn,30);
     pendingAfterNav=undefined;
     activeStep=null;
     pathSteps=[];
-    followRail=null;
-    sayUntil=0;
-    if(cmd!=='Follow')following=false;
-    if(cmd!=='Nap')emitNapStool(false);
-    // A new command may interrupt a jump, a climb or a nap on the stool.
-    // Regain support before starting a ground-based action.
     if(!support&&y<floorY()-6){
       const floor=surfaces.find(s=>s.kind==='floor');
       if(floor){
-        const land=()=>{
+        jumpArc=solveJumpArc({x,y},{x,y:floor.ledgeY},scale);
+        setState('jump',jumpArc.duration,()=>{
           support=floor;
           y=floor.ledgeY;
-          triggerCommand(cmd);
-        };
-        if(quiet.matches)land();
-        else{
-          jumpArc=solveJumpArc({x,y},{x,y:floor.ledgeY},scale);
-          setState('jump',jumpArc.duration,land);
-        }
+          chaseRobins();
+        });
         return;
       }
     }
-    switch(cmd){
-      case 'Pet':
-        behavior.boostAffection(0.2);
-        purr=0.95;
-        audio.setPurr(true);
-        speak(RUB_REACTIONS[rubMsgIndex++%RUB_REACTIONS.length],1.9);
-        setState('pet',1.6,()=>setState('sit',0));
-        break;
-      case 'Nap':{
-        manualNap=true;
-        emitNapStool(true);
-        speak('Time for a catnap.',1.6);
-        const fy=floorY();
-        const spot=stoolSpot();
-        if(!spot||quiet.matches){
-          if(spot){support=null;x=spot.x;y=spot.y;}
-          setState('lie_down',0.6,()=>setState('sleep',0));
-          break;
-        }
-        // Walk near the stool, then hop straight up onto the soft cushion and sleep!
-        const hopUp=()=>{
-          const target=stoolSpot()??spot;
-          const arc=solveJumpArc({x,y},target,scale);
-          facing=target.x>=x?1:-1;
-          setState('crouch',0.16,()=>{
-            support=null;
-            jumpArc=arc;
-            setState('jump',arc.duration,()=>{
-              x=target.x;
-              y=target.y;
-              setState('lie_down',0.55,()=>setState('sleep',0));
-            });
-          });
-        };
-        const approachX=spot.x+(x>=spot.x?88*scale:-88*scale);
-        if(Math.abs(x-approachX)<38*scale&&Math.abs(y-fy)<20*scale){
-          hopUp();
-        }else{
-          pendingAfterNav=hopUp;
-          navigateTo({x:clamp(approachX,40*scale,width-40*scale),y:fy});
-        }
-        break;
-      }
-      case 'Follow':
-        following=!following;
-        if(following){
-          followGoal=null;
-          followPending=null;
-          followRail=null;
-          setState('follow_wait',0);
-          speak(matchMedia('(pointer: coarse)').matches?'Tap where you want me to climb or run!':'Move your mouse — I’ll follow & climb!',2.4);
-        }else{
-          activeStep=null;pathSteps=[];followRail=null;
-          if(!support&&y<floorY()-6)startFall(0,0);
-          else setState('sit',0);
-          speak('Stopping here.',1.4);
-        }
-        break;
-      case 'Walk':{
-        refreshSurfaces(true);
-        const floor=surfaces.find(s=>s.kind==='floor');
-        if(floor){
-          const destX=x>width/2?Math.max(floor.left+60,width*0.3):Math.min(floor.right-60,width*0.72);
-          navigateTo({x:clearFloorX(destX),y:floor.ledgeY});
-        }
-        break;
-      }
-      case 'Ball':
-      case 'Petal':
-        startPlay(cmd==='Ball'?'ball':'petal');
-        break;
-      case 'Climb':{
-        refreshSurfaces(true);
-        const high=surfaces.find(s=>s.kind==='tree');
-        if(high)visitPerch(high);
-        else setState('sit',0);
-        break;
-      }
-    }
+    refreshSurfaces(true);
+    const high=surfaces.find(s=>s.kind==='tree');
+    if(high)visitPerch(high);
+    else setState('sit',0);
   }
 
   function startDrinkAtBowl(){
@@ -653,16 +564,11 @@ export function mountEnhancedCat(
     const spot=bowlSpot();
     if(milkActive||!spot||grab)return;
     stopPlay();
-    if(onTree()){following=false;climbDown(handleMilkAdded);return;}
+    if(onTree()){climbDown(handleMilkAdded);return;}
     pendingAfterNav=undefined;
+    napIn=Math.max(napIn,30);
     milkLevel=1;
     milkActive=true;
-    manualNap=false;
-    emitNapStool(false);
-    paused=false;
-    following=false;
-    followRail=null;
-    followPending=null;
     grab=null;
     dragging=false;
     goingToMilk=true;
@@ -710,8 +616,7 @@ export function mountEnhancedCat(
         done?.();
         return;
       }
-      // Catch blossoms between the bowls and the trunk. Both automatic play
-      // and the menu command use the ordinary route over the dock and rims.
+      // Approach the falling flower on the ground between the bowls and trunk.
       const gap=(footing.bowl?.right??branch.left)+74*scale;
       const spot=Math.min(width-58*scale,Math.max(gap,trunkGrip(branch,floorY(),height,scale).x-45*scale));
       if(Math.abs(x-spot)>6*scale){
@@ -762,13 +667,33 @@ export function mountEnhancedCat(
   }
 
   function runAutonomous(){
-    if(following||paused||manualNap||quiet.matches||grab||milkActive||state==='held'||state==='fall'||state==='drink')return;
+    if(song||!songPrompt.hidden||quiet.matches||grab||milkActive||state==='held'||state==='fall'||state==='drink')return;
     refreshSurfaces(false);
     if(root.dataset.windowOpen){nextDecisionAt=clock+1;return;}
     const floor=surfaces.find(s=>s.kind==='floor')!;
     if(support?.kind==='tree'){climbDown();return;}
+    // A chase with a perch stop can last over 30 seconds. Keep playing
+    // on the floor if the invitation is due during the next hunt.
+    if(clock>=nextHuntAt&&starRemaining>0&&starRemaining<22&&document.querySelector('.star-count[data-invite]')){
+      nextHuntAt=clock+starRemaining+1;
+    }
     const branch=surfaces.find(s=>s.kind==='tree');
     const scene=branch?.element?treeScenes.get(branch.element):undefined;
+    if(napIn<=0&&activities>=4&&support?.kind==='floor'&&!scene?.solo()&&clock>=sayUntil){
+      napIn=110+Math.random()*50;
+      activities=0;
+      const settle=()=>{
+        facing=x<width/2?1:-1;
+        setState('lie_down',1.75,()=>setState('sleep',19+Math.random()*8,()=>{
+          nextDecisionAt=clock+5;
+          setState('sit',1.55,()=>setState('stretch',1.8,()=>setState('sit',0)));
+        }));
+      };
+      const spot=clearFloorX(x);
+      if(Math.abs(x-spot)>5){pendingAfterNav=settle;navigateTo({x:spot,y:floorY()});}
+      else settle();
+      return;
+    }
     if(branch&&scene?.perched()){
       if(clock>=nextHuntAt){visitPerch(branch);return;}
       if(scene.solo()){
@@ -776,7 +701,7 @@ export function mountEnhancedCat(
         return;
       }
     }
-    const decision=behavior.decide(floor,x);
+    const decision=behavior.decide(floor,x,!!branch&&x>=branch.left&&x<=branch.right);
     nextDecisionAt=clock+3.2+Math.random()*2.5;
     switch(decision.kind){
       case 'ball':
@@ -805,7 +730,7 @@ export function mountEnhancedCat(
   }
 
   function handlePointerDown(event:PointerEvent){
-    if(!event.isPrimary||event.button!==0||paused||!choicePanel.hidden)return;
+    if(!event.isPrimary||event.button!==0||!choicePanel.hidden)return;
     dragging=false;
     const g:NonNullable<typeof grab>={
       id:event.pointerId,
@@ -835,11 +760,7 @@ export function mountEnhancedCat(
     descent=null;
     stopPlay();
     dragging=true;
-    manualNap=false;
-    emitNapStool(false);
-    paused=false;
-    following=false;
-    followRail=null;
+    napIn=Math.max(napIn,30);
     cancelMilk();
     pendingAfterNav=undefined;
     activeStep=null;
@@ -853,8 +774,8 @@ export function mountEnhancedCat(
   }
 
   function handleRubMove(event:PointerEvent){
-    if(descent||!choicePanel.hidden||play||activeStep||state==='land_high'||state==='get_up')return;
-    if(grab||paused||milkActive||manualNap||state==='held'||state==='fall'||state==='jump'||state==='climb'||state==='drink')return;
+    if(song||!songPrompt.hidden||descent||!choicePanel.hidden||play||activeStep||state==='land_high'||state==='get_up')return;
+    if(grab||milkActive||state==='held'||state==='fall'||state==='jump'||state==='climb'||state==='drink')return;
     const distToCat=Math.hypot(pointer.x-x,pointer.y-(y-56*scale));
     if(distToCat>76*scale){
       // Reset rub counter when leaving the cat.
@@ -879,6 +800,7 @@ export function mountEnhancedCat(
         overPet=Math.min(1,overPet+0.24);
       }
       if(rubReversals>=2&&rubReactCooldown<=0){
+        napIn=Math.max(napIn,30);
         if(overPet>0.72&&swipeCooldown<=0){
           swipeCooldown=2.2;
           overPet=0.2;
@@ -904,17 +826,8 @@ export function mountEnhancedCat(
   }
 
   function handlePointerMove(event:PointerEvent){
-    if(!event.isPrimary||paused||root.dataset.windowOpen)return;
+    if(!event.isPrimary||root.dataset.windowOpen)return;
     pointer={x:event.clientX,y:event.clientY};
-
-    // Follow mode: queue target with short natural reaction delay.
-    if(following&&!grab&&!paused&&!button.contains(event.target as Node)){
-      const moved=followPending?Math.hypot(pointer.x-followPending.x,pointer.y-followPending.y):999;
-      if(moved>8){
-        if(!followPending)followDelayAt=clock+0.14;
-        followPending={...pointer};
-      }
-    }
 
     // Genuine back-and-forth rubbing reaction (never just parking the cursor!).
     handleRubMove(event);
@@ -954,21 +867,8 @@ export function mountEnhancedCat(
     const stale=event.timeStamp-grab.lastT>110||event.type!=='pointerup';
     const releaseVx=stale?0:vx;
     const releaseVy=stale?0:vy;
-    const isTouch=grab.pointerType==='touch';
     grab=null;
-
-    if(!wasDragging){
-      if(isTouch&&!paused&&!milkActive&&state==='sit'&&event.type==='pointerup'){
-        behavior.boostAffection(0.18);
-        purr=0.95;
-        audio.setPurr(true);
-        audio.chirp();
-        speak(RUB_REACTIONS[rubMsgIndex++%RUB_REACTIONS.length],1.6);
-        setState('pet',1.35,()=>setState('sit',0));
-      }
-      return;
-    }
-
+    if(!wasDragging)return;
     sayUntil=0;
     if(quiet.matches){
       const hit=surfaceBelow(x,y,surfaces,8)??surfaces.find(s=>s.kind==='floor')??null;
@@ -983,8 +883,8 @@ export function mountEnhancedCat(
   let clicks:number[]=[];
   let nextReminder=0;
   function handlePointerDownGlobal(event:PointerEvent){
-    if(!event.isPrimary||event.button!==0||paused||grab||root.dataset.windowOpen)return;
-    if(event.target instanceof Element&&!event.target.closest('.kitten-panel,.desk-kitten,.cat-station,.cat-bird-button,input,textarea,[contenteditable]')&&
+    if(!event.isPrimary||event.button!==0||grab||root.dataset.windowOpen||song||!songPrompt.hidden)return;
+    if(event.target instanceof Element&&!event.target.closest('.desk-kitten,.cat-station,.cat-bird-button,input,textarea,[contenteditable]')&&
        event.timeStamp>=nextReminder&&state!=='fall'&&state!=='land_high'){
       clicks=clicks.filter(t=>event.timeStamp-t<800);
       clicks.push(event.timeStamp);
@@ -994,10 +894,6 @@ export function mountEnhancedCat(
         speak('Easy there! Your mouse has a family too.',2.8);
       }
     }
-    if(!following)return;
-    if(button.contains(event.target as Node))return;
-    followPending={x:event.clientX,y:event.clientY};
-    followDelayAt=clock+0.08;
   }
 
   function handleTerminalMeow(){
@@ -1008,45 +904,9 @@ export function mountEnhancedCat(
     if(state==='sit')setState('meow',.85,()=>setState('sit',0));
   }
 
-  function updateFollowTarget(goal:Point){
-    refreshSurfaces(true);
-    const fy=floorY();
-    const rail=findFollowClimbRail(goal,surfaces,scale,fy,height);
-    pendingAfterNav=undefined;
-    if(state==='climb'&&!rail){
-      followPending=goal;
-      followGoal=null;
-      climbDown();
-      return;
-    }
-
-    if(rail){
-      // Already clinging on the same rail? Slide straight up/down to match cursor height.
-      if(state==='climb'){
-        followRail=rail;
-        activeStep={type:'climb',from:{x,y},to:{x:rail.x,y:rail.y},surfaceId:'tree'};
-        return;
-      }
-      followRail=rail;
-      // Walk/run to base of rail, then jump on and climb up!
-      const approachX=clamp(rail.x-44*scale,38*scale,width-38*scale);
-      if(Math.abs(x-approachX)<46*scale&&Math.abs(y-fy)<24*scale){
-        startClimbToRail(rail);
-      }else{
-        pendingAfterNav=()=>startClimbToRail(rail);
-        navigateTo({x:approachX,y:fy});
-      }
-      return;
-    }
-
-    followRail=null;
-    navigateTo({x:clamp(goal.x,36*scale,width-36*scale),y:fy});
-  }
-
   function updateShadow(){
-    const onStool=stoolVisible&&manualNap&&(state==='sleep'||state==='lie_down');
-    const hit=onStool?null:surfaceBelow(x,y-2,surfaces,6);
-    const sy=onStool?y:hit?hit.ledgeY:floorY();
+    const hit=surfaceBelow(x,y-2,surfaces,6);
+    const sy=hit?hit.ledgeY:floorY();
     const heightAbove=Math.max(0,sy-y);
     const fade=clamp(1-heightAbove/(260*scale),0.08,1);
     const sScale=clamp(1-heightAbove/(420*scale),0.38,1)*scale;
@@ -1057,6 +917,7 @@ export function mountEnhancedCat(
 
   function step(dt:number){
     clock+=dt;
+    if(!song&&!root.dataset.windowOpen&&!grab&&!quiet.matches&&state!=='sleep')napIn-=dt;
     stateAge+=dt;
     if(swipeCooldown>0)swipeCooldown=Math.max(0,swipeCooldown-dt);
     if(rubReactCooldown>0)rubReactCooldown=Math.max(0,rubReactCooldown-dt);
@@ -1085,27 +946,6 @@ export function mountEnhancedCat(
       }
     }
 
-    // Handle delayed Follow updates even while walking/running on the floor (so climbing reacts fast!).
-    if(
-      following&&!descent&&
-      !milkActive&&
-      followPending&&
-      clock>=followDelayAt&&
-      state!=='held'&&
-      state!=='fall'&&
-      state!=='jump'&&
-      state!=='land_low'&&state!=='crouch'
-    ){
-      const moved=followGoal?Math.hypot(followPending.x-followGoal.x,followPending.y-followGoal.y):999;
-      if(moved>18){
-        followGoal={...followPending};
-        followPending=null;
-        updateFollowTarget(followGoal);
-      }else{
-        followPending=null;
-      }
-    }
-
     let travelDist=0;
     const prevX=x,prevY=y;
     const branch=surfaces.find(s=>s.kind==='tree');
@@ -1125,7 +965,7 @@ export function mountEnhancedCat(
       vx=(x-prevX)/Math.max(.001,dt);
       toy.style.transform='translate3d('+action.dx+'px,'+action.dy+'px,0) rotate('+action.angle+'rad) rotateX('+action.tilt+'rad) scale('+scale+')';
       toy.style.opacity=String(action.opacity);
-      if(action.hit)audio.swipe(toy.dataset.kind==='ball');
+      if(action.hit)audio.swipe(toy.dataset.kind);
     }else if(state==='held'){
       if(grab&&performance.now()-grab.lastT>60){
         pendulum=stepPendulum(pendulum,0,0,dt);
@@ -1201,9 +1041,6 @@ export function mountEnhancedCat(
       if(Math.abs(targetY-y)<2){
         if(descent){
           landFromTree();
-        }else if(followRail){
-          vy=0;
-          followStoppedAt=clock;
         }else{
           facing=-1;
           const perch={x:(branch.left+branch.right)/2,y:branch.ledgeY};
@@ -1234,10 +1071,8 @@ export function mountEnhancedCat(
         onStateDone=undefined;
         if(done)done();
         else setState('sit',0);
-      }else if(state==='sit'&&!following&&!paused&&!manualNap&&!milkActive&&clock>=nextDecisionAt){
+      }else if(state==='sit'&&!milkActive&&clock>=nextDecisionAt){
         runAutonomous();
-      }else if(state==='follow_wait'&&clock-followStoppedAt>4.5){
-        gazeTarget=pointer;
       }
     }
 
@@ -1251,7 +1086,7 @@ export function mountEnhancedCat(
       gazeTarget={x:x+action.dx,y:y+action.dy};
     }else if(state==='drink'){
       gazeTarget={x:x-56*scale,y:y-12};
-    }else if(following||state==='follow_wait'||state==='unreachable'||state==='pet'||state==='sit'||state==='idle'){
+    }else if(state==='unreachable'||state==='pet'||state==='sit'||state==='idle'){
       gazeTarget=pointer;
     }else if(activeStep){
       gazeTarget=activeStep.to;
@@ -1264,11 +1099,11 @@ export function mountEnhancedCat(
     const contact=support?.kind==='tree'?'perch':climbing?'climb':
       treeStep&&state==='jump'?'launch':near?'near':approaching?'watch':'clear';
     const scene=branch?.element&&treeScenes.get(branch.element);
-    const seated=contact==='perch'&&state==='sit'&&!following;
+    const seated=contact==='perch'&&state==='sit';
     const landing=contact==='perch'||(treeStep&&state==='jump'&&!onStateDone);
-    const grounded=support?.kind==='floor'&&!stoolVisible;
-    const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing);
-    if(motion)audio.birds(motion,dt);
+    const grounded=support?.kind==='floor';
+    const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing,state==='sleep'?stateAge:0);
+    if(!song&&motion)audio.birds(motion,dt);
     if(motion?.busy){
       nextDecisionAt=clock+1;
       gazeTarget={x:x-100*scale,y:y-50*scale};
@@ -1295,15 +1130,40 @@ export function mountEnhancedCat(
     }
     // One quiet attempt. A new command, a drag or leaving the tree ends it.
     if(bellOff&&(!scene||(!treeStep&&!landing&&!pathSteps.some(step=>step.surfaceId==='tree'))))bellOff=false;
-    if(motion?.touchdown&&misses&&grounded&&!milkActive&&!following){
+    if(motion?.touchdown&&misses&&grounded&&!milkActive&&!song&&songPrompt.hidden&&!glance){
       speak(misses===1?'They’re back! Take off my bell so they can’t hear me.':'Want to help? Take off my bell for a silent climb.',3.2);
       nextDecisionAt=Math.max(nextDecisionAt,clock+10);
     }
     // The last robin won't return after a miss. Offer the quiet approach
     // on its very first visit, with time to see it search for Pip.
     if(motion?.touchdown&&motion.solo)nextHuntAt=clock+24;
-    const offerBell=motion?.perched===true&&(misses>0||motion.solo)&&grounded&&!quiet.matches&&!bellOff&&!following&&
-      !grab&&!play&&!milkActive&&!root.dataset.windowOpen&&state==='sit'&&sayUntil<=clock;
+    if((!songPrompt.hidden||song)&&(!audio.canSing()||!grounded||milkActive||activeStep))endSong();
+
+    const idle=grounded&&state==='sit'&&!onStateDone&&!activeStep&&!grab&&!play&&!milkActive&&
+      !root.dataset.windowOpen&&!song&&songPrompt.hidden&&sayUntil<=clock&&!motion?.busy;
+    if(idle&&branch&&motion?.empty&&!noticedEmptyBranch){
+      noticedEmptyBranch=true;
+      lookUp({x:(branch.left+branch.right)/2,y:branch.top},'No more robins. That branch is awfully quiet.');
+    }else if(idle&&(starRemaining<=0||clock>=songAt)&&
+      !document.querySelector('.tray-reader, .guide aside, .music-popover, .star-note')){
+      const star=document.querySelector<HTMLElement>('.star-count');
+      if(starRemaining<=0&&star?.hasAttribute('data-invite')){
+        const r=star.getBoundingClientRect();
+        lookUp({x:r.left+r.width/2,y:r.top},'Enjoying the portfolio? Tap the star up there!');
+        star.dispatchEvent(new Event('mochi-invite'));
+        starRemaining=Infinity;
+        songAt=Math.max(songAt,clock+8.5);
+      }else{
+        if(starRemaining<=0&&star)starRemaining=Infinity;
+        if(clock>=songAt){
+          if(audio.canSing()&&!musicPlaying())offerSong();
+          else songAt=clock+4;
+        }
+      }
+    }
+    if(glance&&(clock>=sayUntil||state!=='sit'||!grounded||grab||play))glance=null;
+    if(glance)gazeTarget=glance.target;
+    const offerBell=idle&&songPrompt.hidden&&!glance&&motion?.perched===true&&(misses>0||motion.solo)&&!quiet.matches&&!bellOff;
     if(bellButton.hidden===offerBell){
       if(offerBell){
         const detail=motion.solo?'for one quiet try':'and try again';
@@ -1331,7 +1191,7 @@ export function mountEnhancedCat(
 
     const distToFloor=Math.max(0,floorY()-y);
     const darkBackdrop=Boolean(document.querySelector('.book-site[data-dark-wallpaper]'));
-    const mood=behavior.mood(overPet,state==='land_high'||state==='get_up',following);
+    const mood=behavior.mood(overPet,state==='land_high'||state==='get_up');
 
     const pose=anim.update(dt,{
       state,
@@ -1357,6 +1217,15 @@ export function mountEnhancedCat(
     });
 
     audio.move(state,pose.stride,pose.lick,bellOff);
+    if(glance){
+      const look=quiet.matches?1:ease((clock-glance.start)/.5)*ease((sayUntil-clock)/.45);
+      const angle=Math.atan2(y-85*scale-glance.target.y,Math.abs(glance.target.x-x));
+      pose.lookUp=look*clamp(angle,.48,.92);
+      pose.turn=lerp(pose.turn,.95,look);
+      pose.gazeX=lerp(pose.gazeX,1,look);
+      pose.gazeY=lerp(pose.gazeY,-1,look);
+      pose.wave=quiet.matches?0:look;
+    }
     if(approaching&&motion?.perched){
       pose.watchBird=state==='idle'?Math.min(1,stateAge*4):1;
     }
@@ -1417,6 +1286,14 @@ export function mountEnhancedCat(
     const {station,bowl}=footing;
     const crossing=!!bowl&&state==='jump'&&x>bowl.left-42*scale&&x<bowl.right+42*scale;
     if(station&&station.hasAttribute('data-crossing')!==crossing)station.toggleAttribute('data-crossing',crossing);
+    if(song){
+      const voice=song.frame(dt);
+      if(!voice)endSong();
+      else{
+        const rise=quiet.matches?1:ease((voice.time+.84)/.75)*ease(voice.remaining/.5);
+        pose.song={time:voice.time,rise,mouth:voice.mouth,still:quiet.matches};
+      }
+    }
     painter(pose);
     updateShadow();
     shadowEl.style.translate=contact==='perch'&&motion?`${motion.x}px ${motion.y}px`:'';
@@ -1424,11 +1301,11 @@ export function mountEnhancedCat(
     root.style.transform=`translate3d(${x+(motion?.x??0)}px,${y+(motion?.y??0)}px,0)`;
     root.style.setProperty('--kitten-scale',String(scale));
 
-    bubble.hidden=paused||sayUntil<=clock;
+    bubble.hidden=sayUntil<=clock;
     if(!bubble.hidden){
       bubble.toggleAttribute('data-perched',seated);
       const half=bubble.offsetWidth/2+8;
-      const top=scale*128;
+      const top=scale*(glance?144:128);
       const byTree=seated||((climbing||landing)&&motion?.busy);
       const left=byTree&&branch?(compact?half+6:width-70*scale-half):x;
       const bottom=byTree?(compact?y-74:-bubble.offsetHeight-68*scale):
@@ -1448,10 +1325,12 @@ export function mountEnhancedCat(
     raf=requestAnimationFrame(frame);
     // Resume at the same point, even if a window opened mid-jump.
     const chase=onTree()||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree');
-    if(document.hidden||paused||(root.dataset.windowOpen&&(chase||play))){last=now;return;}
     const delta=now-last;
     if(delta<14)return;
     last=now;
+    if(document.hidden)return;
+    starRemaining-=delta/1000;
+    if(root.dataset.windowOpen&&(chase||play))return;
     step(Math.min(0.05,delta/1000));
   }
 
@@ -1460,6 +1339,17 @@ export function mountEnhancedCat(
     listeners=new AbortController();
     const {signal}=listeners;
     audio.enable(signal);
+    songPrompt.querySelector('[data-sing]')!.addEventListener('click',perform,{signal});
+    songPrompt.querySelector('[data-skip]')!.addEventListener('click',endSong,{signal});
+    stopButton.addEventListener('click',endSong,{signal});
+    window.addEventListener('keydown',event=>{if(event.key==='Escape')endSong();},{signal});
+    document.addEventListener('play',event=>{
+      if(event.target instanceof HTMLAudioElement&&event.target.hasAttribute('data-portfolio-music'))endSong();
+    },{signal,capture:true});
+    document.addEventListener('visibilitychange',()=>{
+      last=performance.now();
+      if(document.hidden)endSong();
+    },{signal});
     audio.setMuted(!!root.dataset.windowOpen);
     resizeObserver.observe(document.body);
     mutationObserver.observe(document.body,{childList:true,subtree:true});
@@ -1468,21 +1358,25 @@ export function mountEnhancedCat(
     window.addEventListener('pointermove',handlePointerMove,{signal});
     window.addEventListener('pointerup',handlePointerUp,{signal});
     window.addEventListener('pointercancel',handlePointerUp,{signal});
-    window.addEventListener('resize',()=>{surfaceDirty=true;refreshSurfaces(true);},{signal});
+    window.addEventListener('resize',()=>{
+      surfaceDirty=true;
+      refreshSurfaces(true);
+      if(song||!songPrompt.hidden)positionControl(song?stopButton:songPrompt);
+    },{signal});
     window.addEventListener('scroll',()=>{surfaceDirty=true;},{signal,passive:true});
     window.addEventListener('portfolio:cat-meow',handleTerminalMeow,{signal});
     window.addEventListener('portfolio:cat-milk',handleMilkAdded,{signal});
     bellButton.addEventListener('click',()=>{
-      if(bellButton.hidden||paused||grab||quiet.matches||support?.kind!=='floor')return;
+      if(bellButton.hidden||grab||quiet.matches||support?.kind!=='floor')return;
       bellButton.hidden=true;
       button.focus({preventScroll:true});
       bellOff=true;
-      triggerCommand('Climb');
+      chaseRobins();
     },{signal});
     window.addEventListener('portfolio:chase-pip',()=>{
       if(grab||root.dataset.windowOpen||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree'))return;
       if(quiet.matches){speak('The robins are safe. I’m on a snack break.',2.6);return;}
-      triggerCommand('Climb');
+      chaseRobins();
     },{signal});
     quiet.addEventListener('change',()=>{surfaceDirty=true;refreshSurfaces(true);},{signal});
 
@@ -1494,6 +1388,7 @@ export function mountEnhancedCat(
   }
 
   function stop(){
+    endSong();
     if(grab?.longPressTimer)clearTimeout(grab.longPressTimer);
     grab=null;
     cancelAnimationFrame(raf);
@@ -1509,20 +1404,8 @@ export function mountEnhancedCat(
 
   return {
     start,stop,
-    setWindowOpen(open:boolean){audio.setMuted(open||!listeners);},
-    choose,
-    act:triggerCommand,
-    following:()=>following,
-    toggleMenu(keyboard:boolean){
-      if(!keyboard&&dragging){dragging=false;return false;}
-      paused=true;
-      bellButton.hidden=true;
-      choicePanel.hidden=true;
-      bubble.hidden=true;
-      audio.setPurr(false);
-      return true;
-    },
-    resume(){paused=false;nextDecisionAt=clock+5+Math.random()*4;},
+    setWindowOpen(open:boolean){if(open)endSong();audio.setMuted(open||!listeners);},
+    choose,pet,
     destroy(){
       stop();
       audio.dispose();

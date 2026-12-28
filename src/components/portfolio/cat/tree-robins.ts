@@ -8,7 +8,7 @@ export type BirdChoice='eat'|'release';
 type Frame={
   time:number; dt:number; unit:number; forkY:number; dx:number; dy:number;
   alert:boolean; close:boolean; seated:boolean; grounded:boolean; quiet:boolean;
-  silent:boolean; landing:boolean;
+  silent:boolean; landing:boolean; napAge:number;
 };
 const {sin,PI}=Math;
 const flightTime=2.3,stagger=.15,branchWait=10;
@@ -131,7 +131,7 @@ export function createRobins(root:HTMLElement){
           cue='thanks';
         }
       }else if((flight==='released'||flight==='finished')&&age>=3.2){
-        if(flight==='released'&&solo())count=0;
+        if(flight==='released')count=0;
         change('away');
         if(seated)cue='continue';
       }
@@ -204,16 +204,19 @@ export function createRobins(root:HTMLElement){
         b.last=time;
       }
       // Let the trailing bird speak, keeping the space between them clear.
-      const line=searching?(alert?'':searching.line):
+      const teasing=count===2&&flight==='perched'&&!alert&&frame.napAge>3.6&&frame.napAge<10.5;
+      const joke=teasing&&pip&&frame.napAge<6.6?'Look at that sleepy cat!':
+        teasing&&!pip&&frame.napAge>7?'Shh. He’s catching us in his dreams.':'';
+      const line=joke|| (searching?(alert?'':searching.line):
         lastFlight?'I’m finding a safer tree!':
         solo()&&released?'Thank you for letting me go!':mateFlight?'Pip, look out!':!pip&&!solo()&&flight==='fleeing'&&escapes>0?warnings[(escapes-1)%warnings.length]:
-        pip&&released?'Wait for me!':'';
-      if(line&&(searching||elapsed>.58&&elapsed<1.92)){
+        pip&&released?'Wait for me!':'');
+      if(line&&(joke||searching||elapsed>.58&&elapsed<1.92)){
         speaking=true;
         if(reply.hidden)reply.hidden=false;
         if(reply.textContent!==line)reply.textContent=line;
-        const left=Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,searching?x-reply.offsetWidth-46*unit:x+41*unit));
-        reply.style.transform=`translate3d(${left}px,${Math.max(statusBottom+6,y-(searching?47:18)*unit)}px,0)`;
+        const left=Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,searching||joke?x-reply.offsetWidth-46*unit:x+41*unit));
+        reply.style.transform=`translate3d(${left}px,${Math.max(statusBottom+6,y-(searching||joke?47:18)*unit)}px,0)`;
       }
     }
     if(!speaking&&!reply.hidden)reply.hidden=true;
@@ -223,7 +226,7 @@ export function createRobins(root:HTMLElement){
       transition:!quiet&&previous!==flight?flight:undefined,wingbeat,
       cleanMuzzle:eating&&age>=lickStart+.1&&age-dt<lickStart+.1,
       bite:eating&&bites.some(t=>age>=t+.23&&age-dt<t+.23),
-      cue,touchdown,lean,jaw,meal,solo:solo(),perched:perched(),carried:carrying?birds[target].canvas:undefined,
+      cue,touchdown,lean,jaw,meal,solo:solo(),empty:count===0,perched:perched(),carried:carrying?birds[target].canvas:undefined,
       prompt:caught&&age>=1.95,
       busy:!!searching?.line||wait>0||sneak||released||eating||flight==='finished'||flight==='fleeing',
     };

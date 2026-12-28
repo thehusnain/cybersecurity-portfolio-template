@@ -67,7 +67,6 @@ export type CatBehaviorState =
   | 'scratch'
   | 'paw_swipe'
   | 'pounce'
-  | 'follow_wait'
   | 'unreachable'
   | 'pet'
   | 'meow'

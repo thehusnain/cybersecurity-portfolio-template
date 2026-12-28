@@ -35,6 +35,8 @@ export type EnhancedCatPose={
   dive?:boolean;
   bound?:number;
   watchBird?:number;
+  lookUp?:number;
+  song?:{time:number;rise:number;mouth:number;still:boolean};
   catchLean?:number;
   caughtBird?:HTMLCanvasElement;
   jaw?:number;
@@ -50,6 +52,7 @@ export type EnhancedCatPose={
   crouch:number;
   sit:number;
   lieDown:number;
+  blanket:number;
   sleep:number;
   stretch:number;
   yawn:number;
@@ -243,7 +246,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   function eyes(side:number,p:EnhancedCatPose,turn:number,travel:number){
     const happySquint=Math.max(p.drink*0.94,p.groom*0.93);
     const sleepy=Math.max(p.sleep,p.lieDown*0.35,p.yawn*0.75);
-    const shut=p.attentive?p.blink:Math.max(p.blink,sleepy,happySquint);
+    const shut=p.attentive?Math.max(p.blink,p.sleep):Math.max(p.blink,sleepy,happySquint);
     const annoyed=p.attentive?0:Math.max(p.mood==='annoyed'?0.65:0,p.swipe*0.6);
     const alert=Math.max(p.pounce,p.fall,p.dizzy*.8,p.pet*.35,p.mood==='playful'?0.45:0,p.mood==='startled'?0.7:0);
 
@@ -571,6 +574,105 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.restore();
   }
 
+  function concert(p:EnhancedCatPose,song:NonNullable<EnhancedCatPose['song']>){
+    const {rise,mouth,still}=song;
+    const t=still?0:Math.max(0,song.time);
+    const sway=rise*4*sin(t*3.5);
+    const nod=rise*(1.6*sin(t*7)-3*mouth);
+    const light=rise*(.65+.35*mouth);
+    // The stage grows from the contact shadow as the back paws take the weight.
+    c.save();
+    c.scale(.6+.4*rise,rise);
+    const deck=c.createLinearGradient(-80,0,80,0);
+    deck.addColorStop(0,'#16283e');
+    deck.addColorStop(.45,'#477697');
+    deck.addColorStop(1,'#14253b');
+    const rim='M-80 -19L-80 -10C-80 6 80 6 80 -10L80 -19Z';
+    shape(rim,deck);
+    stroke(rim,1.5,'#192f46');
+    oval(0,-19,80,11,'#f6bb60');
+    oval(0,-20,79,10,'#22405a');
+    oval(0,-20,75,8.5,'#507896');
+    oval(1,-18,43,5,'#162a43a8');
+    for(let i=-4;i<=4;i++){
+      const x=i*17,y=-3.6-i*i*.36;
+      oval(x,y,3.6,3,'#17283f');
+      oval(x,y,2.4,2.1,'#ffde8e');
+      oval(x,y,6,6,shade(x,y,6,'#fffcce','#ffd15c00'));
+    }
+    c.restore();
+
+    c.save();
+    c.translate(0,-17*rise);
+    const hip=mix(-21,0,rise)+sway*.24;
+    const shoulder=mix(14,0,rise)+sway;
+    const chinY=mix(-64,-83,rise)+nod;
+    const headX=mix(20,3,rise)+sway;
+    const headY=chinY-25;
+    tail({...p,stance:1,tailLift:.35+.15*sin(t*3)},hip-11,-22-12*rise);
+    for(const side of [-1,1]){
+      const ankle=hip+side*14;
+      const knee=ankle+side*2;
+      legFur(knee,-22,10,21,side*.07);
+      haunch(knee,-24-14*rise,16-7*rise,18,-side*.14);
+      paw(ankle,-5);
+    }
+    belly((hip+shoulder)*.5,chinY*.5-10,24,29+7*rise,Math.atan2(shoulder-hip,-chinY-22));
+    bib(shoulder,chinY+7,16,18);
+    function arm(side:number,x:number,y:number){
+      const sx=shoulder+side*16,sy=chinY+5;
+      const dx=x-sx,dy=y-sy;
+      const len=Math.hypot(dx,dy);
+      legFur((x+sx)/2,(sy+y)/2,10,len/2+6,Math.atan2(-dx,dy));
+      paw(x,y);
+    }
+    arm(-1,mix(8,-40+9*sin(t*3.5),rise),mix(-6,-59+14*sin(t*3.5+.5),rise));
+    const grip=mix(28,42,rise)+sway*.5;
+    const gripY=mix(-8,-69+nod*.65,rise);
+    arm(1,grip,gripY);
+    c.save();
+    c.translate(headX,headY);
+    c.rotate(rise*(-.08+.12*sin(t*3.5+.8)-.11*mouth));
+    c.scale(.74,.74);
+    collarAndBell(p,0,0);
+    const singing={...p,turn:.25,gazeX:.4,gazeY:-.3,jaw:mouth,
+      blink:Math.max(p.blink,still?0:Math.max(0,sin(t*2.5))**10*rise)};
+    face(singing,mix(p.turn,.25,rise));
+    c.restore();
+
+    // A chrome microphone pivots in the paw, keeping the grille near the muzzle.
+    c.save();
+    c.translate(grip,gripY);
+    c.rotate(-.59+sway*.022);
+    c.scale(.84*rise,.86*rise);
+    stroke('M0 14L0 -22',9,'#172e43');
+    stroke('M-2 13L-2 -20',1.6,'#96b4c2');
+    stroke('M-5 -18H5',4,'#f5bd5c');
+    const chrome=c.createLinearGradient(-11,0,11,0);
+    chrome.addColorStop(0,'#637d98');
+    chrome.addColorStop(.34,'#fffdeb');
+    chrome.addColorStop(.77,'#94b2c6');
+    chrome.addColorStop(1,'#365271');
+    const mic='M-10 -27V-36Q-10 -45 0 -45Q10 -45 10 -36V-27Q10 -20 0 -20Q-10 -20 -10 -27Z';
+    shape(mic,chrome);
+    stroke(mic,2,'#20364b');
+    for(let i=-38;i<=-26;i+=4)stroke('M-7 '+i+'h5m4 0h5',2.1,'#20364b');
+    c.restore();
+    paw(grip,gripY);
+    if(t>0)for(let i=0;i<3;i++){
+      const u=(t*.56+i/3)%1;
+      c.save();
+      c.globalAlpha=light*sin(u*Math.PI);
+      c.translate((i===1?-1:1)*(47+21*u+5*sin(u*6)), -80-62*u);
+      c.rotate(.28*sin(t+i));
+      const color=i===0?'#cc5a70':'#244e72';
+      stroke('M0 0V-14L8 -11',2.5,color);
+      oval(-3,0,4.6,3.4,color,-.4);
+      c.restore();
+    }
+    c.restore();
+  }
+
   function drawCarried(p:EnhancedCatPose){
     const sway=p.swing*0.58+0.04*sin(p.time*3.4);
     c.save();
@@ -582,16 +684,22 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       c.save();
       c.translate(side*12,-27);
       c.rotate(-side*0.18+0.11*sin(p.time*4.5+side)+p.swing*0.28);
-      legFur(0,10,10,16);
+      // Keep a continuous ankle under the feathered fur and white sock.
+      const shin=c.createLinearGradient(-7,0,8,0);
+      shin.addColorStop(0,'#454b61');
+      shin.addColorStop(.6,'#828b9f');
+      shin.addColorStop(1,'#52596e');
+      shape('M-9 -4 Q-8 10 -6 22 Q0 25 6 22 Q7 6 8 -5Z',shin);
+      legFur(0,9,10,18);
       paw(0,22);
       c.restore();
     }
-    belly(0,-41,23,31);
+    belly(0,-43,24,33);
     for(const side of [-1,1]){
       c.save();
       c.translate(side*17,-59);
       c.rotate(side*0.33+0.09*sin(p.time*3.6+side)+p.swing*0.22);
-      oval(0,9,8,14,shade(1,4,17,'#bfc6d2','#818ca0','#454f66'));
+      oval(0,8,8.3,15,shade(1,4,17,'#bfc6d2','#818ca0','#454f66'));
       legFur(0,8,10,16);
       paw(0,20);
       c.restore();
@@ -603,6 +711,51 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.scale(0.75,0.75);
     collarAndBell(p,0,0);
     face(p,0);
+    c.restore();
+  }
+
+  // The folded edge rests on the shoulder. Scale from the floor so that the
+  // fabric lifts at the ribs while the hem stays in contact with the ground.
+  function tuckIn(amount:number,breath:number){
+    c.save();
+    // Roll the hem from the hind paws over the back, staying opaque
+    // while the cuff travels. Keep the bottom edge planted on the floor.
+    c.globalAlpha=Math.min(1,amount*7);
+    c.translate(-42*(1-amount),0);
+    c.scale(.17+.83*amount,(1.07-breath*.016)*(.2+.8*amount+.12*sin(Math.PI*amount)));
+    const quilt='M-71 -6 Q-68 -11 -63 -31 C-58 -54 -39 -59 -15 -54 Q6 -50 19 -52 C13 -35 20 -20 24 -5 Q11 -1 -6 -3 C-28 -7 -43 2 -68 -2 Q-72 -3 -71 -6Z';
+    const cotton=c.createLinearGradient(0,-56,3,0);
+    cotton.addColorStop(0,'#fffcf6');
+    cotton.addColorStop(.31,'#fff4dd');
+    cotton.addColorStop(.73,'#f4e7d0');
+    cotton.addColorStop(1,'#bea995');
+    shape(quilt,cotton);
+    stroke(quilt,1,'#72595485');
+    c.save();
+    c.clip(new Path2D(quilt));
+    for(let i=0;i<5;i++){
+      c.save();
+      c.translate(-58+15*i,0);
+      c.rotate(.08-i*.036);
+      stroke('M5 -58Q-6 -41 0 -25T-4 2',1.3,'#ca8a7a51');
+      stroke('M8 -58Q-3 -41 3 -25T-1 2',.8,'#ca8a7a4a');
+      c.restore();
+    }
+    shape('M-71 -4Q-52 -9 -55 -34Q-51 -16 -34 -15Q-58 -16 -52 1Z','#7b65542b');
+    stroke('M-65 -7Q-50 -13 -48 -30',1.6,'#fff9edc9');
+    shape('M-18 -54Q-5 -42 -23 -23Q-7 -36 -4 -3L22 0L16 -60Z','#775e5929');
+    stroke('M-71 -7Q-50 -5 -30 -8T22 -8',1,'#fffef0');
+    c.restore();
+    const cuff=c.createLinearGradient(-3,-23,20,-26);
+    cuff.addColorStop(0,'#c1aba0');
+    cuff.addColorStop(.3,'#fff2d9');
+    cuff.addColorStop(.8,'#fffdf4');
+    cuff.addColorStop(1,'#e1cbbc');
+    const seam='M2 -52 Q-6 -41 2 -21 L6 -3 Q15 1 25 -4 C20 -22 13 -36 20 -50 Q16 -55 2 -52Z';
+    shape(seam,cuff);
+    stroke(seam,.85,'#91726788');
+    stroke('M16 -50 C10 -37 18 -19 21 -5',1.9,'#ba736f');
+    stroke('M13 -50 C7 -37 15 -19 18 -5',.8,'#dc9c90');
     c.restore();
   }
 
@@ -667,9 +820,10 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const play=Math.min(1,p.stretch+p.pounce);
     const moveWeight=Math.max(p.walk,p.trot,p.run,Math.min(1,p.air+p.climb+(p.descending?p.stance:0)),p.stance,p.crouch,play,p.drink,p.hang,p.pullUp);
     const phase=p.stride*tau;
-    const breath=sin(p.time*(p.sleep>0.5?1.6:2.65))*p.breathAmp;
-    const sleep=Math.max(p.sleep,p.lieDown*0.82);
+    const breath=mix(sin(p.time*2.65),sin(p.time*1.6),p.sleep)*p.breathAmp;
+    const sleep=p.lieDown;
 
+    const tucked=clamp((sleep-.45)/.55,0,1);
     // Subtle purr vibration. Reset alpha & composite mode every frame so the canvas can never go blank.
     const purrVib=p.purr>0.25&&p.drink<0.1?sin(p.time*48)*0.6*p.purr:0;
     c.setTransform(2,0,0,2,300+purrVib*2,380);
@@ -678,6 +832,12 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.clearRect(-150,-190,300,260);
     c.save();
     c.scale(p.facing,1);
+
+    if(p.song){
+      concert(p,p.song);
+      c.restore();
+      return;
+    }
 
     if(p.hang>0.65&&p.pullUp<0.1&&p.fall<0.1&&p.stance<0.1&&p.climb<0.2){
       drawCarried(p);
@@ -737,7 +897,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       coatGrad.addColorStop(1,far?'#ceccd0':cream);
       c.fillStyle=coatGrad;
       c.fillRect(-90,-106,190,154);
-      c.globalAlpha=far?0.53:1;
+      c.globalAlpha*=far?0.53:1;
       legFur(bend,mid-4,14,Math.max(12,Math.abs(y-jointY)*0.55),Math.atan2(jointX-x,y-jointY));
       c.restore();
       if(!far&&moveWeight<0.2&&sleep<0.5)legFur(jointX-2,jointY+12,16,23,-0.12);
@@ -830,48 +990,75 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
         }
         c.globalAlpha=1;
       },play);
-      bib(shoulder+10,chest-2,11,17,0.25);
-      headX=shoulder+13*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
-      const upright=chest-25+5*moveWeight+6*p.climb-4*p.walk-5*p.stance+8*p.brace+p.crouch*6+play*2;
+      // Bridge the neck to the coat as the nose lowers towards the milk.
+      flank(shoulder+5+9*p.drink,chest-7,16+7*p.drink,17,.25);
+      bib(shoulder+10+12*p.drink,chest-1+2*p.drink,12,16,.2-.85*p.drink);
+      headX=shoulder+5*p.stretch+13*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
+      const upright=chest-25+5*moveWeight+6*p.climb-4*p.walk-5*p.stance+8*p.brace+p.crouch*6+play*2+6*p.stretch;
       // The tongue extends 24 local units below the head at contact.
       headY=mix(upright+16*(p.peer??0),-p.milkDepth-27+4*p.lick,p.drink);
     }else{
       // Keep the seated and curled silhouettes stable between strides.
+      if(tucked>.01){
+        c.save();
+        c.globalAlpha=tucked;
+        // A compressed pillow under the cheek, with soft raised corners.
+        const pillow='M14 -5 Q19 -19 34 -15 Q52 -11 71 -18 Q80 -20 77 -11 L81 -4 Q69 0 39 -1 Q26 0 14 -5Z';
+        shape(pillow,shade(59,-15,23,'#fffdf7','#d3e7ee','#8fa7bf'));
+        stroke(pillow,.85,'#5f7589a8');
+        stroke('M23 -6 Q52 -2 77 -7',1.1,'#fffef5');
+        c.restore();
+      }
       seatedForeleg(true);
       body(torsoX-2*sleep,torsoY-1.5*sleep,46+3*sleep,21+4*sleep+breath*0.55,Math.atan2(shoulderY-hipY,shoulderX-hipX));
       bib(shoulderX,shoulderY+6-sleep*5,17,22-sleep*8);
       if(p.tailDrape)tail(p,hipX-10,hipY+5);
       haunch(hipX,hipY+2,20,20,-0.35);
+      legFur(hipX+6,hipY-4,14,15,-.45);
       if(!p.tailDrape)curlTail(breath,sleep);
-      seatedForeleg(false);
+      if(tucked<1){
+        c.save();
+        c.globalAlpha=1-tucked;
+        seatedForeleg(false);
+        c.restore();
+      }
+      if(p.blanket>0)tuckIn(p.blanket,breath);
+      if(tucked>.01){
+        c.save();
+        c.globalAlpha=tucked;
+        oval(39,-10,18,5,'#49393440');
+        paw(36,-9);
+        c.restore();
+      }
       headX=shoulderX+6*(1-sleep)+9*sleep+7*lean;
       const restingHead=mix(shoulderY-25-p.pet*3.5-p.yawn*3+9*lean,-29+breath*0.32,sleep);
       headY=mix(restingHead,-76+6*p.lick,p.groom);
-      headX=mix(headX,18,p.groom);
+      headX=mix(headX,18,p.groom)+12*tucked;
+      headY+=tucked*1.8;
     }
 
     c.save();
-    c.translate(headX,headY);
+    c.translate(headX-4*(p.lookUp??0),headY-5*(p.lookUp??0));
     const hSize=0.74-0.11*sleep;
     c.scale(hSize,hSize);
     const idleTilt=
-      0.08*p.gazeX*(1-moveWeight)+
+      0.08*p.gazeX*(1-moveWeight)*(1-sleep)+
       0.04*moveWeight*sin(phase)+
       0.12*p.pet+(p.meal?.tilt??0)+
-      0.12*sleep+
-      direction*.96*p.climb-incline-.32*(p.watchBird??0)+
+      0.12*sleep+.28*tucked+
+      direction*.96*p.climb-incline-.32*(p.watchBird??0)-1.02*(p.lookUp??0)+
       0.15*p.dizzy*sin(p.time*19)-
-      p.yawn*0.18+play*0.08;
+      p.yawn*0.18+play*0.08+.095*p.stretch;
     const headTilt=.55*(p.peer??0)+(p.dive?.25*(1-(p.bound??0)):0)+mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
     c.rotate(headTilt);
     if(sleep<0.6){
       c.save();
-      c.globalAlpha=1-p.groom;
+      c.globalAlpha=(1-p.groom)*clamp((.6-sleep)*4,0,1);
       collarAndBell(p,-20*p.drink,-9*p.drink);
       c.restore();
     }
     const continuousTurn=mix(clamp(p.turn+.58*(p.watchBird??0),-1,1),1-0.1*p.climb,clamp(moveWeight*0.95,0,1));
-    face(p,mix(mix(continuousTurn,0.08,p.groom),0.68,p.drink));
+    face(p,mix(mix(mix(continuousTurn,0.08,p.groom),0.68,p.drink),.09,tucked));
     c.restore();
 
     drawSubtleEffects(p);

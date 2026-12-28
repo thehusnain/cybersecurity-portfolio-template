@@ -18,6 +18,7 @@ import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/u
 import {asset,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
 import {DesktopGuide} from './DesktopGuide';
+import {PortfolioStar} from './PortfolioStar';
 import {SystemTray} from './SystemTray';
 import {ResumeWindow} from './ResumeWindow';
 import {MessagingWindow} from './MessagingWindow';
@@ -130,9 +131,10 @@ export function Portfolio(){
   return <div className="pixel-site book-site" data-dark-wallpaper={darkWallpaper||undefined} onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground wallpaper={wallpaper}/>
-    <DesktopCat entered={entered} apps={apps} launch={launch} current={current}/>
+    <DesktopCat entered={entered} current={current}/>
     <div className="desk-status" role="group" aria-label="Desktop status">
       <SystemTray volume={volume} onVolume={adjustVolume}/>
+      <PortfolioStar blocked={Boolean(current)}/>
     </div>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">

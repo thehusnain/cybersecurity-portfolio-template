@@ -112,11 +112,11 @@ export function enhancedStridePose(
 // hind paws lets the front legs stretch without folding the belly in half.
 export function stretchPose():BodyStridePose{
   return {
-    hip:-31,shoulder:23,rump:-53,chest:-36,arch:1,
+    hip:-32,shoulder:25,rump:-51,chest:-34,arch:2,
     front:{x:59,y:-5,fold:0,roll:0},
-    farFront:{x:74,y:-8,fold:0,roll:0},
-    hind:{x:-39,y:-5,fold:0,roll:0},
-    farHind:{x:-24,y:-8,fold:0,roll:0},
+    farFront:{x:70,y:-8,fold:0,roll:0},
+    hind:{x:-42,y:-5,fold:.12,roll:0},
+    farHind:{x:-27,y:-8,fold:.1,roll:0},
   };
 }
 
@@ -238,11 +238,16 @@ function forelegPath(s:BodyStridePose,f:FootState,play:number){
   const bend=s.chest+(y-s.chest)*0.52;
   const wrist=x-2-4*fold-0.12*dx+roll;
   const reach=play*Math.min(1,Math.max(0,dx/32));
-  return `C${s.shoulder+18} ${s.chest+18-15*reach} ${elbow+7} ${bend-7} ${elbow+7+reach} ${bend-5*reach}
-    C${elbow+6+7*reach} ${bend+5-7*reach} ${wrist+5} ${y-10-3*reach} ${x+3} ${y-1}
+  // During a long stretch the elbow tucks under the chest, with one
+  // continuous curve from the shoulder through the wrist to the toes.
+  const extend=(a:number,b:number)=>a+(b-a)*reach;
+  const midX=extend(elbow+7,(s.shoulder+x)*.5+6);
+  const midY=extend(bend,(s.chest+y)*.5-4);
+  return `C${s.shoulder+18} ${s.chest+18-15*reach} ${midX-3*reach} ${midY-7+4*reach} ${midX} ${midY}
+    C${midX-1+4*reach} ${midY+5-2*reach} ${wrist+5} ${y-10} ${x+3} ${y-1}
     Q${x-2} ${y+4} ${x-6} ${y}
-    C${wrist-6} ${y-11+9*reach} ${elbow-7} ${bend+7} ${elbow-7} ${bend+1+3*reach}
-    Q${elbow-8} ${bend-4+3*reach} ${s.shoulder-15} ${s.chest+17-3*play}`;
+    C${extend(wrist-6,x-15)} ${y-11+6*reach} ${elbow-7+4*reach} ${bend+7+2*reach} ${extend(elbow-7,s.shoulder-1)} ${extend(bend+1,s.chest+18)}
+    Q${extend(elbow-8,s.shoulder-9)} ${extend(bend-4,s.chest+17)} ${s.shoulder-15} ${s.chest+17-3*play}`;
 }
 
 function hindlegPath(s:BodyStridePose,f:FootState){
@@ -288,10 +293,10 @@ export function drawEnhancedStride(
   play=0
 ){
   const {hip:h,shoulder:a,rump:r,chest:b,arch}=s;
-  const back=`M${h-20} ${r-4} C${h-15} ${r-33} ${h+20} ${r-20-arch} ${h+31} ${r-21-arch}
-    C${a-14} ${b-21-arch} ${a+3} ${b-30} ${a+12} ${b-25}
+  const back=`M${h-20} ${r-4} C${h-15} ${r-33} ${h+20} ${r-20-arch} ${h+31} ${r-21-arch+play*5}
+    C${a-14} ${b-21-arch-play*3} ${a+3} ${b-30} ${a+12} ${b-25}
     Q${a+25} ${b-20} ${a+19} ${b}`;
-  const belly=`C${a-26} ${b+19-Math.min(arch,3)} ${h+25} ${r+11} ${h+16} ${r+11}`;
+  const belly=`C${a-26} ${b+19-Math.min(arch,3)-play*3} ${h+25} ${r+11+play*6} ${h+16} ${r+11+play*6}`;
   for(const far of [true,false]){
     const front=far?s.farFront:s.front;
     const hind=far?s.farHind:s.hind;

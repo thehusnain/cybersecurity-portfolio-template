@@ -64,8 +64,8 @@ const achievements:JournalAchievement[]=[
     title:'Digital Pakistan Cybersecurity Hackathon',
     meta:'Ignite · September 2026',
     kind:'Event photo',
-    image:'achievements/ignite.webp',
-    original:'achievements/ignite.png',
+    image:'achievements/new-ignite.png',
+    original:'achievements/new-ignite.png',
     icon:'camera',
   },
   {

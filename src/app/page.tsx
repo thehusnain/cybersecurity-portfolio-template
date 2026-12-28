@@ -13,7 +13,7 @@ const desktop=readdirSync('public/assets/desktop',{recursive:true,encoding:'utf8
   .map(file=>file==='mochi/robin-cherry-linked.webp'?cherry.src:asset('desktop/'+file));
 const media=Array.from(new Set([
   ...desktop,
-  asset('achievements/ignite.webp'),
+  asset('achievements/new-ignite.png'),
   ...certificates.map(item=>asset(item.image)),
   ...internships.map(item=>asset(item.image)),
   ...ctfs.flatMap(item=>[

@@ -41,6 +41,7 @@ export type AnimInputs={
  */
 export function createCatAnimationController(){
   let clock=0;
+  let nap=0;
   let stride=0;
   let blinkAt=2.2;
   let bellAngle=0;
@@ -84,7 +85,6 @@ export function createCatAnimationController(){
       case 'meow':return {sit:1};
       case 'drink':return {drink:1,sit:0};
       case 'unreachable':return {sit:1,paw_swipe:0.25};
-      case 'follow_wait':return {sit:1};
       case 'idle':
       case 'sit':
       default:
@@ -97,6 +97,14 @@ export function createCatAnimationController(){
     const still=input.reducedMotion;
     const smooth=(cur:number,tgt:number,rate=10)=>still?tgt:lerp(cur,tgt,1-Math.exp(-dt*rate));
 
+    // Reverse the same motion from the current frame if a pet interrupts a nap.
+    const resting=input.state==='lie_down'||input.state==='sleep';
+    const wake=input.state==='pet'||input.state==='sit';
+    nap=still?Number(resting):clamp(nap+dt*(resting?1/1.75:wake?-1/1.45:-5),0,1);
+    const phase=(start:number,end:number)=>{
+      const t=clamp((nap-start)/(end-start),0,1);
+      return t*t*(3-2*t);
+    };
     const tgt=targetsFor(input.state);
     (Object.keys(w) as CatClip[]).forEach(k=>{
       if(k==='breathe'||k==='blink')return;
@@ -220,8 +228,9 @@ export function createCatAnimationController(){
       brace,
       crouch:w.crouch,
       sit:w.sit,
-      lieDown:w.lie_down,
-      sleep:w.sleep,
+      lieDown:phase(0,.75),
+      sleep:phase(.32,.88),
+      blanket:phase(.43,1),
       stretch:w.stretch,
       yawn:w.yawn,
       groom:washing&&!still?groom.lift:0,

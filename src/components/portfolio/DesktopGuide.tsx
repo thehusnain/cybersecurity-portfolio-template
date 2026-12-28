@@ -30,7 +30,7 @@ export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
     {open&&<aside aria-label="Desk guide">
       <header>Things to try<button aria-label="Close guide" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X/></button></header>
       {tips.map(([id,title,tip])=><button key={id} onClick={()=>{setOpen(false);visit(id)}}><InkIcon name={id}/><span><strong>{title}</strong>{tip}</span></button>)}
-      <p>Click Mochi to open an app or try a trick. Choose Ball to play chase or Petal to watch Mochi catch a falling blossom under the tree.</p>
+      <p>Rub Mochi’s back to pet him, drag him around, or offer some milk. After a busy spell, he’ll tuck himself in for a nap.</p>
       <p>Click the robins to start a chase. The first time, the robins hear Mochi’s bell. When the pair returns, choose “Remove bell” for a quiet second try.</p>
       <p>Press Escape to close a window.</p>
       <p>Pixel Cat Loaf cursor by <a href="https://sweezy-cursors.com/" target="_blank" rel="noopener noreferrer"><u>Sweezy Cursors</u></a></p>
