@@ -506,7 +506,7 @@
 .journal-evidence span {display:flex;align-items:center;justify-content:space-between;gap:1cqw;padding:1.25cqw .6cqw .5cqw;--desk-type-size:max(12px,3cqw)}
 .journal-evidence span svg {width:3cqw;height:3cqw;color:var(--wine)}
 .journal-record-copy {position:relative}
-.journal-rank {display:inline-flex;align-items:baseline;color:var(--wine);--desk-type-size:4.1cqw;line-height:1.1;white-space:pre;border-bottom:2px solid #ceac9e;transform:rotate(-2deg)}
+.journal-rank {display:inline-flex;align-items:baseline;max-width:100%;color:var(--wine);--desk-type-size:4.1cqw;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:2px solid #ceac9e;transform:rotate(-2deg)}
 .journal-rank svg {width:3.6cqw;height:3.6cqw;align-self:center;margin-right:1cqw}
 .journal-rank sup {--desk-type-size:2.6cqw}
 .journal-record h3 {--desk-type-size:5.45cqw;line-height:1.03;margin:1.8cqw 0 1.3cqw}

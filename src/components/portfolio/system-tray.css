@@ -11,7 +11,7 @@
 }
 .book-site:not([data-dark-wallpaper]) .tray-clock time{text-shadow:0 0 4px #fffcf6,0 0 10px #fffcf6}
 .tray-icon svg{width:24px;height:24px}
-.tray-clock{width:calc(11ch + 12px);font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.tray-clock{width:calc(12ch + 16px);min-width:max-content;font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 .desk-status :is(.tray-clock,.tray-icon):is(:hover,:focus-visible,[aria-expanded=true]){background:#dee9f1}
 .tray-tooltip{
   position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
