@@ -1,12 +1,10 @@
 import type {CatMood,CatNeeds,CatSurface,Point} from './cat-types';
-import {findSpider} from './cat-surfaces';
 
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 
 export type AutonomyDecision=
   | {kind:'explore';target:Point}
-  | {kind:'watch_spider';target:Point}
-  | {kind:'groom'}
+  | {kind:'ball'|'petal'|'scratch'|'groom'}
   | {kind:'stretch'}
   | {kind:'yawn'}
   | {kind:'sit'};
@@ -22,7 +20,7 @@ export function createCatBehavior(){
     playfulness:0.62,
     affection:0.55,
   };
-  let lastKind='';
+  const recent:AutonomyDecision['kind'][]=[];
 
   function drift(dt:number,state:'sleep'|'active'|'idle'|'pet'){
     if(state==='sleep'){
@@ -66,33 +64,28 @@ export function createCatBehavior(){
     return positive.at(-1)!.item;
   }
 
-  function decide(floor:CatSurface):AutonomyDecision{
-    const spider=findSpider();
+  function remember(kind:AutonomyDecision['kind']){
+    recent.push(kind);
+    if(recent.length>3)recent.shift();
+  }
 
-    const options:Array<{item:AutonomyDecision;weight:number}>=[];
-
-    // Grooming and stretching occur naturally between activities.
-    options.push({item:{kind:'groom'},weight:0.55*(lastKind==='groom'?0.15:1)});
-    options.push({item:{kind:'stretch'},weight:(needs.energy>0.55?0.62:0.35)*(lastKind==='stretch'?0.15:1)});
-    options.push({item:{kind:'yawn'},weight:(needs.energy<0.65?0.48:0.2)*(lastKind==='yawn'?0.15:1)});
-
-    // Keep ground walks clear of both groups of taskbar buttons.
-    const x=floor.left+(floor.right-floor.left)*(0.32+Math.random()*0.34);
-    options.push({
-      item:{kind:'explore',target:{x,y:floor.ledgeY}},
-      weight:lastKind==='explore'?0.15:1,
-    });
-
-    // Watch the spider companion if enabled.
-    if(spider){
-      options.push({
-        item:{kind:'watch_spider',target:spider},
-        weight:(0.55+needs.curiosity*0.85)*(lastKind==='watch_spider'?0.25:1),
-      });
-    }
-
-    const chosen=pickWeighted(options)??{kind:'sit'};
-    lastKind=chosen.kind;
+  function decide(floor:CatSurface,currentX:number):AutonomyDecision{
+    // Lead with something lively. After that, exclude the last three tricks
+    // and vary the odds as the cat plays and rests.
+    if(!recent.length)return {kind:Math.random()<.7?'ball':'petal'};
+    const fraction=(currentX>floor.right*.52?.32:.52)+Math.random()*.12;
+    const x=floor.left+(floor.right-floor.left)*fraction;
+    const options:Array<{item:AutonomyDecision;weight:number}>=[
+      {item:{kind:'ball'},weight:.65+needs.playfulness},
+      {item:{kind:'petal'},weight:.45+needs.curiosity},
+      {item:{kind:'scratch'},weight:.5},
+      {item:{kind:'stretch'},weight:.6},
+      {item:{kind:'groom'},weight:.65},
+      {item:{kind:'yawn'},weight:needs.energy<.65?.48:.2},
+      {item:{kind:'explore',target:{x,y:floor.ledgeY}},weight:1},
+    ];
+    const chosen=pickWeighted(options.filter(({item})=>!recent.includes(item.kind)))??{kind:'sit'};
+    if(chosen.kind!=='ball'&&chosen.kind!=='petal')remember(chosen.kind);
     return chosen;
   }
 
@@ -106,5 +99,5 @@ export function createCatBehavior(){
     needs.affection=clamp(needs.affection+0.2,0,1);
   }
 
-  return {needs,drift,mood,decide,boostAffection,spendPlay,notifyTerminalMeow};
+  return {needs,drift,mood,decide,remember,boostAffection,spendPlay,notifyTerminalMeow};
 }

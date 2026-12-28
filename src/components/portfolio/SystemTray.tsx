@@ -1,20 +1,16 @@
 'use client';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
-import type {KeyboardEvent as ReactKeyboardEvent} from 'react';
 import {CatLoader} from './CatLoader';
-import {Palette} from 'lucide-react';
 import {Sun, CloudSun, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, Volume2, VolumeX, Wifi, WifiOff} from 'lucide-react';
 import {ClockFace,TrayCalendar} from './TrayCalendar';
-import {SeasonIcon} from './SeasonIcon';
-import {seasonValues,type Season} from './seasonal-types';
-import {THEMES} from './themes';
 import {useAnchoredPopover} from './popover-position';
 import './system-tray.css';
 
 type Current={temperature_2m:number;weather_code:number;relative_humidity_2m:number;precipitation:number;wind_speed_10m:number};
-type Panel='Weather'|'Volume'|'Wi-Fi'|'Calendar'|'Season';
+type Panel='Weather'|'Volume'|'Wi-Fi'|'Calendar';
 type NetInfo=EventTarget & {type?:string};
+const clock=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
 const fields=['temperature_2m','weather_code','relative_humidity_2m','precipitation','wind_speed_10m'] as const;
 function condition(code:number){
   if(code===0)return ['Clear',Sun] as const;
@@ -25,7 +21,7 @@ function condition(code:number){
   if(code>=95)return ['Thunderstorm',CloudLightning] as const;
   return [code<=57?'Drizzle':'Rain',CloudRain] as const;
 }
-export function SystemTray({volume,onVolume,season,onSeason,withMusic,onMusic}:{withMusic:boolean;onMusic:(active:boolean)=>void;volume:number;onVolume:(v:number)=>void;season:Season|null;onSeason:(value:Season|null)=>void}){
+export function SystemTray({volume,onVolume}:{volume:number;onVolume:(v:number)=>void}){
   const [panel,setPanel]=useState<Panel|null>(null),[now,setNow]=useState<Date|null>(null);
   const [connection,setConnection]=useState('Checking connection…'),[offline,setOffline]=useState(false);
   const [weather,setWeather]=useState<Current|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -33,7 +29,6 @@ export function SystemTray({volume,onVolume,season,onSeason,withMusic,onMusic}:{
   const lastTrigger=useRef<HTMLButtonElement|null>(null);
   const panelRef=useRef<HTMLElement|null>(null);
   const triggers=useRef<Partial<Record<Panel,HTMLButtonElement|null>>>({});
-  const seasonOptionButtons=useRef<Array<HTMLButtonElement|null>>([]);
   const activeTrigger=useCallback(()=>panel?(triggers.current[panel]??lastTrigger.current):null,[panel]);
   useAnchoredPopover(panel,activeTrigger,panelRef);
   useEffect(()=>{
@@ -52,18 +47,6 @@ export function SystemTray({volume,onVolume,season,onSeason,withMusic,onMusic}:{
     document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
     return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
   },[panel]);
-  function chooseSeason(value:Season|null){
-    onSeason(value);setPanel(null);
-    root.current?.querySelector<HTMLButtonElement>('.season-button')?.focus();
-  }
-  function moveSeasonFocus(event:ReactKeyboardEvent<HTMLDivElement>){
-    if(!['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(event.key))return;
-    event.preventDefault();
-    const current=seasonOptionButtons.current.findIndex(button=>button===document.activeElement);
-    const selected=season?seasonValues.indexOf(season):-1,start=current<0?selected:current;
-    const delta=event.key==='ArrowDown'||event.key==='ArrowRight'?1:-1;
-    seasonOptionButtons.current[(start+delta+seasonValues.length)%seasonValues.length]?.focus();
-  }
   async function locate(){
     if(!navigator.geolocation){setError('Location is unavailable in this browser.');return}
     setBusy(true);setError('');
@@ -85,8 +68,8 @@ export function SystemTray({volume,onVolume,season,onSeason,withMusic,onMusic}:{
   }
   const [sky,WeatherIcon]=condition(weather?.weather_code??0);
   const Speaker=volume===0?VolumeX:Volume2;
-  const buttons=[['Weather','weather'],['Volume','volume'],['Wi-Fi','wifi']] as const;
-  const contents=panel&&panel!=='Season'?<section ref={panelRef} id="tray-reader" className={'desk-instrument tray-reader instrument-'+(panel==='Wi-Fi'?'wifi':panel.toLowerCase())} aria-label={panel}>
+  const buttons=[['Wi-Fi','wifi'],['Weather','weather'],['Volume','volume']] as const;
+  const contents=panel?<section ref={panelRef} id="tray-reader" className={'desk-instrument tray-reader instrument-'+(panel==='Wi-Fi'?'wifi':panel.toLowerCase())} aria-label={panel}>
     <h2 className="instrument-title">{panel==='Calendar'?'Time & date':panel}</h2>
     <button type="button" className="reader-close" aria-label="Close panel" onClick={()=>{lastTrigger.current?.focus();setPanel(null)}}>×</button>
         {panel==='Calendar'&&now&&<><div className="clock-display"><ClockFace date={now}/></div><TrayCalendar today={now}/></>}
@@ -113,26 +96,9 @@ export function SystemTray({volume,onVolume,season,onSeason,withMusic,onMusic}:{
       </button>
       {panel===label&&contents}
     </div>)}
-    <div className="tray-anchor season-anchor">
-      <button ref={el=>{triggers.current.Season=el}} type="button" className="tray-icon season-button" data-opening-sound={panel!=='Season'?true:undefined} aria-label={`Theme: ${season?THEMES[season].label:'Default'}`} aria-expanded={panel==='Season'} aria-haspopup="true" onClick={event=>{lastTrigger.current=event.currentTarget;setPanel(panel==='Season'?null:'Season')}}>
-        {season?<SeasonIcon season={season}/>:<Palette/>}
-        <span className="tray-tooltip">Seasons</span>
-      </button>
-      {panel==='Season'&&<section ref={panelRef} className="tray-pop tray-season" aria-label="Seasonal theme chooser">
-        <header className="tray-title-row"><span className="tray-title-icon"><SeasonIcon season={season} size={20}/></span><div><small>DESKTOP THEME</small><h2>Choose a season</h2></div></header>
-        <p className="season-intro">{season?THEMES[season].label+' is active.':'Choose scenery and weather.'}</p>
-        <div className="season-options" role="group" aria-label="Choose a seasonal theme" onKeyDown={moveSeasonFocus}>
-          {seasonValues.map((value,index)=><button ref={element=>{seasonOptionButtons.current[index]=element}} type="button" data-season={value} key={value} aria-pressed={season===value} onClick={()=>chooseSeason(value)}>
-            <SeasonIcon season={value} size={18}/><span>{THEMES[value].label}</span>
-          </button>)}
-        </div>
-        <label className="season-music"><input type="checkbox" checked={withMusic} onChange={e=>onMusic(e.target.checked)}/> Seasonal music</label>
-        {season&&<button type="button" className="theme-reset" onClick={()=>chooseSeason(null)}>Back to my wallpaper</button>}
-      </section>}
-    </div>
     <div className="tray-anchor clock-anchor">
       <button ref={el=>{triggers.current.Calendar=el}} type="button" className="tray-clock" aria-label="Calendar" data-opening-sound aria-controls={panel==='Calendar'?'tray-reader':undefined} aria-expanded={panel==='Calendar'} onClick={event=>{lastTrigger.current=event.currentTarget;setPanel(panel==='Calendar'?null:'Calendar')}}>
-        {now&&<><span className="bar-date">{now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><time>{now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</time></>}
+        <time>{now&&clock.format(now)}</time>
       </button>
       {panel==='Calendar'&&contents}
     </div>

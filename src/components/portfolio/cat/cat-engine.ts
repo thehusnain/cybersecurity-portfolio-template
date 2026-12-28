@@ -1,19 +1,15 @@
+import {measureFooting} from './cat-footing';
+import {enhancedStrideLength} from './cat-gait-enhanced';
 import {trunkGrip} from './tree-geometry';
 import {treeScenes} from './tree-life';
 import type {BirdChoice} from './tree-robins';
-import {nextPerch,perchSteps} from './cat-route';
+import {findFollowClimbRail,perchSteps} from './cat-route';
+import {createPlay,type ToyKind} from './cat-play';
 import {drinkingAt,drinkDuration} from './cat-lick';
 import {createCatAnimationController} from './cat-animation';
 import {createCatAudio} from './cat-audio';
 import {createCatBehavior} from './cat-behavior';
 import {createEnhancedCatPainter} from './cat-painter-enhanced';
-import {
-  buildNavGraph,
-  findCatPath,
-  findFollowClimbRail,
-  type FollowClimbRail,
-  type NavGraph,
-} from './cat-pathfinding';
 import {
   sampleJumpArc,
   solveJumpArc,
@@ -24,12 +20,9 @@ import {
 } from './cat-physics';
 import {
   clampToSurface,
-  findBees,
-  findSpider,
   measureSurfaces,
   minHeadroom,
   surfaceBelow,
-  syncSupportLedge,
 } from './cat-surfaces';
 import type {
   CatBehaviorState,
@@ -38,15 +31,21 @@ import type {
   Point,
 } from './cat-types';
 
-export type CatCommand='Pet'|'Play'|'Walk'|'Climb'|'Perch'|'Follow'|'Nap';
+export type CatCommand='Pet'|'Ball'|'Walk'|'Climb'|'Petal'|'Follow'|'Nap';
 
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+function ease(n:number){
+  const t=clamp(n,0,1);
+  return t*t*(3-2*t);
+}
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
+
+// Scale the paws, climb stride and hit target together, including on resize.
+const catScale=(width:number,height:number)=>Math.min(width<=760 ? .44 : .8,height/850);
 
 const WALK_SPEED=128;
 const TROT_SPEED=205;
 const RUN_SPEED=315;
-const CLIMB_SPEED=155;
 
 const COMPLAIN_FALL=[
   'Hey! Watch where you drop me!',
@@ -78,8 +77,7 @@ export function mountEnhancedCat(
   bubble:HTMLSpanElement
 ){
   const quiet=matchMedia('(prefers-reduced-motion: reduce)');
-  const listeners=new AbortController();
-  const {signal}=listeners;
+  let listeners:AbortController|undefined;
 
   const painter=createEnhancedCatPainter(canvas);
   const anim=createCatAnimationController();
@@ -89,11 +87,11 @@ export function mountEnhancedCat(
   let width=window.innerWidth;
   let height=window.innerHeight;
   let compact=width<=760;
-  let scale=Math.min(compact?0.49:0.9,width/620,height/760);
+  let scale=catScale(width,height);
 
   let surfaces:CatSurface[]=[];
-  let graph:NavGraph={nodes:[],edges:[],byId:new Map(),adj:new Map()};
   let support:CatSurface|null=null;
+  let footing:ReturnType<typeof measureFooting>;
 
   let x=width*0.6;
   let y=height-28;
@@ -118,12 +116,12 @@ export function mountEnhancedCat(
   let pointer:Point={x:width*0.5,y:height*0.42};
   let gazeTarget:Point={x:width*0.5,y:height*0.42};
 
-  // Follow mode state (including real vertical climbing along the trunk and terminal).
+  // Follow mode state (including real vertical climbing along the trunk).
   let following=false;
   let followPending:Point|null=null;
   let followDelayAt=0;
   let followGoal:Point|null=null;
-  let followRail:FollowClimbRail|null=null;
+  let followRail:Point|null=null;
   let followStoppedAt=0;
 
   // Milk bowl state.
@@ -137,17 +135,24 @@ export function mountEnhancedCat(
   let manualNap=false;
   let stoolVisible=false;
   let nextDecisionAt=4.5;
-  let groundBreaks=0;
+  let nextHuntAt=9+Math.random()*4;
+  let descent:{phase:'look'|'leap'|'bark';turn:number;after?:()=>void}|null=null;
+  let tailDrape=0;
+  const toy=root.querySelector<HTMLElement>('.kitten-toy')!;
+  let play:ReturnType<typeof createPlay>|null=null;
+  let afterPlay:(()=>void)|undefined;
   const bellButton=root.querySelector<HTMLButtonElement>('.kitten-bell')!;
   const choicePanel=root.querySelector<HTMLElement>('.kitten-choice')!;
-  let terminalWarningUntil=0;
-  let birdLine=0,bellOff=false;
-  const birdLines=[
-    'Two robins on a date? Looks like lunch to me.',
-    'Pip brought a friend. Better tuck in my tail.',
-    'Two pairs of eyes. Four very quiet paws.',
-    'There’s that pair again. Time to sneak up.',
+  const choiceText=choicePanel.querySelector<HTMLElement>('#mochi-choice')!;
+  let misses=0,bellOff=false;
+  const attempts=[
+    {start:'Two robins on a date? I’ll sneak up on them.',wait:'They heard my bell! Maybe they’ll come back.',end:'No sign of them. I’ll head down.'},
+    {start:'Round two. I’ll take it one paw at a time.',wait:'Even on tiptoe, that bell gave me away.',end:'I need a quieter plan.'},
+    {start:'They’re back. I’ll wait until they look away.',wait:'Pip spotted me just as I reached the branch.',end:'They’re keeping their distance.'},
+    {start:'What if I keep my head perfectly still?',wait:'My bell rang on the very last step!',end:'Back down I go. Watch the tail.'},
   ];
+  // Once the introductory pair of attempts is over, rotate only the retries.
+  const attempt=(index:number)=>attempts[index<2?index:2+(index-2)%(attempts.length-2)];
   let clock=0;
   let sayUntil=0;
 
@@ -188,30 +193,6 @@ export function mountEnhancedCat(
     sayUntil=clock+seconds;
   }
 
-  function openTerminal(event:Event){
-    if(support?.id!=='terminal'||state!=='sit'||root.dataset.windowOpen)return;
-    if(clock<terminalWarningUntil){
-      terminalWarningUntil=sayUntil=0;
-      // Detach before the new window hides the launcher. Otherwise the
-      // loss of support during the crouch would trigger the fall reaction.
-      if(quiet.matches)placeInitial();
-      else{
-        const arc=solveJumpArc({x,y},{x:restingX(),y:floorY()},scale);
-        support=null;
-        facing=arc.vx<0?-1:1;
-        setState('crouch',.13,()=>{
-          jumpArc=arc;
-          setState('jump',arc.duration,placeInitial);
-        });
-      }
-      return;
-    }
-    event.preventDefault();
-    terminalWarningUntil=clock+5;
-    nextDecisionAt=terminalWarningUntil;
-    speak('I’m blocking Terminal! Drag me off or click again.',5);
-  }
-
   function choose(action:BirdChoice){
     if(choicePanel.hidden||!support?.element||support.kind!=='tree')return;
     treeScenes.get(support.element)?.choose(action);
@@ -243,7 +224,7 @@ export function mountEnhancedCat(
   }
 
   function bowlSpot():Point|null{
-    const r=document.querySelector('.cat-station-svg')?.getBoundingClientRect();
+    const r=footing.bowl;
     if(!r?.width)return null;
     bowlUnit=r.width/118;
     // The bowl center is (82,22) in the SVG. The muzzle reaches 62 cat
@@ -260,10 +241,12 @@ export function mountEnhancedCat(
     emitMilkProgress(0,false);
   }
 
+  function clearFloorX(target:number){
+    return footing.clear(target,width);
+  }
+
   function restingX(){
-    const station=document.querySelector('.cat-station-svg')?.getBoundingClientRect();
-    if(!station?.width)return width*0.58;
-    return compact?Math.min(Math.max(114,width*.32),station.left-95*scale):station.left-138*scale;
+    return clearFloorX(width*(compact?.32:.35));
   }
 
   function refreshSurfaces(force=false){
@@ -274,10 +257,11 @@ export function mountEnhancedCat(
     width=window.innerWidth;
     height=window.innerHeight;
     compact=width<=760;
-    scale=Math.min(compact?0.49:0.9,width/620,height/760);
+    scale=catScale(width,height);
     surfaces=measureSurfaces(width,height,scale);
-    graph=buildNavGraph(surfaces,scale);
+    footing=measureFooting(floorY(),scale);
 
+    if(play&&resized)stopPlay();
     const headroom=minHeadroom(scale);
     // Keep a resting cat on the same part of its perch across resizes.
     if(activeStep?.surfaceId==='tree'){
@@ -286,9 +270,10 @@ export function mountEnhancedCat(
         if(support){activeStep=null;pendingAfterNav=undefined;setState('sit',0);}
         else startFall();
       }else if(resized&&state==='climb'){
-        activeStep.to.y=followRail?clamp(followRail.y,branch.ledgeY+80*scale,floorY()):branch.ledgeY+80*scale;
+        activeStep.to.y=descent?floorY():followRail?clamp(followRail.y,branch.ledgeY+80*scale,floorY()):branch.ledgeY+80*scale;
         y=clamp(y,branch.ledgeY+80*scale,floorY());
-        x=trunkGrip(branch,y,width,height,scale).x;
+        x=trunkGrip(branch,y,height,scale).x;
+        if(descent)descent.turn=1;
       }
     }
     if(goingToMilk&&!document.querySelector('.cat-station-svg'))cancelMilk();
@@ -303,7 +288,7 @@ export function mountEnhancedCat(
     }
     if(support){
       const updated=surfaces.find(s=>s.id===support!.id);
-      if(!updated||updated.avoid||updated.ledgeY<headroom||updated.element!==support.element){
+      if(!updated||updated.ledgeY<headroom||updated.element!==support.element){
         support=null;
         if(state!=='held'&&state!=='fall'&&state!=='jump'&&state!=='climb'){
           startFall(facing*-35,0,'displaced');
@@ -322,6 +307,8 @@ export function mountEnhancedCat(
   }
 
   function placeInitial(){
+    descent=null;
+    stopPlay();
     refreshSurfaces(true);
     const floor=surfaces.find(s=>s.kind==='floor');
     x=restingX();
@@ -329,11 +316,11 @@ export function mountEnhancedCat(
     vx=0;vy=0;peakY=y;
     support=floor??null;
     setState('sit',0);
-    nextDecisionAt=clock+3.2+Math.random()*2.5;
+    nextDecisionAt=clock+2.6+Math.random()*1.3;
   }
 
   function setState(next:CatBehaviorState,duration=0,done?:()=>void){
-    if(next!=='sit')terminalWarningUntil=0;
+    if(state!==next)audio.action(next,support?.kind==='tree');
     state=next;
     stateAge=0;
     stateDuration=duration;
@@ -355,6 +342,8 @@ export function mountEnhancedCat(
   }
 
   function startFall(initVx=0,initVy=0,reason:'drop'|'displaced'='drop'){
+    descent=null;
+    stopPlay();
     support=null;
     activeStep=null;
     pathSteps=[];
@@ -370,67 +359,78 @@ export function mountEnhancedCat(
     setState('fall',0);
   }
 
-  function navigateTo(goal:Point,isFollow=false){
-    refreshSurfaces(true);
-    const clampedGoal={x:clamp(goal.x,32*scale,width-32*scale),y:Math.max(minHeadroom(scale),goal.y)};
-    const plan=findCatPath({x,y},support?.id??null,clampedGoal,surfaces,graph,scale);
-    if(!plan)return false;
-    pathSteps=plan.steps;
-    activeStep=null;
-    if(!pathSteps.length&&!plan.reachable&&!isFollow){
-      pendingAfterNav=undefined;
-      handleUnreachable(clampedGoal);
-      return true;
-    }
+  function navigateTo(goal:Point){
+    const to={x:clamp(goal.x,32*scale,width-32*scale),y:floorY()};
+    pathSteps=[{type:'walk',surfaceId:'floor',from:{x,y},to}];
     advancePathStep();
-    return true;
   }
 
-  function handleUnreachable(goal:Point){
-    facing=goal.x>=x?1:-1;
-    gazeTarget=goal;
-    setState('unreachable',1.9,()=>{
-      if(following)setState('follow_wait',0);
-      else setState('sit',0);
-    });
-    if(Math.random()<0.55){
-      audio.meow(1.08);
-      speak('Too high for me!',1.8);
-    }else{
-      audio.swipe();
-    }
-  }
-
-  function startClimbToRail(rail:FollowClimbRail){
+  function startClimbToRail(rail:Point){
+    const branch=surfaces.find(s=>s.kind==='tree');
+    if(!branch){setState('follow_wait',0);return;}
     followRail=rail;
-    const fy=floorY();
-    const attachY=Math.max(rail.y,Math.min(fy-20*scale,rail.base));
-    if(rail.surfaceId==='tree'){
+    activeStep={type:'climb',from:{x,y},to:rail,surfaceId:'tree'};
+    jumpToTrunk(branch,rail.y);
+  }
+
+  function onTree(){
+    return !!descent||support?.kind==='tree'||(activeStep?.surfaceId==='tree'&&!support);
+  }
+
+  function landFromTree(){
+    const after=descent?.after;
+    descent=null;
+    activeStep=null;
+    support=surfaces.find(s=>s.kind==='floor')!;
+    y=support.ledgeY;
+    setState('land_low',.33,()=>{
+      facing=-1;
+      setState(following?'follow_wait':'sit',0);
+      nextDecisionAt=clock+1.2;
+      if(after){after();return;}
+      if(following)return;
       const branch=surfaces.find(s=>s.kind==='tree');
-      if(branch){
-        activeStep={type:'climb',from:{x,y},to:{x:rail.x,y:rail.y},surfaceId:'tree'};
-        jumpToTrunk(branch,rail.y);
-      }
+      if(misses!==1&&branch&&floorY()-branch.ledgeY>187*scale&&!quiet.matches&&!root.dataset.windowOpen){
+        startPlay('petal',walkPastBowls);
+      }else walkPastBowls();
+    });
+  }
+
+  // Watch the landing spot, shift weight onto the hips and spring out.
+  // Commands arriving during the preparation or flight wait for touchdown.
+  function climbDown(after?:()=>void){
+    if(descent){descent.after=after;return;}
+    const branch=surfaces.find(s=>s.kind==='tree');
+    if(!branch){placeInitial();after?.();return;}
+    pendingAfterNav=undefined;
+    pathSteps=[];
+    jumpArc=null;
+    followRail=null;
+    facing=-1;
+    if(support?.kind==='tree'){
+      descent={phase:'look',turn:0,after};
+      activeStep=null;
+      setState('crouch',1.55,()=>{
+        if(!descent)return;
+        const to={x:clearFloorX(x-Math.min(width*.27,335*scale)),y:floorY()};
+        descent.phase='leap';
+        support=null;
+        jumpArc=solveJumpArc({x,y},to,scale,0,true);
+        setState('jump',jumpArc.duration,landFromTree);
+      });
       return;
     }
-    const startJump=solveJumpArc({x,y},{x:rail.x,y:attachY},scale);
+    // Follow mode can also stop partway up the trunk.
+    descent={phase:'bark',turn:1,after};
+    activeStep={type:'climb',surfaceId:'tree',from:{x,y},to:{x,y:floorY()}};
     support=null;
-    jumpArc=startJump;
-    facing=rail.facing;
-    setState('crouch',0.12,()=>{
-      jumpArc=startJump;
-      setState('jump',startJump.duration,()=>{
-        activeStep={type:'climb',from:{x:rail.x,y:attachY},to:{x:rail.x,y:rail.y},surfaceId:rail.surfaceId};
-        facing=rail.facing;
-        setState('climb',0);
-      });
-    });
+    setState('climb',0);
   }
 
   function jumpToTrunk(branch:CatSurface,topY:number){
     facing=1;
     const gripY=Math.max(topY,floorY()-Math.min(105*scale,(floorY()-branch.ledgeY)*.23));
-    const grip={x:trunkGrip(branch,gripY,width,height,scale).x,y:gripY};
+    const grip={x:trunkGrip(branch,gripY,height,scale).x,y:gripY};
     const spring=()=>{
       support=null;
       const arc=solveJumpArc({x,y},grip,scale);
@@ -443,7 +443,24 @@ export function mountEnhancedCat(
     // A brief head lift, hind-leg compression, then the first grab.
     const crouch=()=>setState('crouch',.2,spring);
     if(following)crouch();
-    else setState('idle',.85,crouch);
+    else setState('idle',bellOff?.4:misses===0?.85:misses%2?1.35:2,crouch);
+  }
+
+  function jumpAcross(end:number,clearance:number,resume:CatBehaviorState){
+    const step=activeStep;
+    setState('crouch',.15,()=>{
+      const arc=solveJumpArc({x,y},{x:end,y:floorY()},scale,clearance);
+      support=null;
+      jumpArc=arc;
+      setState('jump',arc.duration,()=>{
+        support=surfaces.find(s=>s.kind==='floor')!;
+        y=support.ledgeY;
+        setState('land_low',.17,()=>{
+          if(!step||Math.abs(step.to.x-x)<3)advancePathStep();
+          else setState(resume,0);
+        });
+      });
+    });
   }
 
   function advancePathStep(){
@@ -469,41 +486,13 @@ export function mountEnhancedCat(
     if(next.type==='walk'){
       facing=next.to.x>=x?1:-1;
       const mode:CatBehaviorState=
-        (following||goingToMilk)&&dist>220*scale?'run':(following||goingToMilk)&&dist>110*scale?'trot':'walk';
+        (following||goingToMilk)&&dist>220*scale?'run':(following||goingToMilk)&&dist>110*scale?'trot':
+        pathSteps[0]?.surfaceId==='tree'&&!misses&&dist>420*scale?'trot':'walk';
       setState(mode,0);
-    }else if(next.type==='jump_up'||next.type==='jump_across'||next.type==='jump_down'||next.type==='drop_down'){
-      facing=next.to.x>=x?1:-1;
-      const targetPt={x:next.to.x,y:Math.max(minHeadroom(scale),next.to.y)};
-      if(quiet.matches){
-        x=targetPt.x;y=targetPt.y;
-        support=surfaces.find(s=>s.id===next.surfaceId)??null;
-        advancePathStep();
-        return;
-      }
-      const arc=solveJumpArc({x,y},targetPt,scale);
-      setState('crouch',0.13,()=>{
-        support=null;
-        jumpArc=arc;
-        setState('jump',arc.duration);
-      });
-    }else if(next.type==='climb'){
-      const destSurf=surfaces.find(s=>s.id===next.surfaceId);
-      if(!destSurf){advancePathStep();return;}
-      if(destSurf.kind==='tree'){
-        jumpToTrunk(destSurf,destSurf.ledgeY+80*scale);
-        return;
-      }
-      const wallX=next.side==='left'?destSurf.left-14*scale:destSurf.right+14*scale;
-      facing=next.side==='left'?1:-1;
-      const topY=Math.max(minHeadroom(scale),destSurf.ledgeY+16*scale);
-      const attachY=Math.max(topY,Math.min(y,destSurf.bottom));
-      const startJump=solveJumpArc({x,y},{x:wallX,y:attachY},scale);
-      support=null;
-      jumpArc=startJump;
-      setState('jump',startJump.duration,()=>{
-        activeStep={...next,to:{x:wallX,y:topY}};
-        setState('climb',0);
-      });
+    }else{
+      const branch=surfaces.find(s=>s.id===next.surfaceId);
+      if(branch)jumpToTrunk(branch,branch.ledgeY+80*scale);
+      else advancePathStep();
     }
   }
 
@@ -511,6 +500,28 @@ export function mountEnhancedCat(
     paused=false;
     if(quiet.matches&&cmd!=='Nap'&&cmd!=='Pet'){
       speak('Reduced motion is on.',1.8);
+      return;
+    }
+    stopPlay();
+    if(onTree()){
+      if(cmd==='Climb'&&!descent){
+        if(following&&activeStep){
+          following=false;
+          followRail=null;
+          activeStep.to.y=(surfaces.find(s=>s.kind==='tree')?.ledgeY??y)+80*scale;
+          pendingAfterNav=settleOnBranch;
+        }
+        return;
+      }
+      if(cmd==='Follow'){
+        following=!following;
+        followGoal=null;
+        followPending=following?pointer:null;
+        climbDown();
+        return;
+      }
+      following=false;
+      climbDown(()=>triggerCommand(cmd));
       return;
     }
     cancelMilk();
@@ -579,7 +590,7 @@ export function mountEnhancedCat(
           hopUp();
         }else{
           pendingAfterNav=hopUp;
-          navigateTo({x:clamp(approachX,40*scale,width-40*scale),y:fy},false);
+          navigateTo({x:clamp(approachX,40*scale,width-40*scale),y:fy});
         }
         break;
       }
@@ -603,40 +614,17 @@ export function mountEnhancedCat(
         const floor=surfaces.find(s=>s.kind==='floor');
         if(floor){
           const destX=x>width/2?Math.max(floor.left+60,width*0.3):Math.min(floor.right-60,width*0.72);
-          navigateTo({x:destX,y:floor.ledgeY});
+          navigateTo({x:clearFloorX(destX),y:floor.ledgeY});
         }
         break;
       }
-      case 'Play':{
-        behavior.spendPlay(0.2);
-        const bees=findBees();
-        if(bees.length){
-          const b=bees[0];
-          pendingAfterNav=()=>{
-            facing=b.x>=x?1:-1;gazeTarget=b;
-            setState('crouch',0.38,()=>setState('pounce',0.42,()=>{
-              audio.swipe();
-              setState('paw_swipe',0.36,()=>setState('sit',0));
-            }));
-          };
-          navigateTo(b);
-          break;
-        }
-        setState('stretch',0.9,()=>setState('pounce',0.45,()=>setState('sit',0)));
+      case 'Ball':
+      case 'Petal':
+        startPlay(cmd==='Ball'?'ball':'petal');
         break;
-      }
-      case 'Perch':{
-        refreshSurfaces(true);
-        const pref=surfaces.find(s=>s.id==='terminal')??surfaces.find(s=>s.id==='name');
-        if(pref){
-          navigateTo({x:(pref.left+pref.right)/2,y:pref.ledgeY});
-          speak('Great view!',1.6);
-        }
-        break;
-      }
       case 'Climb':{
         refreshSurfaces(true);
-        const high=nextPerch(surfaces,'floor',scale);
+        const high=surfaces.find(s=>s.kind==='tree');
         if(high)visitPerch(high);
         else setState('sit',0);
         break;
@@ -664,6 +652,8 @@ export function mountEnhancedCat(
   function handleMilkAdded(){
     const spot=bowlSpot();
     if(milkActive||!spot||grab)return;
+    stopPlay();
+    if(onTree()){following=false;climbDown(handleMilkAdded);return;}
     pendingAfterNav=undefined;
     milkLevel=1;
     milkActive=true;
@@ -689,8 +679,7 @@ export function mountEnhancedCat(
       startDrinkAtBowl();
       return;
     }
-    // If clinging mid-wall or high up, hop down cleanly then rush to the bowl.
-    if(state==='climb'||(!support&&y<floorY()-8)){
+    if(!support&&y<floorY()-8){
       startFall(clamp((spot.x-x)*0.9,-260,260),0);
       return;
     }
@@ -699,33 +688,59 @@ export function mountEnhancedCat(
 
   function walkToBowl(spot:Point){
     pendingAfterNav=startDrinkAtBowl;
-    if(support?.kind==='floor'){
-      pathSteps=[{type:'walk',from:{x,y},to:spot,surfaceId:support.id}];
-      advancePathStep();
-    }else if(!navigateTo(spot,false)){
-      cancelMilk();
+    navigateTo(spot);
+  }
+
+  function stopPlay(){
+    if(!play)return;
+    play=null;
+    afterPlay=undefined;
+    toy.hidden=true;
+    setState('sit',0);
+    nextDecisionAt=clock+1.5+Math.random()*2;
+  }
+
+  function startPlay(kind:ToyKind,done?:()=>void){
+    behavior.spendPlay(.14);
+    behavior.remember(kind);
+    // Start at the flowering tip if Mochi is sitting under the bough.
+    const branch=kind==='petal'?surfaces.find(s=>s.kind==='tree'):null;
+    const source=branch&&x>branch.left+46*scale
+      ?{x:(x-branch.left)/scale+16,y:(y-branch.ledgeY)/scale}:undefined;
+    play=createPlay(kind,x,footing.playRoom(x,width),scale,source);
+    afterPlay=done;
+    toy.dataset.kind=kind;
+    toy.style.opacity='0';
+    toy.hidden=false;
+    setState('sit',0);
+  }
+
+  function walkPastBowls(){
+    pendingAfterNav=()=>{
       setState('sit',0);
-    }
+      nextDecisionAt=clock+(misses?10:2);
+      if(misses)nextHuntAt=clock+(misses===1?18:36+Math.random()*24);
+    };
+    navigateTo({x:clearFloorX(width*.69),y});
   }
 
   function visitPerch(target:CatSurface){
-    const floor=surfaces.find(s=>s.kind==='floor')!;
-    pathSteps=perchSteps({x,y},support,target,floor,scale);
-    const scene=target.kind==='tree'&&target.element?treeScenes.get(target.element):undefined;
-    const chase=scene?.perched();
-    if(chase){
+    nextHuntAt=clock+52+Math.random()*42;
+    pathSteps=perchSteps({x,y},target,scale,height);
+    const scene=target.element?treeScenes.get(target.element):undefined;
+    if(scene?.perched()){
       facing=1;
-      speak(bellOff?'No bell. They’ll never hear me coming.':birdLines[birdLine++%birdLines.length],3);
+      const line=scene.solo()?'One robin left. I get one chance.':attempt(misses).start;
+      speak(bellOff?'Thanks! Now I can sneak up without a sound.':line,3.4);
     }
-    pendingAfterNav=()=>{
-      facing=target.kind==='tree'||target.kind==='terminal'?-1:1;
-      setState('sit',0);
-      if(target.kind==='floor')groundBreaks=2;
-      // Keep text readable by making stops on lettering brief.
-      const pause=target.kind==='tagline'?1.5:target.kind==='name'?2.5:4;
-      nextDecisionAt=clock+pause+Math.random()*0.75;
-    };
+    pendingAfterNav=settleOnBranch;
     advancePathStep();
+  }
+
+  function settleOnBranch(){
+    facing=-1;
+    setState('sit',0);
+    nextDecisionAt=clock+4;
   }
 
   function runAutonomous(){
@@ -733,19 +748,26 @@ export function mountEnhancedCat(
     refreshSurfaces(false);
     if(root.dataset.windowOpen){nextDecisionAt=clock+1;return;}
     const floor=surfaces.find(s=>s.kind==='floor')!;
-    const next=nextPerch(surfaces,support?.id,scale);
-    if(next&&next.id!==support?.id&&(support?.kind!=='floor'||groundBreaks===0)){
-      // Let the pair settle before starting the next circuit.
-      if(next.kind==='tree'&&next.element&&treeScenes.get(next.element)?.returning()){
-        nextDecisionAt=clock+1;
+    if(support?.kind==='tree'){climbDown();return;}
+    const branch=surfaces.find(s=>s.kind==='tree');
+    const scene=branch?.element?treeScenes.get(branch.element):undefined;
+    if(branch&&scene?.perched()){
+      if(clock>=nextHuntAt){visitPerch(branch);return;}
+      if(scene.solo()){
+        nextDecisionAt=nextHuntAt;
         return;
       }
-      visitPerch(next);
-      return;
     }
-    groundBreaks=Math.max(0,groundBreaks-1);
-    const decision=behavior.decide(floor);
+    const decision=behavior.decide(floor,x);
+    nextDecisionAt=clock+3.2+Math.random()*2.5;
     switch(decision.kind){
+      case 'ball':
+      case 'petal':
+        startPlay(decision.kind);
+        break;
+      case 'scratch':
+        setState('scratch',1.45,()=>setState('sit',0));
+        break;
       case 'groom':
         setState('groom',2.4+Math.random()*1.8,()=>setState('sit',0));
         break;
@@ -755,24 +777,17 @@ export function mountEnhancedCat(
       case 'yawn':
         setState('yawn',1.1,()=>setState('sit',0));
         break;
-      case 'watch_spider':
-        gazeTarget=decision.target;
-        facing=decision.target.x>=x?1:-1;
-        setState('sit',2.8,()=>setState('sit',0));
-        break;
       case 'explore':
-        pathSteps=[{type:'walk',surfaceId:'floor',from:{x,y},to:decision.target}];
-        advancePathStep();
+        navigateTo({x:clearFloorX(decision.target.x),y});
         break;
       default:
         setState('sit',0);
         break;
     }
-    nextDecisionAt=clock+5.2+Math.random()*6.8;
   }
 
   function handlePointerDown(event:PointerEvent){
-    if(!event.isPrimary||event.button!==0||paused)return;
+    if(!event.isPrimary||event.button!==0||paused||!choicePanel.hidden)return;
     dragging=false;
     const g:NonNullable<typeof grab>={
       id:event.pointerId,
@@ -799,6 +814,8 @@ export function mountEnhancedCat(
   }
 
   function beginDrag(g:NonNullable<typeof grab>){
+    descent=null;
+    stopPlay();
     dragging=true;
     manualNap=false;
     emitNapStool(false);
@@ -818,7 +835,7 @@ export function mountEnhancedCat(
   }
 
   function handleRubMove(event:PointerEvent){
-    if(!choicePanel.hidden)return;
+    if(descent||!choicePanel.hidden||play||activeStep||state==='land_high'||state==='get_up')return;
     if(grab||paused||milkActive||manualNap||state==='held'||state==='fall'||state==='jump'||state==='climb'||state==='drink')return;
     const distToCat=Math.hypot(pointer.x-x,pointer.y-(y-56*scale));
     if(distToCat>76*scale){
@@ -869,7 +886,7 @@ export function mountEnhancedCat(
   }
 
   function handlePointerMove(event:PointerEvent){
-    if(!event.isPrimary||paused)return;
+    if(!event.isPrimary||paused||root.dataset.windowOpen)return;
     pointer={x:event.clientX,y:event.clientY};
 
     // Follow mode: queue target with short natural reaction delay.
@@ -948,9 +965,9 @@ export function mountEnhancedCat(
   let clicks:number[]=[];
   let nextReminder=0;
   function handlePointerDownGlobal(event:PointerEvent){
-    if(!event.isPrimary||event.button!==0||paused||grab)return;
+    if(!event.isPrimary||event.button!==0||paused||grab||root.dataset.windowOpen)return;
     if(event.target instanceof Element&&!event.target.closest('.kitten-panel,.desk-kitten,.cat-station,.cat-bird-button,input,textarea,[contenteditable]')&&
-       !root.dataset.windowOpen&&event.timeStamp>=nextReminder&&state!=='fall'&&state!=='land_high'){
+       event.timeStamp>=nextReminder&&state!=='fall'&&state!=='land_high'){
       clicks=clicks.filter(t=>event.timeStamp-t<800);
       clicks.push(event.timeStamp);
       if(clicks.length>=4){
@@ -967,61 +984,45 @@ export function mountEnhancedCat(
 
   function handleTerminalMeow(){
     behavior.notifyTerminalMeow();
-    manualNap=false;
-    emitNapStool(false);
-    paused=false;
-    cancelMilk();
-    audio.meow(1.0);
-    speak('Meow! Coming!',2.0);
-    refreshSurfaces(true);
-    const term=surfaces.find(s=>s.id==='terminal')??surfaces.find(s=>s.id==='window-terminal');
-    if(term&&!term.avoid){
-      pendingAfterNav=()=>{
-        facing=term.left+term.right>x*2?1:-1;
-        setState('meow',0.85,()=>setState('sit',0));
-      };
-      navigateTo({x:(term.left+term.right)/2,y:term.ledgeY});
-    }else{
-      if(term)gazeTarget={x:(term.left+term.right)/2,y:term.ledgeY};
-      setState('meow',0.95,()=>setState('sit',0));
-    }
+    stopPlay();
+    audio.meow();
+    speak('Meow! I hear you.',2);
+    if(state==='sit')setState('meow',.85,()=>setState('sit',0));
   }
 
   function updateFollowTarget(goal:Point){
     refreshSurfaces(true);
     const fy=floorY();
-    const rail=findFollowClimbRail(goal,surfaces,scale,width,fy,height);
+    const rail=findFollowClimbRail(goal,surfaces,scale,fy,height);
     pendingAfterNav=undefined;
-    if(state==='climb'&&(!rail||!followRail||rail.surfaceId!==followRail.surfaceId||(rail.surfaceId!=='tree'&&Math.abs(rail.x-x)>16*scale)||rail.facing!==facing)){
-      // Keep the new destination until the paws are back on a surface.
+    if(state==='climb'&&!rail){
       followPending=goal;
       followGoal=null;
-      startFall(clamp((goal.x-x)*1.2,-220,220),0);
+      climbDown();
       return;
     }
 
-    // If cursor is elevated near a climbable surface, climb vertically!
     if(rail){
       // Already clinging on the same rail? Slide straight up/down to match cursor height.
       if(state==='climb'){
         followRail=rail;
-        activeStep={type:'climb',from:{x,y},to:{x:rail.x,y:rail.y},surfaceId:rail.surfaceId};
+        activeStep={type:'climb',from:{x,y},to:{x:rail.x,y:rail.y},surfaceId:'tree'};
         return;
       }
       followRail=rail;
       // Walk/run to base of rail, then jump on and climb up!
-      const approachX=clamp(rail.x-rail.facing*58*scale,38*scale,width-38*scale);
+      const approachX=clamp(rail.x-44*scale,38*scale,width-38*scale);
       if(Math.abs(x-approachX)<46*scale&&Math.abs(y-fy)<24*scale){
         startClimbToRail(rail);
       }else{
         pendingAfterNav=()=>startClimbToRail(rail);
-        navigateTo({x:approachX,y:fy},true);
+        navigateTo({x:approachX,y:fy});
       }
       return;
     }
 
     followRail=null;
-    navigateTo({x:clamp(goal.x,36*scale,width-36*scale),y:fy},true);
+    navigateTo({x:clamp(goal.x,36*scale,width-36*scale),y:fy});
   }
 
   function updateShadow(){
@@ -1045,7 +1046,7 @@ export function mountEnhancedCat(
 
     purr=Math.max(0,purr-dt*(state==='pet'||state==='drink'?0.05:0.38));
     overPet=Math.max(0,overPet-dt*0.12);
-    audio.setPurr(purr>0.3&&(state==='pet'||state==='drink'));
+    audio.setPurr(state==='sleep'||purr>0.3&&(state==='pet'||state==='drink'));
 
     behavior.drift(
       dt,
@@ -1054,21 +1055,6 @@ export function mountEnhancedCat(
 
     refreshSurfaces(false);
     const headroom=minHeadroom(scale);
-
-    // Follow moving support gently; if it shifts too far or vanishes, complain & fall.
-    if(support&&state!=='held'&&state!=='fall'&&state!=='jump'&&state!=='climb'){
-      const synced=syncSupportLedge(support,height,scale);
-      if(synced.missing||synced.displaced||synced.surface.avoid){
-        support=null;
-        startFall(facing*-30,0,'displaced');
-      }else{
-        const dy=synced.surface.ledgeY-support.ledgeY;
-        const dx=synced.surface.left-support.left;
-        support=synced.surface;
-        x=clamp(x+dx,30*scale,width-30*scale);
-        y=Math.max(headroom,y+dy);
-      }
-    }
 
     // Handle milk drink interruption once we land from a jump/fall.
     if(goingToMilk&&support&&state==='sit'){
@@ -1083,14 +1069,14 @@ export function mountEnhancedCat(
 
     // Handle delayed Follow updates even while walking/running on the floor (so climbing reacts fast!).
     if(
-      following&&
+      following&&!descent&&
       !milkActive&&
       followPending&&
       clock>=followDelayAt&&
       state!=='held'&&
       state!=='fall'&&
       state!=='jump'&&
-      state!=='crouch'
+      state!=='land_low'&&state!=='crouch'
     ){
       const moved=followGoal?Math.hypot(followPending.x-followGoal.x,followPending.y-followGoal.y):999;
       if(moved>18){
@@ -1106,7 +1092,23 @@ export function mountEnhancedCat(
     const prevX=x,prevY=y;
     const branch=surfaces.find(s=>s.kind==='tree');
 
-    if(state==='held'){
+    const action=play&&!quiet.matches&&!root.dataset.windowOpen?play(dt):null;
+    if(play&&!action){
+      const done=afterPlay;
+      stopPlay();
+      const space=clearFloorX(x);
+      if(done)done();
+      else if(!quiet.matches&&!root.dataset.windowOpen&&Math.abs(space-x)>5)navigateTo({x:space,y});
+    }
+    if(action){
+      if(action.state!==state)setState(action.state,action.duration);
+      facing=action.facing;
+      x=action.x;
+      vx=(x-prevX)/Math.max(.001,dt);
+      toy.style.transform='translate3d('+action.dx+'px,'+action.dy+'px,0) rotate('+action.angle+'rad) rotateX('+action.tilt+'rad) scale('+scale+')';
+      toy.style.opacity=String(action.opacity);
+      if(action.hit)audio.swipe(toy.dataset.kind==='ball');
+    }else if(state==='held'){
       if(grab&&performance.now()-grab.lastT>60){
         pendulum=stepPendulum(pendulum,0,0,dt);
       }
@@ -1131,7 +1133,6 @@ export function mountEnhancedCat(
       x=res.x;y=res.y;vx=res.vx;vy=res.vy;peakY=res.peakY;
       if(res.landedOn){
         support=res.landedOn;
-        audio.thud(res.severity==='high'?0.95:0.4);
         if(goingToMilk){
           setState('land_low',0.2,()=>setState('sit',0));
         }else if(fallReason==='displaced'||res.severity==='high'){
@@ -1162,60 +1163,52 @@ export function mountEnhancedCat(
           const hit=activeStep?surfaces.find(s=>s.id===activeStep!.surfaceId)??null:surfaceBelow(x,y-8,surfaces,18);
           support=hit;
           if(hit)y=hit.ledgeY;
-          audio.thud(0.28);
           if(hit?.kind==='tree')setState('land_low',.16,advancePathStep);
           else advancePathStep();
         }
       }
-    }else if(state==='climb'&&activeStep){
-      const targetY=Math.max(headroom,activeStep.to.y);
+    }else if(state==='climb'&&activeStep&&branch){
+      const targetY=clamp(activeStep.to.y,headroom,floorY());
       const dy=targetY-y;
-      // The hind legs push in short bursts, with a slower reset between grips.
-      const onTrunk=branch&&activeStep.surfaceId==='tree';
-      const pull=onTrunk?1-.43*Math.cos(stateAge*2*Math.PI*3.5):1;
-      const stepY=Math.sign(dy)*Math.min(Math.abs(dy),(onTrunk?103:CLIMB_SPEED)*scale*dt*pull);
-      y=clamp(y+stepY,headroom,floorY());
-      if(onTrunk)x=trunkGrip(branch,y,width,height,scale).x;
-      vy=stepY/Math.max(dt,0.001);
-      if(Math.abs(targetY-y)<4){
-        if(followRail){
-          // Stay clinging at the mouse height in Follow mode!
+      if(Math.abs(dy)>1)facing=dy>0?-1:1;
+      const pull=1-.32*Math.cos(stateAge*2*Math.PI*2.4);
+      const speed=descent?83:misses&&!bellOff?77:103;
+      y+=Math.sign(dy)*Math.min(Math.abs(dy),speed*scale*dt*pull);
+      const grip=trunkGrip(branch,y,height,scale);
+      if(descent){
+        descent.turn=ease((targetY-y)/(44*scale));
+        x=grip.x-34*scale*(1-descent.turn);
+      }else x=grip.x;
+      vy=(y-prevY)/Math.max(dt,.001);
+      if(Math.abs(targetY-y)<2){
+        if(descent){
+          landFromTree();
+        }else if(followRail){
           vy=0;
           followStoppedAt=clock;
         }else{
-          const destSurf=surfaces.find(s=>s.id===activeStep!.surfaceId)??null;
-          if(destSurf?.kind==='tree'){
-            // Turn while vertical. The hop, landing and seated pose all face
-            // out along the branch, so the hindquarters never swap sides.
-            facing=-1;
-            const perch={x:(destSurf.left+destSurf.right)/2,y:destSurf.ledgeY};
-            jumpArc=solveJumpArc({x,y},perch,scale);
-            setState('jump',jumpArc.duration);
-          }else if(destSurf&&destSurf.ledgeY>=headroom){
-            const rightSide=activeStep.side==='right';
-            const ledgeTarget=rightSide?clampToSurface(destSurf.right-20,destSurf,10):clampToSurface(destSurf.left+20,destSurf,10);
-            setState('pull_up',0.38,()=>{
-              x=ledgeTarget;
-              y=destSurf.ledgeY;
-              support=destSurf;
-              advancePathStep();
-            });
-          }else{
-            startFall(0,0);
-          }
+          facing=-1;
+          const perch={x:(branch.left+branch.right)/2,y:branch.ledgeY};
+          jumpArc=solveJumpArc({x,y},perch,scale);
+          setState('jump',jumpArc.duration);
         }
       }
     }else if((state==='walk'||state==='trot'||state==='run')&&activeStep){
       const speed=(state==='run'?RUN_SPEED:state==='trot'?TROT_SPEED:WALK_SPEED)*scale;
       const dx=activeStep.to.x-x;
       facing=dx>=0?1:-1;
-      const move=Math.sign(dx)*Math.min(Math.abs(dx),speed*dt);
-      x+=move;
-      vx=move/Math.max(dt,0.001);
-      if(support)y=support.ledgeY;
-      if(Math.abs(activeStep.to.x-x)<3){
-        x=activeStep.to.x;
-        advancePathStep();
+      const hop=!quiet.matches&&footing.hop(x,activeStep.to.x);
+      if(hop){
+        jumpAcross(hop.end,hop.height,state);
+      }else{
+        const move=Math.sign(dx)*Math.min(Math.abs(dx),speed*dt);
+        x+=move;
+        vx=move/Math.max(dt,0.001);
+        if(support)y=support.ledgeY;
+        if(Math.abs(activeStep.to.x-x)<3){
+          x=activeStep.to.x;
+          advancePathStep();
+        }
       }
     }else{
       if(stateDuration>0&&stateAge>=stateDuration){
@@ -1234,16 +1227,14 @@ export function mountEnhancedCat(
     x=clamp(x,34*scale,width-34*scale);
     y=clamp(y,headroom,height-10);
 
-    travelDist=state==='climb'?prevY-y:Math.abs(x-prevX);
+    travelDist=state==='climb'?Math.abs(y-prevY):Math.abs(x-prevX);
 
-    if(state==='drink'){
+    if(action){
+      gazeTarget={x:x+action.dx,y:y+action.dy};
+    }else if(state==='drink'){
       gazeTarget={x:x-56*scale,y:y-12};
-    }else if(following||state==='follow_wait'||state==='unreachable'||state==='pet'){
+    }else if(following||state==='follow_wait'||state==='unreachable'||state==='pet'||state==='sit'||state==='idle'){
       gazeTarget=pointer;
-    }else if(state==='sit'||state==='idle'){
-      const sp=findSpider();
-      if(sp&&Math.hypot(sp.x-x,sp.y-y)<360*scale)gazeTarget=sp;
-      else gazeTarget=pointer;
     }else if(activeStep){
       gazeTarget=activeStep.to;
     }
@@ -1259,33 +1250,64 @@ export function mountEnhancedCat(
     const landing=contact==='perch'||(treeStep&&state==='jump'&&!onStateDone);
     const grounded=support?.kind==='floor'&&!stoolVisible;
     const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing);
+    if(motion)audio.birds(motion,dt);
     if(motion?.busy){
       nextDecisionAt=clock+1;
       gazeTarget={x:x-100*scale,y:y-50*scale};
     }
     switch(motion?.cue){
-      case 'escape':speak('There they go!',.55);break;
-      case 'waiting':speak('I’ll wait here. Maybe they’ll come back.',4.1);break;
-      case 'miss':speak('Still no robins. Time to move on.',2);break;
-      case 'release':speak('You’ve got a kind heart. Fly home, Pip!',3.1);break;
-      case 'thanks':speak('That hit the spot. Thanks for helping me!',3.1);break;
+      case 'lastEscape':
+        misses=0;
+        speak('There goes my last chance!',2.6);
+        break;
+      case 'escape':
+        misses++;
+        speak(misses===1?'There they go!':misses===2?'So close!':'Oh, feathers!',.55);
+        break;
+      case 'waiting':speak(attempt(Math.max(0,misses-1)).wait,4.1);break;
+      case 'miss':speak(attempt(Math.max(0,misses-1)).end,2);break;
+      case 'release':
+      case 'thanks':
+        misses=0;
+        nextHuntAt=clock+80+Math.random()*40;
+        if(motion.cue==='release')speak(motion.solo?'Off you go, little robin.':'You’ve got a kind heart. Fly home, Pip!',3.1);
+        else speak('That hit the spot. Thanks for helping me!',3.1);
+        break;
       case 'continue':nextDecisionAt=clock;break;
     }
     // One quiet attempt. A new command, a drag or leaving the tree ends it.
     if(bellOff&&(!scene||(!treeStep&&!landing&&!pathSteps.some(step=>step.surfaceId==='tree'))))bellOff=false;
-    const offerBell=grounded&&motion?.perched===true&&!quiet.matches&&!bellOff&&!following&&
-      !grab&&!milkActive&&!root.dataset.windowOpen&&state==='sit'&&sayUntil<=clock;
-    if(bellButton.hidden===offerBell)bellButton.hidden=!offerBell;
+    if(motion?.touchdown&&misses&&grounded&&!milkActive&&!following){
+      speak(misses===1?'They’re back! Take off my bell so they can’t hear me.':'Want to help? Take off my bell for a silent climb.',3.2);
+      nextDecisionAt=Math.max(nextDecisionAt,clock+10);
+    }
+    // The last robin won't return after a miss. Offer the quiet approach
+    // on its very first visit, with time to see it search for Pip.
+    if(motion?.touchdown&&motion.solo)nextHuntAt=clock+24;
+    const offerBell=motion?.perched===true&&(misses>0||motion.solo)&&grounded&&!quiet.matches&&!bellOff&&!following&&
+      !grab&&!play&&!milkActive&&!root.dataset.windowOpen&&state==='sit'&&sayUntil<=clock;
+    if(bellButton.hidden===offerBell){
+      if(offerBell){
+        const detail=motion.solo?'for one quiet try':'and try again';
+        bellButton.querySelector('span')!.textContent=detail;
+        bellButton.setAttribute('aria-label','Remove bell '+detail);
+      }
+      bellButton.hidden=!offerBell;
+    }
     if(offerBell){
-      const centre=compact?x+(x<96?84:-87):x;
-      bellButton.style.left=clamp(centre,53,width-53)-x+'px';
+      const half=bellButton.offsetWidth/2+6;
+      const centre=compact?x+(x<105?1:-1)*(half+28):x;
+      bellButton.style.left=clamp(centre,half,width-half)-x+'px';
     }
     const deciding=motion?.prompt===true;
-    if(choicePanel.hidden===deciding)choicePanel.hidden=!deciding;
+    if(choicePanel.hidden===deciding){
+      if(deciding)choiceText.textContent=motion.solo?'I caught the last robin. What now?':'I caught Pip! What now?';
+      choicePanel.hidden=!deciding;
+    }
     if(deciding){
       const half=choicePanel.offsetWidth/2+10;
       choicePanel.style.left=clamp(compact?half:x,half,width-half)-x+'px';
-      choicePanel.style.top=compact?12-y+'px':Math.min(48*scale,height-y-choicePanel.offsetHeight-10)+'px';
+      choicePanel.style.top=compact?12-y+'px':Math.min(72*scale,height-y-choicePanel.offsetHeight-10)+'px';
     }
     if(branch&&approaching)gazeTarget={x:(branch.left+branch.right)/2,y:branch.top-24*scale};
 
@@ -1316,6 +1338,7 @@ export function mountEnhancedCat(
       earAnnoyance:overPet,
     });
 
+    audio.move(state,pose.stride,pose.lick);
     if(approaching&&motion?.perched){
       pose.watchBird=state==='idle'?Math.min(1,stateAge*4):1;
     }
@@ -1328,19 +1351,54 @@ export function mountEnhancedCat(
         pose.air=1-pose.climb;
         pose.gait='climb';
       }else if(climbing){
-        pose.climb=1;
-        pose.barkSlope=trunkGrip(branch,y,width,height,scale).slope;
+        pose.descending=facing<0;
+        pose.climb=descent?.turn??1;
+        if(descent){
+          pose.stance=1-pose.climb;
+          pose.stride=.16+Math.max(0,y-branch.ledgeY-80*scale)/(enhancedStrideLength.climb*scale);
+        }
+        pose.barkSlope=facing*trunkGrip(branch,y,height,scale).slope*pose.climb;
       }
     }
+    if(descent?.phase==='look'){
+      const load=ease((stateAge-1.15)/.32);
+      pose.peer=ease((stateAge-.12)/.57)*(1-.55*load);
+      pose.gazeY=1;
+      pose.stance=ease(stateAge/.34);
+      pose.crouch=load;
+      pose.brace=load;
+    }else if(descent?.phase==='leap'&&jumpArc){
+      pose.bound=jumpArc.elapsed/jumpArc.duration;
+      pose.dive=true;
+      pose.gazeY=1;
+      pose.air=1;
+      pose.crouch=0;
+    }
+    // The last step has already brought the torso level with the floor.
+    if(!treeStep)pose.climb=0;
+    // Let the tail settle over the branch on landing, then lift as
+    // the hind paws leave it. A drag releases the perch immediately.
+    const perched=contact==='perch'&&(!descent||stateAge<.45);
+    tailDrape=quiet.matches?Number(perched):perched?Math.min(1,tailDrape+dt/.32):
+      descent?Math.max(0,tailDrape-dt/.26):0;
+    pose.tailDrape=tailDrape*tailDrape*(3-2*tailDrape);
     pose.bellOff=bellOff;
     pose.caughtBird=motion?.carried;
     pose.catchLean=motion?.lean;
     pose.jaw=motion?.jaw;
     if(motion?.meal){
-      pose.biteProgress=motion.meal.draw;
+      pose.meal=motion.meal;
       pose.blink=Math.max(pose.blink,motion.meal.blink);
       pose.lipLick=motion.meal.lick;
     }
+    if(state==='jump'&&activeStep?.surfaceId==='floor'&&jumpArc){
+      pose.bound=jumpArc.elapsed/jumpArc.duration;
+      pose.air=1;
+      pose.crouch=0;
+    }
+    const {station,bowl}=footing;
+    const crossing=!!bowl&&state==='jump'&&x>bowl.left-42*scale&&x<bowl.right+42*scale;
+    if(station&&station.hasAttribute('data-crossing')!==crossing)station.toggleAttribute('data-crossing',crossing);
     painter(pose);
     updateShadow();
     shadowEl.style.translate=contact==='perch'&&motion?`${motion.x}px ${motion.y}px`:'';
@@ -1354,8 +1412,7 @@ export function mountEnhancedCat(
       const half=bubble.offsetWidth/2+8;
       const top=scale*128;
       const byTree=seated||((climbing||landing)&&motion?.busy);
-      const left=byTree&&branch?(compact?half+6:width-70*scale-half):
-        terminalWarningUntil>clock&&!compact?x-half-18:x;
+      const left=byTree&&branch?(compact?half+6:width-70*scale-half):x;
       const bottom=byTree?(compact?y-74:-bubble.offsetHeight-68*scale):
         y>top+bubble.offsetHeight+8?top:-bubble.offsetHeight-8;
       bubble.style.left=clamp(left,half,width-half)-x+'px';
@@ -1364,15 +1421,16 @@ export function mountEnhancedCat(
   }
 
   const resizeObserver=new ResizeObserver(()=>{surfaceDirty=true;});
-  // The cat, shadow and milk move every frame. Observing their own styles
-  // would rebuild the whole navigation graph on every animation frame.
+  // Observe structural changes only. The cat, shadow and milk move every frame.
   const mutationObserver=new MutationObserver(()=>{surfaceDirty=true;});
 
   let raf=0;
   let last=performance.now();
   function frame(now:number){
     raf=requestAnimationFrame(frame);
-    if(document.hidden||paused){last=now;return;}
+    // Resume at the same point, even if a window opened mid-jump.
+    const chase=onTree()||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree');
+    if(document.hidden||paused||(root.dataset.windowOpen&&(chase||play))){last=now;return;}
     const delta=now-last;
     if(delta<14)return;
     last=now;
@@ -1380,7 +1438,11 @@ export function mountEnhancedCat(
   }
 
   function start(){
-    if(raf||signal.aborted)return;
+    if(listeners)return;
+    listeners=new AbortController();
+    const {signal}=listeners;
+    audio.enable(signal);
+    audio.setMuted(!!root.dataset.windowOpen);
     resizeObserver.observe(document.body);
     mutationObserver.observe(document.body,{childList:true,subtree:true});
     button.addEventListener('pointerdown',handlePointerDown,{signal});
@@ -1391,11 +1453,11 @@ export function mountEnhancedCat(
     window.addEventListener('resize',()=>{surfaceDirty=true;refreshSurfaces(true);},{signal});
     window.addEventListener('scroll',()=>{surfaceDirty=true;},{signal,passive:true});
     window.addEventListener('portfolio:cat-meow',handleTerminalMeow,{signal});
-    window.addEventListener('portfolio:open-terminal',openTerminal,{signal});
     window.addEventListener('portfolio:cat-milk',handleMilkAdded,{signal});
     bellButton.addEventListener('click',()=>{
       if(bellButton.hidden||paused||grab||quiet.matches||support?.kind!=='floor')return;
       bellButton.hidden=true;
+      button.focus({preventScroll:true});
       bellOff=true;
       triggerCommand('Climb');
     },{signal});
@@ -1413,11 +1475,23 @@ export function mountEnhancedCat(
     raf=requestAnimationFrame(frame);
   }
 
+  function stop(){
+    if(grab?.longPressTimer)clearTimeout(grab.longPressTimer);
+    grab=null;
+    cancelAnimationFrame(raf);
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
+    listeners?.abort();
+    listeners=undefined;
+    audio.setMuted(true);
+  }
+
   placeInitial();
   step(0.016);
 
   return {
-    start,
+    start,stop,
+    setWindowOpen(open:boolean){audio.setMuted(open||!listeners);},
     choose,
     act:triggerCommand,
     following:()=>following,
@@ -1432,12 +1506,8 @@ export function mountEnhancedCat(
     },
     resume(){paused=false;nextDecisionAt=clock+5+Math.random()*4;},
     destroy(){
-      if(grab?.longPressTimer)clearTimeout(grab.longPressTimer);
-      cancelAnimationFrame(raf);
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
+      stop();
       audio.dispose();
-      listeners.abort();
     },
   };
 }

@@ -1,10 +1,11 @@
+/* Share the desktop stack so a guide or music popover covers the whole scene. */
+.kitten-layer{position:fixed;top:0;left:0;z-index:40}
 .cat-contact-shadow{
   position:fixed;left:0;top:0;z-index:80;width:104px;height:28px;border-radius:50%;
   pointer-events:none;will-change:transform,opacity;
   background:radial-gradient(ellipse at center,rgba(32,22,18,0.44) 0%,rgba(32,22,18,0.18) 46%,transparent 74%);
 }
-.desk-kitten{position:fixed;left:0;top:0;z-index:82;opacity:1;visibility:visible;pointer-events:none;--kitten-scale:.8;will-change:transform}
-.desk-kitten[data-window-open=true]{z-index:83}
+.desk-kitten{position:fixed;left:0;top:0;z-index:82;opacity:1;pointer-events:none;--kitten-scale:.8;will-change:transform}
 .desk-kitten>button:first-child{
   display:block;position:absolute;bottom:0;left:-44px;width:88px;height:122px;transform-origin:50% 100%;
   transform:scale(var(--kitten-scale));touch-action:none;border-radius:48%;user-select:none;
@@ -13,6 +14,9 @@
 .desk-kitten>button:disabled{pointer-events:none}
 .desk-kitten canvas{position:absolute;left:-106px;bottom:-70px;width:300px;height:260px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
 .desk-kitten[data-motion=held] button{cursor:grabbing}
+.kitten-toy{position:absolute;top:-18px;left:-18px;width:36px;height:36px;pointer-events:none;filter:drop-shadow(0 2px 1px #58374438)}
+.kitten-toy[data-kind=petal]{background:url('/assets/desktop/mochi/cherry-blossom.webp') center/contain no-repeat}
+.kitten-toy[data-kind=petal] svg{display:none}
 .kitten-panel,.kitten-speech,.kitten-reminder{
   background:#fffaf1;border:2px solid #19374c;box-shadow:3px 4px #19374c;color:#19374c;
   font:15px/1.28 var(--font-site);
@@ -47,7 +51,7 @@
   padding:10px 14px;border-radius:12px;pointer-events:none;text-shadow:none;
 }
 .cat-nap-stool{
-  position:fixed;left:clamp(33vw,100vw - 560px,50vw);bottom:max(18px,3vh,env(safe-area-inset-bottom));
+  position:fixed;left:34vw;bottom:max(18px,3vh,env(safe-area-inset-bottom));
   z-index:77;pointer-events:none;transform:translate(-50%,130%);opacity:0;
   transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .26s ease;
 }
@@ -58,7 +62,7 @@
   .cat-nap-stool svg{width:104px}
 }
 .cat-station{
-  position:fixed;right:clamp(402px,28vw,455px);bottom:max(18px,3vh,env(safe-area-inset-bottom));
+  position:fixed;right:clamp(146px,10.8vw,224px);bottom:max(18px,3vh,env(safe-area-inset-bottom));
   z-index:78;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none;
 }
 .cat-station-svg{width:clamp(94px,8.2vw,118px);height:auto;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(24,46,66,0.18))}
@@ -66,21 +70,16 @@
   pointer-events:auto;display:inline-flex;align-items:center;gap:4px;
   padding:3px 9px;border-radius:999px;font:700 12px/1.2 var(--font-site);
   background:#fffaf1;color:#182e42;border:1.8px solid #182e42;box-shadow:1.5px 2px #182e42;
-  position:absolute;bottom:calc(100% + 2px);right:63%;white-space:nowrap;
+  position:absolute;bottom:calc(100% + 2px);right:12%;white-space:nowrap;
   transition:transform .16s,background-color .16s;
 }
-.cat-nap-stool[data-visible=true]+.cat-station .cat-bowl-action{right:0}
+.cat-station[data-crossing] .cat-bowl-action:not(:focus-visible){opacity:0;pointer-events:none}
 .cat-bowl-action:hover:enabled{background:#e4f2fb;transform:translateY(-1px)}
-.cat-bowl-action:disabled{opacity:.9;cursor:default;background:#eef6fa}
-@media(min-width:761px) and (max-width:960px){
-  .cat-station{right:300px;bottom:85px}
-  .cat-bowl-action{right:0}
-}
+.cat-bowl-action:disabled{right:42%;opacity:.9;cursor:default;background:#eef6fa}
 @media(max-width:760px){
-  .cat-station{right:clamp(74px,19vw,108px);bottom:clamp(56px,9.5vh,76px)}
+  .cat-station{right:clamp(75px,19vw,108px);bottom:clamp(56px,9.5vh,76px)}
   .cat-station-svg{width:86px}
-  .cat-bowl-action{right:-20px}
-  .cat-bowl-action:disabled{right:0}
+  .cat-bowl-action{right:0}
 }
 .kitten-reminder svg{flex:none;color:#28654f}
 
@@ -90,17 +89,17 @@
 
 /* The fixed anchor stays measurable while the two painted layers flex. */
 .cat-tree{
-  --unit:clamp(.47px,min(.051vw,.13vh),1.14px);
-  --fork:min(59dvh,calc(610 * var(--unit)));
+  --unit:clamp(.48px,min(.063vw,.122dvh),1.38px);
+  --fork:min(51dvh,calc(452 * var(--unit)));
   position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden
 }
 .cat-tree-wood{position:absolute;inset:0 0 0 auto;width:calc(418 * var(--unit));transform-origin:right bottom}
 .cat-tree-wood canvas{position:absolute;inset:0;width:100%;height:100%}
-.cat-tree-wood .cat-bough{height:calc(var(--fork) + 110px)}
-.cat-branch{position:absolute;right:calc(76 * var(--unit));width:calc(160 * var(--unit));top:var(--fork);height:16px}
+.cat-tree-wood .cat-bough{height:calc(var(--fork) + 142 * var(--unit))}
+.cat-branch{position:absolute;right:calc((var(--perch) - var(--span) / 2) * var(--unit));width:calc(var(--span) * var(--unit));top:var(--fork);height:16px}
 .cat-bird{position:absolute;right:-64px;top:-73px;width:128px;height:128px;transform-origin:64px 73px}
 .cat-bird-button{
-  position:absolute;top:calc(var(--fork) - 45px);right:calc(156 * var(--unit));
+  position:absolute;top:calc(var(--fork) - 45px);right:calc(var(--perch) * var(--unit));
   translate:50%;width:max(60px,110 * var(--unit));height:48px;
   pointer-events:auto;border-radius:40%;background:transparent;cursor:pointer
 }
@@ -139,48 +138,34 @@
   .kitten-choice div{margin-top:4px}
 }
 .cat-leaves canvas{position:absolute;right:0;top:0;width:30px;height:20px;opacity:0}
-@media(min-width:761px){
-  .book-site:has(.cat-tree) .guide{right:min(14vw,32vh)}
-  .book-site:has(.cat-tree) .desk-toolbar{margin-right:clamp(29px,2.5vw,56px)}
-}
-@media(min-width:921px){
-  .book-site:has(.cat-tree) .computer{width:min(18.5vw,380px,43vh);margin-left:-1vw}
-}
-@media(min-width:961px){
-  body:has(.cat-tree) .cat-station{right:clamp(435px,29vw,480px)}
-}
-@media(min-width:761px) and (max-width:920px){
-  .book-site:has(.cat-tree) .desk-copy{max-width:min(43vw,380px)}
-  .book-site:has(.cat-tree) .desk-copy h1{font-size:4.65vw}
-  .book-site:has(.cat-tree) .guide{right:140px}
-}
 @media(max-width:760px){
-  .cat-tree{--unit:clamp(.25px,.075vw,.47px);--fork:calc(426 * var(--unit))}
+  .cat-tree{--unit:clamp(.24px,.077vw,.54px);--fork:calc(var(--status-top) + 42px + 362 * var(--unit))}
   .book-site:has(.cat-tree) .desktop-shortcuts{margin-bottom:54px}
   .cat-bird-button{top:calc(var(--fork) - 33px);height:42px}
   .robin-speech{font-size:13px;padding:4px 7px}
-  .kitten-bell{bottom:15px;font-size:12px;padding:4px 6px}
+  .kitten-bell{bottom:14px;font-size:12px;padding:4px 6px}
+  .kitten-bell span{display:none}
   .kitten-speech[data-perched]{font-size:13px;max-width:94vw;padding:3px 8px;border-radius:12px 3px 12px 12px}
-  .book-site:has(.cat-tree) .computer{right:max(20px,4vw);top:clamp(145px,37vw,235px);width:min(21vw,120px)}
-  .book-site:has(.cat-tree) .desk-toolbar{margin-right:44px}
 }
 @media(max-width:760px) and (max-height:805px){
   .book-site:has(.cat-tree) .book-desktop{row-gap:8px}
   .book-site:has(.cat-tree) .desktop-shortcuts{row-gap:clamp(6px,1.2dvh,10px);margin-bottom:56px}
   .book-site:has(.cat-tree) .desktop-shortcuts .ink-icon{width:clamp(32px,5.65dvh,42px)}
 }
-@media(max-width:410px){
-  .book-site.pixel-site:has(.cat-tree) .desk-toolbar .tray-icon{min-width:30px}
-}
 @media(max-width:385px){
   /* Keep the music button clear of Mochi's path above the toolbar. */
   .book-site.pixel-site:has(.cat-tree) .desk-toolbar{--tool:clamp(25px,12vw - 13px,32px);gap:0}
   .book-site:has(.cat-tree) .utilities{gap:0}
-  .book-site:has(.cat-tree) :is(.utilities>button,.music-launch){width:var(--tool);min-height:40px}
-  .book-site.pixel-site:has(.cat-tree) .desk-toolbar .tray-icon{min-width:var(--tool)}
+  .book-site:has(.cat-tree) :is(.utilities>button,.music-launch,.guide-toggle){width:var(--tool);min-height:40px}
 }
 @media(max-width:350px){
   .cat-tree{--unit:.25px}
-  .book-site:has(.cat-tree) .desk-toolbar{margin-right:40px}
-  .cat-bowl-action:enabled{right:-36px}
+}
+@media(max-width:760px) and (max-height:650px){
+  .cat-station{bottom:max(51px,env(safe-area-inset-bottom))}
+  .book-site:has(.cat-tree) .desktop-shortcuts{margin-bottom:66px;row-gap:5px}
+  .book-site:has(.cat-tree) .book-desktop{row-gap:4px;padding-top:calc(var(--status-top) + 44px);padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .book-site:has(.cat-tree) .desk-links{margin-top:5px}
+  .book-site:has(.cat-tree) .desk-links :is(a,button){gap:4px;font-size:14px}
+  .book-site:has(.cat-tree) .desktop-shortcuts .ink-icon{width:clamp(28px,5.2dvh,34px)}
 }

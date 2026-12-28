@@ -8,7 +8,7 @@
   /* Inherit across the splash, window portals, native controls and nested SVGs. */
   :where(body, body *) { cursor: inherit !important; }
   html :is(a[href], button:not(.splash-entry), summary, select, label[for], [role=button],
-    input:is([type=checkbox],[type=radio],[type=range],[type=submit]), .season-music,
+    input:is([type=checkbox],[type=radio],[type=range],[type=submit]),
     .desk-drag, .threat-atlas path:has(title)):not(:disabled, [aria-disabled=true]) {
     cursor: url('/assets/desktop/cursors/heart.png') 3 1, pointer !important;
   }

@@ -22,11 +22,12 @@ export type JumpArc={
 /**
  * Computes a realistic ballistic trajectory between two ledges under gravity.
  */
-export function solveJumpArc(from:Point,to:Point,scale:number):JumpArc{
+export function solveJumpArc(from:Point,to:Point,scale:number,clearance=0,departure=false):JumpArc{
   const g=GRAVITY_BASE*Math.max(0.65,scale);
   const dx=to.x-from.x;
   const dy=to.y-from.y; // negative = jumping upward
-  const minApex=Math.max(28*scale,Math.min(130*scale,Math.hypot(dx,dy)*0.34));
+  // A deliberate drop only needs a small outward push to clear the bough.
+  const minApex=departure?12*scale:Math.max(clearance,28*scale,Math.min(130*scale,Math.hypot(dx,dy)*0.34));
   // Apex sits comfortably above whichever endpoint is higher, never clipping the cat off top.
   const headroom=minHeadroom(scale);
   const apexY=Math.max(headroom,Math.min(from.y,to.y)-minApex);

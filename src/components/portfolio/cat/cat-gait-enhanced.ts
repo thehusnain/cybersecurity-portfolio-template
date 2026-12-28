@@ -1,6 +1,6 @@
 /**
  * Enhanced multi-gait kinematics preserving Mochi's exact grey tabby coat,
- * silhouette, white socks, and paw drawing style from `cat-gait.ts`.
+ * silhouette, white socks, and paw shapes.
  * Stride lengths are measured in the cat's local pixel space so stance paws
  * move backward at exactly the desktop travel speed (no foot sliding).
  */

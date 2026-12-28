@@ -1,134 +1,88 @@
 import type {DesktopWallpaper} from './desktop-wallpapers';
 import './wallpaper-art.css';
 
-type ArtId=DesktopWallpaper['id'];
-const sparkle='M0 -12 Q1 -1 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-2 -1 0 -12Z';
+const light='var(--light)',accent='var(--pop)',shade='var(--shade)';
+const star=<path d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9Z" fill={accent} strokeWidth="1.6"/>;
+const lock=<>
+  <path d="M-15 1V-12A15 15 0 0 1 15-12V1H8V-12A8 8 0 0 0-8-12V1Z" fill={light}/>
+  <rect x="-21" y="-4" width="42" height="32" rx="7" fill={shade}/>
+  <rect x="-21" y="-8" width="42" height="31" rx="7" fill={accent}/>
+  <path d="M-2 9a5 5 0 1 1 5 0l1 7h-7z" fill={light}/>
+</>;
+const key=<>
+  <path d="M-10 5a17 17 0 1 1 0-11H33V6H25V14H16V6Z" fill={accent}/>
+  <circle cx="-30" cy="-1" r="5.5" fill={light}/><path d="M-2-1h27"/>
+</>;
+const chip=<>
+  {Array.from({length:4},(_,i)=><path key={i} transform={'rotate('+90*i+')'} d="M-17-21v-9M-6-21v-9M6-21v-9M17-21v-9"/>)}
+  <rect x="-23" y="-23" width="46" height="46" rx="5" fill={shade}/>
+  <rect x="-16" y="-16" width="32" height="32" rx="3" fill={light}/>
+  <path d="M-6-6-12 0-6 6M6-6 12 0 6 6M2-8-2 8"/>
+</>;
+const planet=<>
+  <circle r="23" fill={shade}/>
+  <path d="M-20-9Q-7-3 6-11T20-9M-18 14Q-5 17 7 13" opacity=".6"/>
+  <path d="M23-5C67-1 25 9-2 9S-65-1-23-5C-48 2-20 3 0 3S49 0 23-5Z" fill={accent}/>
+</>;
+const keyboard=<g transform="rotate(-8)">
+  <rect x="-66" y="-26" width="132" height="61" rx="8" fill={shade}/>
+  <rect x="-66" y="-30" width="132" height="59" rx="8" fill={light}/>
+  {Array.from({length:4},(_,row)=><g key={row} transform={'translate(-59 '+(-23+row*12)+')'} strokeWidth="1.55">
+    {Array.from({length:10},(_,i)=>row===3&&i>2&&i<8?null:<rect key={i} x={i*12} width={row===3&&i===2?69:9} height="9" rx="2"
+      fill={row===3&&i===2||row===0&&!i?accent:row===2&&i>7?shade:'none'}/>)}
+  </g>)}
+</g>;
+const mug=<>
+  <path d="M19-9Q46-14 37 5Q33 14 17 15" strokeWidth="7"/>
+  <path d="M19-9Q46-14 37 5Q33 14 17 15" stroke={light} strokeWidth="3"/>
+  <ellipse cy="27" rx="40" ry="6" fill={shade}/>
+  <path d="M-25-14H25Q25 27 9 27H-9Q-25 27-25-14Z" fill={light}/>
+  <ellipse cy="-14" rx="25" ry="5" fill={accent}/>
+  <path d="M-11 0-5 6-11 12M0 12h10M-6-26c-7-6 7-8 1-14M6-27c-5-5 6-6 3-11"/>
+</>;
+const satellite=<g transform="rotate(-24)">
+  <path d="M-39 0H39M-12-25Q0-11 12-25Q0-31-12-25ZM0-26V-35"/>
+  <circle cy="-35" r="3.3" fill={accent}/>
+  {[-56,21].map(x=><g key={x} transform={'translate('+x+' -13)'}>
+    <rect width="35" height="26" rx="2" fill={shade}/><path d="M12 0v26M23 0v26M0 13h35" strokeWidth="1.3"/>
+  </g>)}
+  <rect x="-13" y="-18" width="26" height="36" rx="5" fill={light}/>
+  <path d="M-8 18-12 25H12L8 18ZM-13 6H13V12H-13Z" fill={accent}/>
+  <circle cy="-6" r="5" fill={shade}/>
+</g>;
+const code=<g transform="rotate(6)">
+  <rect x="-35" y="-25" rx="6" width="70" height="51" fill={light}/>
+  <path d="M-35-13V-19Q-35-25-29-25H29Q35-25 35-19V-13Z" fill={shade}/>
+  <path d="M-27-19h1m5 0h1m5 0h1M-10-1-19 6-10 13M10-1 19 6 10 13M3-4-3 16"/>
+</g>;
+const themes={
+  'paw-trails':{main:<><g transform="translate(-23 -2) rotate(-12)">{lock}</g><g transform="translate(30 13) rotate(35) scale(.78)">{key}</g></>,detail:code},
+  paper:{main:keyboard,detail:mug},
+  bubbles:{main:chip,detail:lock},
+  flight:{main:satellite,detail:planet},
+  honey:{main:mug,detail:keyboard},
+  orbit:{main:<g transform="rotate(-19) scale(1.45)">{planet}</g>,detail:satellite},
+};
 
-function Stars({night=false}:{night?:boolean}){
-  return [[78,70,1],[161,117,.6],[273,55,.8],[325,119,.5],[479,37,.6],[537,103,1],[667,64,.6],[745,123,1]].map(([x,y,k],i)=>
-    <g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
-      <path className="art-star" style={{animationDelay:`-${i*.7}s`}} d={sparkle} fill={night?'#fff6bc':'#ffcd63'}/>
-    </g>);
-}
-
-function Paws({top}:{top:boolean}){
-  return <g stroke="#974f5b" fill="#e68886">
-    {Array.from({length:top?12:5},(_,i)=>{
-      const y=70+Math.sin(i*.68)*26+(i%2?17:-17);
-      return <g key={i} transform={`translate(${44+i*62} ${y}) rotate(${80+26*Math.cos(i*.68)})`}>
-        <g className="art-pad" style={{animationDelay:`${i*.42-5}s`}}>
-          <path d="M-12 8Q-3 -12 6 -2C16 9 14 16 5 14Q0 12 -5 14Q-16 17 -12 8Z"/>
-          {[-13,-5,5,13].map(x=><ellipse key={x} cx={x} cy={Math.abs(x)>8?-6:-14} rx="3.5" ry="5"/>)}
-        </g>
-      </g>;
-    })}
-    {!top&&<>
-      <path fill="none" strokeWidth="3" d="M384 111C447 133 452 74 500 101S613 152 618 93S560 106 617 119S699 61 763 93"/>
-      <g className="art-yarn" strokeWidth="3" fill="#ff9e8d">
-        <circle cx="398" cy="78" r="39"/>
-        <path fill="none" d="M375 47Q412 55 430 100M366 57Q404 64 421 109M361 68Q395 73 409 115M372 107Q375 91 388 80M383 113Q386 99 397 91M389 41Q401 46 407 53Q413 48 418 46M407 63L426 52M415 72L432 61M421 82L436 72"/>
-      </g>
-      <path d={sparkle} transform="translate(491 61)" fill="#fff3ce"/>
-    </>}
-  </g>;
-}
-
-function Sketch({top}:{top:boolean}){
-  return <g stroke="#456489">
-    <Stars/>
-    <path className="art-ink" strokeWidth="3" pathLength="1" d={top?
-      'M66 104C123 47 205 109 236 74C291 14 225 25 240 63C270 130 367 48 394 77C425 34 467 67 399 113C326 84 364 46 395 77Q504 132 571 87T728 47':
-      'M57 89Q130 146 189 87C248 29 234 128 273 90S339 77 320 100Q341 83 381 106'}/>
-    {!top&&<g className="art-pencil" strokeWidth="3">
-      <path fill="#ffce69" d="M381 106L390 79L462 25Q469 22 476 34T476 46L405 100Z"/>
-      <path fill="#ffead1" d="M381 106L390 79L405 100Z"/>
-      <path fill="#456489" d="M381 106L385 96L391 103Z"/>
-      <path fill="#f49b9e" d="M451 33L462 25Q469 22 476 34T476 46L465 54Z"/>
-      <path d="M444 39L459 59M398 90L451 50"/>
-    </g>}
-  </g>;
-}
-
-function Bubbles(){
-  return <g stroke="#337e87">
-    {[[60,80,28],[160,56,14],[236,105,33],[310,44,18],[392,83,42],[459,48,15],[504,107,24],[618,74,37],[710,97,20],[756,54,11]].map(([x,y,r],i)=>
-      <g key={x} transform={`translate(${x} ${y})`}>
-        <g className="art-bubble" style={{animationDelay:`-${i*1.3}s`}}>
-          <circle r={r} fill={['#99e3ec','#ffe0dd','#bdbdf8'][i%3]}/>
-          <path d={`M${-r*.7} 0Q${-r*.64} ${-r*.6} 0 ${-r*.7}`} stroke="#fff" strokeWidth={r*.16}/>
-          <circle cx={r*.48} cy={r*.42} r={r*.11} fill="white" stroke="none"/>
-        </g>
-      </g>)}
-    <Stars/>
-  </g>;
-}
-
-function Flight(){
-  return <g stroke="#386495">
-    {[90,303,526,672].map((x,i)=><g key={x} transform={`translate(${x} ${i%2?31:105}) scale(${i%2?.65:1})`}>
-      <path className="art-cloud" fill="white" d="M-41 11C-62 6 -48 -18 -31 -12C-27 -39 11 -37 14 -16C30 -22 32 -13 33 -6Q60 -2 43 11Z"/>
-    </g>)}
-    <path className="art-route" strokeDasharray="7 9" d="M23 57C85 18 151 142 208 86S124 51 196 102Q270 148 378 90"/>
-    <g className="art-plane" strokeWidth="3">
-      <path fill="#fffef4" d="M353 68L467 39L416 122L398 94L378 111L379 85Z"/>
-      <path fill="#91c3f1" d="M379 85L467 39L398 94L378 111Z"/>
-      <path fill="#386495" d="M378 111L390 88L398 94Z"/>
-    </g>
-  </g>;
-}
-
-function Honey(){
-  return <g stroke="#714b35">
-    {[[95,81],[202,54],[299,102],[518,60],[614,106],[717,64]].map(([x,y],i)=>
-      <g key={x} transform={`translate(${x} ${y}) scale(${i%2?.68:1})`}>
-        <g className="art-flower" style={{animationDelay:`-${i}s`}}>
-          {Array.from({length:6},(_,j)=><ellipse key={j} cy="-17" rx="9" ry="13" transform={`rotate(${60*j})`} fill={i%2?'#ffa199':'#fffdf1'}/>)}
-          <circle r="10" fill="#ffa935"/>
-        </g>
-      </g>)}
-    <path strokeDasharray="4 9" d="M124 103Q182 138 238 88T364 84"/>
-    <g className="art-bee" strokeWidth="3">
-      <path fill="#714b35" d="M374 84L357 88L374 93Z"/>
-      <g className="art-wings" fill="#fffef7"><path d="M394 69C332 49 375 2 394 69C382 13 431 31 394 69Z"/></g>
-      <ellipse cx="400" cy="85" rx="32" ry="24" fill="#ffbe32"/>
-      <path strokeWidth="9" d="M384 68Q376 86 388 104M399 66Q392 83 404 105"/>
-      <path d="M417 65L421 55M424 70L435 64M417 92Q422 97 427 91"/>
-      <circle cx="415" cy="80" r="3" fill="#714b35"/>
-    </g>
-  </g>;
-}
-
-function Orbit({top}:{top:boolean}){
-  return <g stroke="#b5d6ff">
-    <Stars night/>
-    {top?<g className="art-comet">
-      <path d="M242 41L404 91M293 45L385 75" strokeWidth="3"/>
-      <path transform="translate(412 94) scale(1.6)" d={sparkle} fill="#ffdf84"/>
-    </g>:<g className="art-planet" strokeWidth="3">
-      <ellipse cx="400" cy="80" rx="80" ry="15" transform="rotate(-18 400 80)" stroke="#ffdc92" strokeWidth="6"/>
-      <circle cx="400" cy="80" r="42" fill="#9494ec"/>
-      <path d="M363 61Q394 66 418 43M388 119Q419 114 441 94"/>
-      <path d="M320 80A80 15 0 0 0 480 80" transform="rotate(-18 400 80)" stroke="#ffdc92" strokeWidth="6"/>
-      <circle className="art-moon" cx="463" cy="101" r="8" fill="#eabaff"/>
-    </g>}
-  </g>;
-}
-
-function Illustration({id,top=false}:{id:ArtId;top?:boolean}){
-  switch(id){
-    case 'paw-trails':return <Paws top={top}/>;
-    case 'paper':return <Sketch top={top}/>;
-    case 'bubbles':return <Bubbles/>;
-    case 'flight':return <Flight/>;
-    case 'honey':return <Honey/>;
-    case 'orbit':return <Orbit top={top}/>;
-  }
-}
-
-export function WallpaperArt({wallpaper,preview=false}:{wallpaper:DesktopWallpaper;preview?:boolean}){
-  const {id,color}=wallpaper;
+export function WallpaperArt({wallpaper:{id,color},preview=false}:{wallpaper:DesktopWallpaper;preview?:boolean}){
+  const {main,detail}=themes[id];
   return <span aria-hidden="true" data-art={id} className={preview?'paper-sample':'desktop-wallpaper'} style={{backgroundColor:color}}>
-    {!preview&&<svg className="art-top" viewBox="0 0 800 160"><Illustration id={id} top/></svg>}
-    <svg className="art-bottom" viewBox={preview?'242 0 316 160':'0 0 800 160'}><Illustration id={id}/></svg>
-  </span>;
+    <svg className="paper-main" viewBox="0 0 524 110" strokeWidth="2.5">
+      {[-1,1].map(side=><g key={side} transform={'translate(262 55) scale('+side+' 1)'} strokeWidth="1.8">
+        {id==='bubbles'||id==='paw-trails'?<>
+          <path d={(id==='bubbles'?'M30':'M60')+' 7H105L119-7H162L180 11H219M68-6H95L112-23H138M97 22H123L135 10H154'}/>
+          <circle cx="219" cy="11" r="4" fill={light}/><circle cx="138" cy="-23" r="3" fill={accent}/><circle cx="154" cy="10" r="3" fill={shade}/>
+        </>:id==='paper'&&side===-1?<path d="M8-27C60-82 113 49 151 9C174-16 120-20 143 6S199 15 229-4"/>:
+          <path strokeDasharray="4 8" d={side===1?'M80 8C145 47 166-47 244-15':'M81-11C140-55 173 53 244 13'}/>}
+        <g transform="translate(74 18) scale(.65)">{star}</g>
+        <g transform={side<0?'translate(198 -19)':'translate(174 25)'}>{star}</g>
+      </g>)}
+      <g transform="translate(262 55)">{main}</g>
+    </svg>
+    {!preview&&<svg className="paper-detail" viewBox="0 0 212 112" strokeWidth="2.4">
+      <g transform="translate(97 55) rotate(-12)">{detail}</g>
+      <g transform="translate(30 40)">{star}</g><g transform="translate(168 68) scale(.76)">{star}</g>
+      <path d="M145 24l5-10m2 16 12-6m-8 14 7-1M28 83l7-1m-2 9 7-4" strokeWidth="2"/>
+    </svg>}
+  </span>
 }

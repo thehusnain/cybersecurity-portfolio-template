@@ -3,7 +3,6 @@ import {useCallback,useRef,useState,type ReactNode} from 'react';
 import {Maximize2,Minus,Minimize2,X} from 'lucide-react';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {DeskTitle} from './DeskApps';
-import {Silk} from './Silk';
 
 function dockItem(app:string){
   return document.querySelector<HTMLElement>('[data-launch="'+app+'"]');
@@ -89,7 +88,6 @@ export function DesktopWindow({app,title,className,children,finish}:{
       </div>}
       <DialogTitle className={journal?'sr-only':'os-title'} onDoubleClick={()=>setMax(!max)}>
         <DeskTitle>{title}</DeskTitle>
-        {!journal&&<Silk/>}
       </DialogTitle>
       <DialogDescription className="sr-only">Husnain’s portfolio application</DialogDescription>
       {children}

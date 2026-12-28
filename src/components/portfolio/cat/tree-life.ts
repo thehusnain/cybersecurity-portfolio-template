@@ -1,23 +1,23 @@
-import {paintLeaf,paintPetal,paintTree} from './tree-art';
+import {paintPetal,paintTree} from './tree-art';
 import {createRobins} from './tree-robins';
 import {branchWidth,forkX,perchX} from './tree-geometry';
 
 type Interaction='watch'|'launch'|'climb'|'perch'|'near'|'clear';
-type Leaf={el:HTMLCanvasElement;x:number;y:number;age:number;phase:number;speed:number};
+type Petal={el:HTMLCanvasElement;x:number;y:number;age:number;phase:number;speed:number};
 const {sin,cos,PI}=Math;
 
 // The cat and tree share one clock. Pausing, unmounting or hiding the
 // desktop can't leave an independent animation or respawn timer running.
 export const treeScenes=new WeakMap<Element,ReturnType<typeof createTreeScene>>();
 
-export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLElement,pair:HTMLElement){
+export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLElement,pair:HTMLElement,treeUrl:string){
   const [trunk,branch]=wood.querySelectorAll('canvas');
   const robins=createRobins(pair);
   const treeArt=new Image();
   let unit=1,forkY=0,h=0;
   let time=0,flex=0,flexSpeed=0,sway=0,swaySpeed=0;
   let previous:Interaction='clear',lastPull=0,nextPetal=3;
-  let litter:Leaf[]=[];
+  let litter:Petal[]=[];
   function shed(count:number){
     for(let i=0;i<count&&litter.length<10;i++){
       const el=document.createElement('canvas');
@@ -25,10 +25,9 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
       const c=el.getContext('2d');
       if(!c)return;
       c.setTransform(2,0,0,2,6,24);
-      if(i===2&&Math.random()<.45)paintLeaf(c,65+Math.random()*26,42+Math.random()*16);
-      else paintPetal(c);
+      paintPetal(c);
       leaves.appendChild(el);
-      litter.push({el,x:-215-Math.random()*38,y:Math.random()*27-14,
+      litter.push({el,x:perchX-102-Math.random()*38,y:Math.random()*27-14,
         phase:Math.random()*PI*2,age:-i*.083,speed:85+Math.random()*55});
     }
   }
@@ -101,17 +100,19 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
   function resize(){
     h=trunk.clientHeight;
     if(!h)return;
-    unit=ledge.getBoundingClientRect().width/branchWidth;
+    const perch=ledge.getBoundingClientRect();
+    unit=perch.width/branchWidth;
     forkY=ledge.offsetTop;
+    robins.measureFlight();
     branch.style.transformOrigin=`calc(100% + ${forkX*unit}px) ${forkY}px`;
     // The perch and both birds become available together, after the first paint.
-    ledge.toggleAttribute('data-ready',paintTree(trunk,branch,ledge,treeArt));
+    ledge.toggleAttribute('data-ready',paintTree(trunk,branch,unit,forkY,treeArt));
   }
   treeArt.onload=resize;
-  treeArt.src='/assets/desktop/mochi/robin-cherry.webp';
+  treeArt.src=treeUrl;
   return {
     update,resize,
-    perched:robins.perched,returning:robins.returning,choose:robins.choose,
+    perched:robins.perched,solo:robins.solo,choose:robins.choose,
     dispose(){treeArt.onload=null;ledge.removeAttribute('data-ready')},
   };
 }

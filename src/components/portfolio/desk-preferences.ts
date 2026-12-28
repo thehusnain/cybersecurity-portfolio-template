@@ -1,14 +1,14 @@
 import {useSyncExternalStore} from 'react';
 
-const changeEvent = 'portfolio:desk-preference';
+export const preferenceChange = 'portfolio:desk-preference';
 const visitValues = new Map<string, string>();
 
 function subscribe(update: () => void) {
   window.addEventListener('storage', update);
-  window.addEventListener(changeEvent, update);
+  window.addEventListener(preferenceChange, update);
   return () => {
     window.removeEventListener('storage', update);
-    window.removeEventListener(changeEvent, update);
+    window.removeEventListener(preferenceChange, update);
   };
 }
 
@@ -30,5 +30,5 @@ export function saveDeskPreference(key: string, value: string) {
   } catch {
     visitValues.set(key, value);
   }
-  window.dispatchEvent(new Event(changeEvent));
+  window.dispatchEvent(new Event(preferenceChange));
 }

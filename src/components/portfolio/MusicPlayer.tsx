@@ -1,7 +1,6 @@
 'use client';
 
-import {useCallback,useEffect,useImperativeHandle,useRef,type Ref,useState,type CSSProperties} from 'react';
-import type {Season} from './seasonal-types';
+import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {InkIcon} from './Drawings';
 import {Play,Pause,SkipBack,SkipForward,ListMusic,ArrowLeft,X} from 'lucide-react';
 import {playMusic} from './music-playback';
@@ -9,13 +8,9 @@ import {musicTracks} from './MusicTracks';
 import {useAnchoredPopover} from './popover-position';
 import './music-player.css';
 
-const seasonFiles:Record<Season,string>={spring:'spring',summer:'summer',autumn:'autmn',winter:'gameofthrones'};
 const clock=(time:number)=>Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
 
-export type MusicControls={selectSeason:(season:Season|null)=>void};
-
-export function MusicPlayer({volume,ref}:{volume:number;ref:Ref<MusicControls>}){
-  const seasonalAudio=useRef<HTMLAudioElement>(null);
+export function MusicPlayer({volume}:{volume:number}){
   const audio=useRef<HTMLAudioElement>(null);
   const [index,setIndex]=useState(0),[playing,setPlaying]=useState(false),[open,setOpen]=useState(false);
   const [elapsed,setElapsed]=useState(0),[duration,setDuration]=useState(0),[error,setError]=useState('');
@@ -25,7 +20,6 @@ export function MusicPlayer({volume,ref}:{volume:number;ref:Ref<MusicControls>})
   const theme={'--track-accent':track.accent,'--track-glow':track.glow,'--track-surface':track.surface} as CSSProperties;
   useEffect(()=>{
     if(audio.current)audio.current.volume=volume;
-    if(seasonalAudio.current)seasonalAudio.current.volume=volume;
   },[volume]);
 
   function play(target=index){
@@ -56,23 +50,7 @@ export function MusicPlayer({volume,ref}:{volume:number;ref:Ref<MusicControls>})
     document.addEventListener('keydown',escape);
     return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
   },[open]);
-  useImperativeHandle(ref,()=>({
-    selectSeason(season){
-      const player=seasonalAudio.current;
-      if(!player)return;
-      if(!season){
-        player.pause();
-        player.removeAttribute('src');
-        player.load();
-        return;
-      }
-      const src='/musics/'+seasonFiles[season]+'.mp3';
-      if(player.getAttribute('src')!==src)player.src=src;
-      void playMusic(player).catch(()=>{/* The theme remains selectable with audio blocked. */});
-    }
-  }));
   return <>
-    <audio ref={seasonalAudio} data-portfolio-music="theme" preload="none" loop/>
     {/* Only seed the first track. The play handler owns subsequent source changes. */}
     <audio ref={audio} data-portfolio-music="record" src={'/musics/'+musicTracks[0].file+'.mp3'} preload="metadata" onPlaying={()=>{setPlaying(true);setError('')}} onPause={()=>setPlaying(false)}
       onEnded={()=>play(index+1)} onError={()=>{setPlaying(false);setError('This track could not load. Try another track.')}}

@@ -1,4 +1,4 @@
-// Source for public/assets/desktop/mochi/robin-cherry.webp. Bundle this entry with
+// Render the climbing tree or a single flower with ?blossom. Bundle with
 // esbuild --bundle --loader:.webp=dataurl and run the bundle in an empty HTML
 // body. Click the render to export it. No Three renderer runs on the desktop.
 import * as THREE from 'three';
@@ -10,11 +10,14 @@ const random=()=>THREE.MathUtils.seededRandom();
 const between=(a,b)=>a+(b-a)*random();
 const color=hex=>new THREE.Color(hex);
 const scene=new THREE.Scene();
-const width=820, crown=410, depth=310;
-const camera=new THREE.OrthographicCamera(-width/2,width/2,crown,-depth,1,1500);
+const flower=new URLSearchParams(location.search).has('blossom');
+const crown=410,width=820,depth=310;
+const camera=flower
+  ?new THREE.OrthographicCamera(-36,36,36,-36,1,1500)
+  :new THREE.OrthographicCamera(-width/2,width/2,crown,-depth,1,1500);
 camera.position.z=700;
 const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
-renderer.setSize(width*2,(crown+depth)*2);
+renderer.setSize(flower?216:width*2,flower?216:(crown+depth)*2);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 
@@ -22,7 +25,7 @@ const sun=new THREE.DirectionalLight(0xffebe9,2.2);
 sun.target.position.set(0,-135,0);
 sun.position.copy(sun.target.position).add(new V(-430,540,420));
 sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-380,right:380,bottom:-470,top:470,near:120,far:1550});
+Object.assign(sun.shadow.camera,{left:-410,right:410,bottom:-470,top:470,near:120,far:1550});
 sun.shadow.mapSize.set(2048,4096);
 sun.shadow.bias=-.00006;
 sun.shadow.normalBias=.27;
@@ -74,18 +77,18 @@ function leaf(p,angle,size){
   });
   stem(p,p.clone().addScaledVector(axis,size*.56),.28,.085,color('#b4b953'));
 }
-function blossom(p,dir,r){
+function blossom(p,dir,r,tint){
   const u=new V(-dir.y,dir.x,0).normalize(),v=new V().crossVectors(dir,u);
-  const rose=color('#ee5489').lerp(color('#fffafa'),between(.06,.99));
+  const rose=tint??color('#ee5489').lerp(color('#fffafa'),between(.06,.99));
   const heart=color('#bf1647'), pollen=color('#ffb437');
   const tilt=between(.14,.49);
   for(let i=0;i<5;i++){
     const a=2*PI*i/5+between(-.07,.07);
     const length=r*between(.89,1.08);
     const roll=between(-.11,.08);
-    grid(4,4,(t,f)=>{
+    grid(flower?22:4,flower?20:4,(t,f)=>{
       const w=2*f-1;
-      const span=.453*sin(t*PI*.83)**.72*w;
+      const span=(flower?.51:.453)*sin(t*PI*.83)**.72*w;
       const notch=Math.exp(-w*w*38)*.127;
       const h=t-(.16*w*w+notch)*t*t*t;
       const q=p.clone().addScaledVector(u,length*(cos(a)*h-sin(a)*span))
@@ -99,10 +102,11 @@ function blossom(p,dir,r){
     stone(p.clone().addScaledVector(dir,r*.30),new V(.16,.16,.16).multiplyScalar(r),pollen);
     return;
   }
-  for(let i=0;i<7;i++){
+  for(let i=0;i<(flower?17:7);i++){
     const angle=i*2.4;
+    const reach=flower?between(.14,.35):.285;
     const end=p.clone().addScaledVector(dir,r*between(.33,.54))
-      .addScaledVector(u,.285*r*cos(angle)).addScaledVector(v,.285*r*sin(angle));
+      .addScaledVector(u,reach*r*cos(angle)).addScaledVector(v,reach*r*sin(angle));
     stem(p,end,r*.021,r*.012,color('#ffe7ba'));
     stone(end,new V(.061,.064,.061).multiplyScalar(r),pollen);
   }
@@ -171,26 +175,30 @@ function limb(controls,material,scale){
   scene.add(mesh);
 }
 
-// Working in image coordinates lets the climbing rail and the succession of
-// forks share landmarks with the rig. The lower stem only occupies the last
-// quarter. Each leader has its own profile, depth and growth direction.
 function tree(bark){
-  const fork=(z,pts)=>limb(pts.map(([x,y,r],i)=>[x,crown-y,z+3*sin(i*1.67),r]),bark,118);
+  // Fan out the crown as the limbs rise. Move branch centres and the spurs
+  // anchored to them together, keeping the bark, petals and lower perch intact.
+  const spread=(x,y)=>{
+    if(y>=340&&x<-110)return x-68*THREE.MathUtils.smoothstep(-x,110,197);
+    return x<0?x*(1+.23*THREE.MathUtils.smoothstep(350-y,0,110)):x;
+  };
+  const level=y=>crown-y-31*THREE.MathUtils.smoothstep(170-y,0,78);
+  const fork=(z,pts)=>limb(pts.map(([x,y,r],i)=>[spread(x,y),level(y),z+3*sin(i*1.67),r]),bark,118);
   fork(0,[[-32,777,34],[-32,707,30],[-34,653,28],[-26,613,27],[-13,573,26],
-    [-11,541,24],[-17,497,22],[-34,450,20],[-54,419,17],[-55,380,13],
+    [-11,541,24],[-17,497,22],[-36,450,21],[-51,419,18],[-53,380,14],
     [-39,345,9],[-16,293,7],[-20,261,5],[5,211,4],[3,169,2],[-11,119,.4]]);
-  fork(10,[[-18,531,8],[-31,487,7],[-34,452,5],[-53,425,3],[-62,404,.3]]);
+  fork(10,[[-18,531,8],[-31,487,7],[-38,452,5],[-52,425,3],[-56,404,.3]]);
   // The middle of this arm stays bare for the robins and Mochi.
-  fork(4,[[-22,476,15],[-43,447,16],[-75,435,14],[-103,421,13],[-151,419,10],
+  fork(4,[[-23,473,14],[-45,448,17],[-73,430,14],[-103,421,12],[-151,419,10],
     [-196,416,7],[-222,406,4],[-254,389,2],[-290,375,.2]]);
   fork(7,[[-143,416,4],[-207,422,3],[-244,437,1.8],[-281,433,.25]]);
   fork(-3,[[-209,412,4],[-232,393,3],[-238,359,1.8],[-255,344,.3]]);
-  fork(3,[[-58,429,7],[-75,399,5],[-85,383,3],[-86,349,2],[-107,323,.35]]);
-  fork(-3,[[-50,391,10],[-87,349,8.7],[-137,313,7.2],[-167,279,5],
+  fork(8,[[-52,407,5],[-62,388,3.6],[-79,376,2.8],[-104,370,1.8],[-110,356,.35]]);
+  fork(-3,[[-51,383,10],[-86,347,8.7],[-137,313,7.2],[-167,279,5],
     [-219,256,3.7],[-259,263,2],[-284,246,.3]]);
   fork(-6,[[-136,313,5],[-180,308,4],[-216,288,2.5],[-259,302,1.6],[-287,294,.2]]);
   fork(-4,[[-218,258,3],[-239,223,1.7],[-272,204,.3]]);
-  fork(7,[[-54,399,10],[-49,344,9],[-68,296,8],[-86,267,7],[-131,222,5],
+  fork(7,[[-51,395,10],[-49,344,9],[-68,296,8],[-86,267,7],[-131,222,5],
     [-172,213,3.5],[-209,181,2],[-247,174,.3]]);
   fork(6,[[-128,226,5],[-130,190,4],[-148,162,2],[-156,119,.3]]);
   fork(-10,[[-48,347,7],[-5,319,7],[7,271,5],[37,222,3],[72,207,.3]]);
@@ -208,7 +216,9 @@ function tree(bark){
   fork(3,[[55,456,6],[117,471,4],[150,494,2],[197,491,.3]]);
   fork(2,[[5,360,5],[17,279,4],[55,250,2],[89,194,.3]]);
   fork(-4,[[-15,289,6],[-69,251,5],[-90,208,3],[-128,180,2],[-138,129,.3]]);
-  fork(-2,[[-64,345,5],[-127,308,4],[-160,258,3],[-166,211,1.6],[-198,155,.2]]);
+  // Start inside the rising leader so this fork has a continuous collar.
+  fork(5,[[-55,372,7.8],[-79,349,6],[-98,326,5],[-127,308,4],
+    [-160,258,3],[-166,211,1.6],[-198,155,.2]]);
 
   // Fine branching occurs beyond the heavy limbs. The flowers grow on
   // short spurs along the wood, leaving the ends as slender budding twigs.
@@ -245,7 +255,7 @@ function tree(bark){
     [-62,246,.84,41,1],[-32,274,1.36,22,.91],[-56,361,.41,30,.71],
     [-38,344,1.59,38,.8],[-15,292,.43,35,.8],[-209,180,2.44,32,.56],
     [-160,194,2.42,41,.92],[-134,181,1.7,33,.88],[-141,153,1.11,34,.84],
-    [-105,160,1.72,39,.66],[-95,168,.77,32,.94],[-118,202,2.51,32,.92],
+    [-105,160,1.72,39,.66],[-95,168,.77,32,.94],[-127,198,2.51,32,.92],
     [-75,183,2.19,28,.95],[-67,170,1.26,42,1],[-61,144,1.92,42,.78],
     [-67,113,1.38,32,.47],[-31,125,1.11,36,.93],[-24,87,2.41,20,.6],
     [-45,219,1.78,34,1],[-14,239,.9,38,.89],[2,180,1.3,44,.84],
@@ -257,14 +267,61 @@ function tree(bark){
     [24,270,1.2,39,.97],[35,170,1.09,31,.9],[55,131,1.19,27,.55],
     [-32,384,1.09,28,.7],[9,367,.84,35,.88],[3,311,1.06,32,.76],
     [17,497,.29,24,.39],[-15,509,2.82,28,.32],[-34,459,2.81,28,.4]
-  ])twig(new V(x,crown-y,between(-12,15)),a,l,2,f);
+  ])twig(new V(spread(x,y),level(y),between(-12,15)),a,l,2,f);
   // A few larger, front-facing sprays give the blossom its five-petal
   // silhouette at desktop resolution.
   for(const [x,y] of [[-47,264],[-134,243],[-182,268],[-106,159],[-50,184],
     [-153,205],[-89,305],[-106,325],[-206,287],[-211,408],[-28,329],[-67,135],
     [0,148],[40,182],[79,281],[145,308],[110,448],[189,406]]){
-    spray(new V(x,crown-y,23),between(1,3),.78,5);
+    spray(new V(spread(x,y),level(y),23),between(1,3),.78,5);
   }
+  // Secondary limbs emerging from the two main forks. Leave windows
+  // between the sprays so the silhouette still reads at desktop size.
+  fork(-6,[[-171,213,3.6],[-187,183,3],[-195,149,2.1],[-220,130,1.4],[-226,104,.35]]);
+  fork(2,[[-106,283,4.8],[-132,254,4],[-163,226,2.8],[-171,176,1.5],[-182,131,.3]]);
+  fork(0,[[-219,256,3.4],[-243,244,2.6],[-259,215,1.7],[-285,202,.3]]);
+  fork(3,[[-135,312,5.2],[-175,296,3.7],[-204,268,2.9],[-231,271,1.5],[-258,284,.2]]);
+  fork(-3,[[-96,173,3.2],[-119,148,2.5],[-159,136,1.8],[-177,104,.35]]);
+  for(const [x,y,a,l] of [
+    [-196,151,2.37,34],[-218,132,2.43,24],[-171,177,1.75,34],
+    [-191,192,2.55,33],[-156,224,2.95,31],[-165,140,1.72,25],
+    [-240,243,2.53,32],[-263,217,1.85,36],[-285,202,2.77,18],
+    [-215,268,2.36,27],[-229,273,3.11,32],[-176,296,2.16,28],
+    [-135,253,2.18,27],[-113,153,1.41,35],[-135,143,2.48,28],
+    [-147,165,1.81,44],[-67,155,2.91,27],[-6,218,1.76,26],
+  ])twig(new V(spread(x,y),level(y),between(-10,12)),a,l,2,.94);
+  for(const [x,y] of [[-253,247],[-181,208],[-199,163],[-131,129],[-102,188],[-171,274],[-210,268]]){
+    spray(new V(spread(x,y),level(y),26),between(1,3),.83,5);
+  }
+
+  // Support the small sprays in the gaps that open up between the leaders.
+  fork(6,[[-48,265,3.1],[-62,253,2.7],[-62,246,2.1],[-54,232,.6]]);
+  fork(7,[[-86,267,2.9],[-94,249,1.9],[-90,234,1.3],[-86,215,.3]]);
+  fork(2,[[-112,242,3.5],[-113,224,2.3],[-125,201,1.6],[-127,195,.3]]);
+  fork(4,[[-230,177,2.1],[-220,169,1.4],[-207,156,.4]]);
+  for(const [x,y,a] of [[-60,251,2.13],[-107,224,1.41],[-230,177,2.18],[-254,264,2.74],[-135,185,2.12]]){
+    twig(new V(spread(x,y),level(y),15),a,20,1,.85);
+  }
+  // Short flowering spurs frame the fork without covering the landing area.
+  const spur=(x,y)=>new V(x,crown-y,18);
+  twig(spur(-78,376),2.02,19,1,.83);
+  twig(spur(-102,370),2.7,17,1,.8);
+  spray(spur(-82,375),.94,.77,5);
+  spray(spur(-110,367),2.42,.58,4);
+  twig(spur(-276,408),1.34,17,1,.72);
+  spray(spur(-278,401),1.48,.64,4);
+  twig(spur(-84,434),3.76,15,1,.64);
+  spray(spur(-91,436),4.2,.52,3);
+  stem(spur(-60,390),spur(-83,377),2.8,2.1,color('#49272b'));
+  stem(spur(-83,377),spur(-115,368),2.1,.8,color('#4d2829'));
+  twig(spur(-94,374),1.74,19,1,.93);
+  spray(spur(-99,369),1.75,.74,6);
+  spray(spur(-72,365),.86,.66,5);
+  twig(spur(-217,302),3.97,15,1,.62);
+  spray(spur(-222,307),4.05,.66,4);
+}
+
+function addBlossoms(){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
@@ -282,14 +339,17 @@ new THREE.TextureLoader().load(oak,map=>{
   bump.colorSpace=THREE.NoColorSpace;
   bump.needsUpdate=true;
   THREE.MathUtils.seededRandom(49111);
-  tree(new THREE.MeshStandardMaterial({map,bumpMap:bump,bumpScale:5.1,roughness:1,
+  if(flower){
+    blossom(new V(),new V(.12,.24,1).normalize(),32,color('#fa86a6'));
+  }else tree(new THREE.MeshStandardMaterial({map,bumpMap:bump,bumpScale:5.1,roughness:1,
     vertexColors:true,color:0x956862,side:THREE.DoubleSide}));
+  addBlossoms();
   renderer.render(scene,camera);
   const canvas=renderer.domElement;
   document.body.append(canvas);
   canvas.onclick=()=>{
     const a=document.createElement('a');
-    a.download='robin-cherry.webp';
+    a.download=flower?'cherry-blossom.webp':'robin-cherry-linked.webp';
     a.href=canvas.toDataURL('image/webp',.89);
     a.click();
   };

@@ -6,7 +6,7 @@ import {Milk} from 'lucide-react';
  * Hand-drawn ceramic cat meal & milk bowl sitting on the desktop floor.
  * Clicking "Add milk" fills the bowl and immediately calls Mochi over to lap it up.
  */
-export function CatBowl({hidden}:{hidden?:boolean}){
+export function CatBowl(){
   const [{level:milkLevel,drinking,ripple},setProgress]=useState({level:0,drinking:false,ripple:0});
 
   useEffect(()=>{
@@ -23,11 +23,9 @@ export function CatBowl({hidden}:{hidden?:boolean}){
     window.dispatchEvent(new Event('portfolio:cat-milk'));
   }
 
-  if(hidden)return null;
-
   const hasMilk=milkLevel>0.03;
 
-  return <div className="cat-station" data-cat-bowl="true" data-no-spider="">
+  return <div className="cat-station" data-cat-bowl="true">
     <button
       type="button"
       className="cat-bowl-action"

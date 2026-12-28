@@ -27,7 +27,6 @@ export function useDesktopSounds(volume:number){
   const click=useRef<Howl|null>(null);
   const keyboard=useRef<Howl|null>(null);
   const greeting=useRef<Howl|null>(null);
-  const spider=useRef<Howl|null>(null);
   const pageTurn=useRef<Howl|null>(null);
   const messageSent=useRef<Howl|null>(null);
   const previous=useRef<Partial<Record<KeyFamily,number>>>({});
@@ -37,25 +36,21 @@ export function useDesktopSounds(volume:number){
     const button=new Howl({src:['/sounds/click.wav']});
     const board=new Howl({src:['/sounds/key-bank.wav'],sprite:sprites});
     const phrase=new Howl({src:['/sounds/keyboard-phrase.wav']});
-    const scuttle=new Howl({src:['/sounds/spider-pounce.wav']});
     const paper=new Howl({src:['/sounds/page-flip-new.wav']});
     const sent=new Howl({src:['/sounds/message-send.mp3']});
-    spider.current=scuttle;
     click.current=button;
     keyboard.current=board;
     greeting.current=phrase;
     pageTurn.current=paper;
     messageSent.current=sent;
     return ()=>{
-      button.unload();board.unload();phrase.unload();scuttle.unload();paper.unload();sent.unload();
-      spider.current=null;
+      button.unload();board.unload();phrase.unload();paper.unload();sent.unload();
       click.current=null;keyboard.current=null;greeting.current=null;
       pageTurn.current=null;messageSent.current=null;
     };
   },[]);
 
   useEffect(()=>{
-    spider.current?.volume(volume*.5);
     click.current?.volume(volume*.82);
     keyboard.current?.volume(volume*.48);
     greeting.current?.volume(volume*.42);
@@ -70,11 +65,6 @@ export function useDesktopSounds(volume:number){
     if(!phrase||phrase.volume()===0)return;
     const id=playSound(phrase);
     return ()=>{phrase.stop(id)};
-  },[]);
-
-  const playPounce=useCallback(()=>{
-    const scuttle=spider.current;
-    if(scuttle&&scuttle.volume()>0)playSound(scuttle);
   },[]);
 
   const strike=useCallback((family:KeyFamily)=>{
@@ -127,5 +117,5 @@ export function useDesktopSounds(volume:number){
   function onKeyDownCapture(event:KeyboardEvent){
     if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing&&event.target instanceof HTMLTextAreaElement&&event.target.matches('[data-enter-sends]:read-write'))strike('enter');
   }
-  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playPounce,playMessageSent};
+  return {onClickCapture,onInputCapture,onKeyDownCapture,startGreeting,playMessageSent};
 }

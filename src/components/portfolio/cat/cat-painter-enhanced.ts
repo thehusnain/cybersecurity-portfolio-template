@@ -12,11 +12,7 @@ import {
 } from './cat-gait-enhanced';
 import type {CatMood} from './cat-types';
 
-/**
- * Full articulated pose vector passed to the enhanced Mochi grey tabby painter.
- * Preserves the exact beloved grey tabby appearance from `cat-painter.ts` while
- * supporting all requested emotions, gaits, and expressive poses.
- */
+/** Pose shared by the gait solver and the tabby painter. */
 export type EnhancedCatPose={
   time:number;
   stride:number;
@@ -34,11 +30,15 @@ export type EnhancedCatPose={
   run:number;
   climb:number;
   barkSlope?:number;
+  descending?:boolean;
+  peer?:number;
+  dive?:boolean;
+  bound?:number;
   watchBird?:number;
   catchLean?:number;
   caughtBird?:HTMLCanvasElement;
   jaw?:number;
-  biteProgress?:number;
+  meal?:{draw:number;tilt:number;blood:number;drop:number};
   lipLick?:number;
   hang:number;
   pullUp:number;
@@ -64,10 +64,12 @@ export type EnhancedCatPose={
   lick:number;
   milkDepth:number;
   blink:number;
+  attentive:boolean;
   wave:number;
   dizzy:number;
 
   // Secondary physics
+  tailDrape?:number;
   tailLift:number;
   tailFlick:number;
   earAlert:number;
@@ -87,6 +89,10 @@ const {cos,sin}=Math;
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 type Paint=string|CanvasGradient;
+
+// Retain the nine immutable fur textures across visits to Settings. Never
+// retain a painter or its live canvas when the companion is switched off.
+const textures=new Map<string,HTMLCanvasElement>();
 
 export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   canvas.width=600;
@@ -120,7 +126,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   const stripe='#303445';
 
   // Pre-rendered fine guard-hair coat patches (fixed seed = no flicker).
-  function coat(draw:()=>void,rx:number,ry:number,feather=false){
+  function bakeCoat(draw:()=>void,rx:number,ry:number,feather:boolean){
     const layer=document.createElement('canvas');
     layer.width=layer.height=240;
     c=layer.getContext('2d')!;
@@ -154,6 +160,11 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       c.fillRect(-2,-2,4,4);
     }
     c=surface;
+    return layer;
+  }
+  function coat(name:string,draw:()=>void,rx:number,ry:number,feather=false){
+    const layer=textures.get(name)??bakeCoat(draw,rx,ry,feather);
+    textures.set(name,layer);
     return (x:number,y:number,w:number,h:number,rotation=0)=>{
       c.save();
       c.translate(x,y);
@@ -165,7 +176,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   }
 
   function headCoat(turned:boolean){
-    return coat(()=>{
+    return coat(turned?'profile':'face',()=>{
       oval(0,0,34,30,shade(-6,-13,47,'#c8cbd2','#888e9f','#3b4155'));
       oval(0,9,36,21,shade(0,5,38,'#f7f6f1','#aab0bd','#656c7d'));
       for(const side of [-1,1]){
@@ -189,7 +200,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
 
   const head=headCoat(false);
   const turnedHead=headCoat(true);
-  const body=coat(()=>{
+  const body=coat('body',()=>{
     oval(0,0,38,30,shade(-12,-18,55,'#a1a8b6','#6b748b','#2e3445'));
     c.beginPath();
     c.ellipse(0,0,38,30,0,0,tau);
@@ -200,25 +211,25 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     }
     oval(12,20,17,8,'#c3c8d0');
   },38,30);
-  const bib=coat(()=>oval(0,0,24,30,shade(-8,-13,46,'#fffdf5',cream,'#a3a6b2')),24,30);
-  const ear=coat(()=>{
+  const bib=coat('bib',()=>oval(0,0,24,30,shade(-8,-13,46,'#fffdf5',cream,'#a3a6b2')),24,30);
+  const ear=coat('ear',()=>{
     shape('M-14 14 Q-18 -7 -12 -19 Q-8 -24 14 6 L14 15Z',shade(-8,-7,28,'#abaeb4',silver,'#343649'));
     shape('M-10 10 Q-13 -2 -10 -14 Q-5 -14 8 8Z',shade(-6,-6,17,'#ffc3ad','#d77d6a','#8d433c'));
     for(let i=0;i<7;i++)stroke(`M-12 ${i} l${4+i} ${3+i}`,0.85,'#f6ede8');
   },16,21);
-  const flank=coat(()=>{
+  const flank=coat('flank',()=>{
     oval(0,0,32,32,shade(-8,-13,46,'#adbbcb','#798396','#444d62'));
     shape('M-32 -11Q-14 -3 0 -6Q-10 1 -32 -3M-30 1Q-19 7 -7 6Q-14 13 -28 8',stripe);
   },32,32,true);
-  const legFur=coat(()=>{
+  const legFur=coat('legFur',()=>{
     oval(0,0,15,30,shade(3,-16,46,'#9ba5b9','#838ba0','#4d566a'));
     shape('M-15 -8Q-4 -2 8 -4Q0 0 -14 -2M-14 2Q-8 5 4 5Q-5 9 -12 7','#353e548f');
   },15,30,true);
-  const haunch=coat(()=>{
+  const haunch=coat('haunch',()=>{
     oval(0,0,23,23,shade(-5,-11,35,'#bbc0cb','#777f91','#363c4b'));
     shape('M-23 -3Q-17 0 -5 -3Q-12 -7 -21 -8M-22 3Q-17 8 -8 7L-20 10Z',stripe);
   },23,23);
-  const belly=coat(()=>{
+  const belly=coat('belly',()=>{
     oval(0,0,24,33,shade(-6,-5,38,'#c9cfd7','#838ba1','#404b62'));
     oval(0,3,16,27,shade(-4,-1,28,'#fffef8','#f5f2ea','#c9c6c3'));
     for(const side of [-1,1]){
@@ -230,11 +241,11 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   },25,34);
 
   function eyes(side:number,p:EnhancedCatPose,turn:number,travel:number){
-    const happySquint=Math.max(p.pet*0.92,p.purr*0.55,p.drink*0.94,p.groom*0.93);
+    const happySquint=Math.max(p.drink*0.94,p.groom*0.93);
     const sleepy=Math.max(p.sleep,p.lieDown*0.35,p.yawn*0.75);
-    const shut=Math.max(p.blink,sleepy,happySquint);
-    const annoyed=Math.max(p.dizzy,p.mood==='annoyed'?0.65:0,p.swipe*0.6);
-    const alert=Math.max(p.pounce,p.fall,p.mood==='playful'?0.45:0,p.mood==='startled'?0.7:0);
+    const shut=p.attentive?p.blink:Math.max(p.blink,sleepy,happySquint);
+    const annoyed=p.attentive?0:Math.max(p.mood==='annoyed'?0.65:0,p.swipe*0.6);
+    const alert=Math.max(p.pounce,p.fall,p.dizzy*.8,p.pet*.35,p.mood==='playful'?0.45:0,p.mood==='startled'?0.7:0);
 
     c.save();
     c.translate(14*side,-1);
@@ -242,12 +253,24 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const sx=1-Math.max(0,side*turn)*(0.43-0.19*travel);
     c.scale(sx*0.93,0.87);
 
-    if(shut>0.88){
-      // Curved happy eye for petting/purr vs calm sleeping line.
-      if(happySquint>0.7)stroke('M-9 2 Q0 -5 9 2',2.2,'#242432');
+    // Move the lids across the iris. The pupils and catchlights stay round.
+    const soft=p.pet>.02||happySquint>.7;
+    const seam=soft?-2.8:2.8;
+    const upper=mix(-13.5,seam,shut);
+    const lower=mix(12.5,seam,shut);
+    if(shut>.9){
+      // Curved eye for grooming and a relaxed arc for sleep.
+      if(soft)stroke('M-9 2 Q0 -5 9 2',2.2,'#242432');
       else stroke('M-9 0 Q0 5 9 -1',2.1,'#242432');
     }else{
-      c.scale(1,Math.max(0.12,1-shut));
+      if(shut>.01){
+        c.save();
+        c.beginPath();
+        c.moveTo(-9.5,0);
+        c.bezierCurveTo(-8,upper,8,upper,9.5,0);
+        c.bezierCurveTo(8,lower,-8,lower,-9.5,0);
+        c.clip();
+      }
       oval(0,-0.6,9,9.2,'#38384a');
       oval(0,0,8.8,8.7,'#1d1c1b');
       oval(0,0.5,7.8,7.8,shade(0,6,12,'#fcdf8d','#90b99a','#425d48'));
@@ -256,21 +279,18 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       const pupilW=clamp(4.8+alert*1.4-annoyed*1.3,2.8,6.5);
       const pupilH=clamp(6.5+alert*0.5,5.0,7.2);
       const dx=mix(p.gazeX*2.1,1.65,travel*0.76);
-      const dy=mix(p.gazeY*1.85,-0.35-1.5*p.climb,travel*0.76);
+      const dy=mix(p.gazeY*1.85,-0.35+(p.descending?1.5:-1.5)*p.climb,travel*0.76);
       oval(dx,dy,pupilW,pupilH,'#12171c');
       oval(-2.7,-3.5,2.25,2.35,'#fffffa');
       oval(3,2,1.05,1.05,'#ffffffc7');
-
-      // Subtle angry upper lid angle when annoyed/dizzy.
-      if(annoyed>0.12){
-        c.fillStyle='#5c6477';
+      if(shut>.01){
+        c.restore();
         c.beginPath();
-        c.moveTo(-10,-10);
-        c.lineTo(10,-10);
-        c.lineTo(10,-2+side*annoyed*4.2);
-        c.lineTo(-10,-2-side*annoyed*4.2);
-        c.closePath();
-        c.fill();
+        c.moveTo(-9.5,0);
+        c.bezierCurveTo(-8,upper,8,upper,9.5,0);
+        c.lineWidth=1.1+shut;
+        c.strokeStyle='#272531';
+        c.stroke();
       }
     }
     c.restore();
@@ -342,19 +362,16 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       // Pip's folded back sits just under the muzzle. Use the same head
       // transform as the whiskers so the grip follows breathing and gaze.
       c.save();
-      const progress=p.biteProgress??0;
+      const progress=p.meal?.draw??0;
       c.translate(0,15+5*jaw);
       // Keep the top of the grip inside the jaws. As Mochi draws Pip
       // in, the tail turns down and passes through that same point.
       c.clip(new Path2D('M-62 5 Q-20 5 -8 -1 Q0 -6 8 -1 Q20 5 62 5 V90 H-62Z'));
       c.scale(-1.23,1.09);
       c.translate(-12*progress,-54*progress);
-      c.rotate(.05*sin(p.time*4)+.6*progress);
+      c.rotate(.05*sin(p.time*4)+.6*progress-(p.meal?.tilt??0)*.6);
       c.drawImage(p.caughtBird,-72,-31,128,128);
       c.restore();
-      // A small spot at the bite, tucked under the near fang.
-      oval(5,20+3*jaw,1.75,2.4,'#9b2330',.22);
-      oval(4,24+3*jaw,1,1.4,'#aa3035');
     }
     if(jaw>.05){
       for(const side of [-1,1]){
@@ -367,6 +384,24 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     }
     stroke('M0 12V15Q-3 19 -7 16M0 15Q3 19 7 16',1.18,'#714332');
     shape('M-5 9 Q0 7 5 9 Q4 12 0 13.5 Q-4 12 -5 9',shade(-1,8,6,'#ffb49e','#aa5147','#562b22'));
+
+    // This layer appears only after a bite. Place it in front of the
+    // lighter cheek fur so the small mark is visible at desktop scale.
+    if(p.meal?.blood){
+      c.save();
+      c.globalAlpha=p.meal.blood;
+      c.translate(7,18+3*jaw);
+      shape('M-6 -2 Q-1 0 6 -3 Q9 2 4 5 L2 10 Q-2 12 -2 6Z','#9d1832');
+      oval(2,5,2.7,3.8,'#d32339');
+      const drop=p.meal.drop;
+      if(drop>0){
+        c.globalAlpha*=Math.min(1,drop*6,(1-drop)*5);
+        c.translate(2+3*drop,8+44*drop*drop);
+        shape('M0 -7 C-2 -3 -5 0 -4 3 Q0 9 4 3 C5 0 2 -3 0 -7Z','#b51d34');
+        oval(-1,1,1.1,1.6,'#ff8b86');
+      }
+      c.restore();
+    }
 
     // The tip curls back under the muzzle between licks.
     const extension=Math.max(p.lick*Math.max(p.drink,p.groom),p.lipLick??0);
@@ -424,6 +459,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const motion=Math.max(p.walk,p.trot,p.run,p.air,p.climb,p.hang,p.stance,p.stretch,p.pounce,p.drink);
     const points:{x:number;y:number;nx:number;ny:number;r:number}[]=[];
     const phase=p.stride*tau;
+    const drape=p.tailDrape??0;
     const moodSpeed=2.15+p.tailFlick*6.5;
     const moodAmp=0.54+p.tailFlick*0.65;
 
@@ -439,12 +475,20 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       if(p.mood==='annoyed'||p.dizzy>0.5)travel=mix(travel,annoyed,0.65);
       const bend=mix(travel,0.06+0.42*sin(5*k-0.7)+0.41*k*sin(lag),p.climb);
       const drift=mix(bend,-0.5+1.8*k*k+0.24*sin(lag)+0.22*p.swing,p.hang);
-      const angle=Math.PI+mix(rest,drift,motion);
+      // The root curves around the haunch, then gravity draws the tail
+      // straight down. Only the free end sways and hooks toward the paws.
+      let angle=Math.PI+mix(rest,drift,motion);
+      if(drape){
+        const root=1.23*Math.exp(-9*k);
+        const sway=.32*k*sin(p.time*1.65-2.3*k);
+        const hook=(1.18+.22*sin(p.time*2.15))*k**5;
+        angle=mix(angle,Math.PI/2+root+sway-hook,drape);
+      }
       const r=7.8-3.6*k;
       if(i){
         const length=2.74-0.44*p.climb-0.57*p.hang;
         x+=length*cos(angle);
-        y=Math.min(-r,y+length*sin(angle));
+        y=Math.min(-r+70*drape,y+length*sin(angle));
       }
       points.push({x,y,nx:-sin(angle),ny:cos(angle),r});
     }
@@ -621,7 +665,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     // Stretch and pounce cross-fade into one another. Keep their combined
     // stance steady through the handoff, even mid-stride.
     const play=Math.min(1,p.stretch+p.pounce);
-    const moveWeight=Math.max(p.walk,p.trot,p.run,Math.min(1,p.air+p.climb),p.stance,p.crouch,play,p.drink,p.hang,p.pullUp);
+    const moveWeight=Math.max(p.walk,p.trot,p.run,Math.min(1,p.air+p.climb+(p.descending?p.stance:0)),p.stance,p.crouch,play,p.drink,p.hang,p.pullUp);
     const phase=p.stride*tau;
     const breath=sin(p.time*(p.sleep>0.5?1.6:2.65))*p.breathAmp;
     const sleep=Math.max(p.sleep,p.lieDown*0.82);
@@ -641,10 +685,13 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       return;
     }
 
-    // Body rotation: climbing tilts nose-up; mid-air righting twists gently to upright.
-    const tilt=p.swing*0.3-p.climb*Math.PI/2+p.reach*0.14+p.twist*0.65;
+    // On descent the cat faces left and tips nose down. Both turns
+    // keep the pads on the right, against the same side of the trunk.
+    const direction=p.descending?-1:1;
+    const tilt=p.swing*0.3-direction*p.climb*Math.PI/2+p.reach*0.14+p.twist*0.65;
+    const incline=p.descending?Math.atan(p.barkSlope??0)*.72:0;
     c.translate(0,-43);
-    c.rotate(tilt);
+    c.rotate(tilt+incline);
     c.translate(0,43);
 
     const hipX=-25-3*sleep;
@@ -714,11 +761,46 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       if(p.pullUp>0.02)pose=blendStride(pose,hangPose(p.pullUp),p.pullUp);
       if(p.stance>0.02)pose=blendStride(pose,enhancedLandingPose(p.stance,p.reach,p.brace),p.stance);
 
-      // After the nose-up rotation, local X is height on the trunk.
+      if(p.peer){
+        // Paws stay planted while the chest lowers and the nose clears the ledge.
+        pose.shoulder+=6*p.peer;
+        pose.chest+=17*p.peer;
+        pose.rump-=2*p.peer;
+        pose.front.fold+=.38*p.peer;
+        pose.farFront.fold+=.3*p.peer;
+      }
+      if(p.bound!==undefined){
+        // Push off, gather the paws under the belly, then extend the front
+        // pair toward the landing before the back paws follow.
+        const t=p.bound,tuck=sin(Math.PI*t);
+        const hind=-39-24*(1-t)+39*tuck;
+        const front=31+26*t-29*tuck;
+        pose.hip=-32+6*tuck;
+        pose.shoulder=32-5*tuck;
+        pose.rump=-44-11*tuck-8*t;
+        pose.chest=-54-6*tuck+12*t;
+        if(p.dive){
+          pose.chest+=10*tuck;
+          pose.rump-=19*tuck+8*t;
+        }
+        for(const foot of [pose.front,pose.farFront,pose.hind,pose.farHind]){
+          const fore=foot===pose.front||foot===pose.farFront;
+          const far=foot===pose.farFront||foot===pose.farHind;
+          foot.x=(fore?front:hind)+(far?6:-3);
+          foot.y=-6-17*tuck-(fore?1-t:t)*13-(far?4:0);
+          if(p.dive){
+            foot.y+=fore?14*tuck:-21*tuck;
+            foot.x+=fore?18*tuck:0;
+          }
+          foot.fold=tuck*(p.dive&&fore?.38:.8);
+          foot.roll=fore?1-t:-t;
+        }
+      }
+      // After rotation, local X is height on the trunk.
       // Fit each paw to its own patch of bark as the spine passes a bend.
       if(p.barkSlope!==undefined){
         for(const foot of [pose.front,pose.farFront,pose.hind,pose.farHind]){
-          foot.y+=clamp(foot.x*p.barkSlope,-9,8)-foot.fold*7;
+          foot.y+=clamp(foot.x*(p.barkSlope-incline),-9,8)-foot.fold*7;
           // A paw darkens the bark under it, fading as it lifts off.
           if(foot.fold<.6){
             c.save();
@@ -749,20 +831,21 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
         c.globalAlpha=1;
       },play);
       bib(shoulder+10,chest-2,11,17,0.25);
-      headX=shoulder+6+7*moveWeight+5*p.climb+p.drink*26;
+      headX=shoulder+13*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
       const upright=chest-25+5*moveWeight+6*p.climb-4*p.walk-5*p.stance+8*p.brace+p.crouch*6+play*2;
       // The tongue extends 24 local units below the head at contact.
-      headY=mix(upright,-p.milkDepth-27+4*p.lick,p.drink);
+      headY=mix(upright+16*(p.peer??0),-p.milkDepth-27+4*p.lick,p.drink);
     }else{
-      // Exact original default seated & curled sleeping geometry from `cat-painter.ts`.
+      // Keep the seated and curled silhouettes stable between strides.
       seatedForeleg(true);
       body(torsoX-2*sleep,torsoY-1.5*sleep,46+3*sleep,21+4*sleep+breath*0.55,Math.atan2(shoulderY-hipY,shoulderX-hipX));
       bib(shoulderX,shoulderY+6-sleep*5,17,22-sleep*8);
+      if(p.tailDrape)tail(p,hipX-10,hipY+5);
       haunch(hipX,hipY+2,20,20,-0.35);
-      curlTail(breath,sleep);
+      if(!p.tailDrape)curlTail(breath,sleep);
       seatedForeleg(false);
       headX=shoulderX+6*(1-sleep)+9*sleep+7*lean;
-      const restingHead=mix(shoulderY-25+p.pet*4-p.yawn*3+9*lean,-29+breath*0.32,sleep);
+      const restingHead=mix(shoulderY-25-p.pet*3.5-p.yawn*3+9*lean,-29+breath*0.32,sleep);
       headY=mix(restingHead,-76+6*p.lick,p.groom);
       headX=mix(headX,18,p.groom);
     }
@@ -774,12 +857,12 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const idleTilt=
       0.08*p.gazeX*(1-moveWeight)+
       0.04*moveWeight*sin(phase)+
-      0.18*p.pet+
+      0.12*p.pet+(p.meal?.tilt??0)+
       0.12*sleep+
-      .96*p.climb-.32*(p.watchBird??0)+
+      direction*.96*p.climb-incline-.32*(p.watchBird??0)+
       0.15*p.dizzy*sin(p.time*19)-
       p.yawn*0.18+play*0.08;
-    const headTilt=mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
+    const headTilt=.55*(p.peer??0)+(p.dive?.25*(1-(p.bound??0)):0)+mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
     c.rotate(headTilt);
     if(sleep<0.6){
       c.save();

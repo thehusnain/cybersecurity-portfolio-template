@@ -1,10 +1,10 @@
 import type {CatSurface} from './cat-types';
 
-// In the tree's local space the right edge is x=0 and the fork is y=0.
-// The 3D tree is centred on this line, with the right half off the desk.
-export const branchWidth=160;
+// In the tree's local space the trunk is x=0 and the fork is y=0.
+// The trunk axis runs through the centre of the original artwork.
+export const branchWidth=228;
 export const forkX=-98;
-export const perchX=-156;
+export const perchX=-190;
 // Keep the lower flowering shoots inside the unscaled band as well. On
 // portrait displays only the bare stem should extend down to the floor.
 export const treeShape={halfWidth:410,crown:410,depth:310,above:94,below:138};
@@ -21,7 +21,7 @@ function trunkEdge(y:number){
   return -(contour[k]+(contour[k+1]-contour[k])*(i-k));
 }
 
-export function trunkGrip(branch:CatSurface,y:number,width:number,height:number,scale:number){
+export function trunkGrip(branch:CatSurface,y:number,height:number,scale:number){
   const unit=(branch.right-branch.left)/branchWidth;
   const depth=Math.max(1,height-branch.top);
   const split=treeShape.below*unit;
@@ -35,7 +35,7 @@ export function trunkGrip(branch:CatSurface,y:number,width:number,height:number,
   // Paws wrap a little way around the lit edge. The slope is measured
   // between the shoulder and hip, so all four feet can follow a bend.
   return {
-    x:width+left-29*scale,
+    x:branch.right+(-perchX-branchWidth/2)*unit+left-29*scale,
     slope:(edge(centre-40*scale)-edge(centre+40*scale))/(80*scale),
   };
 }

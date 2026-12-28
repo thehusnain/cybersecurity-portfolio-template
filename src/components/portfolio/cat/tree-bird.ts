@@ -31,10 +31,13 @@ function spreadWing(c:Context,beat:number,far:boolean){
   c.restore();
 }
 
-type RobinPose={flying:boolean;right:boolean;alert:boolean;hop:number;held:boolean;flutter:number};
-export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,right,alert,hop,held,flutter}:RobinPose){
+type RobinPose={flying:boolean;right:boolean;alert:boolean;hop:number;held:boolean;flutter:number;dip:number};
+export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,right,alert,hop,held,flutter,dip}:RobinPose){
   const beat=t*PI*10;
-  const blink=alert&&!held?0:Math.max(0,cos(t*1.94+1.6))**165;
+  // Hold the lid long enough to read at desktop size, even at 15fps.
+  const beatTime=t%7.4;
+  const close=(at:number)=>Math.min(1,Math.max(0,(.155-Math.abs(beatTime-at))/.085));
+  const blink=flying||held?0:Math.max(close(1.26),close(4.48),close(4.94)*.8);
   // Quick feather movements between long, still looks.
   const flick=Math.max(0,cos(t*2.24))**26;
   const look=alert?Math.tanh(4*sin(t*6.1)):-(Math.max(0,cos(t*2.3))**6);
@@ -78,7 +81,7 @@ export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,righ
       c.restore();
     }
   }else{
-    pivot(265,530,alert?-.12+.07*look:.045*sin(t*3.2)-.12*hop);
+    pivot(265,530,alert?-.12+.07*look:.045*sin(t*3.2)-.12*hop-.66*dip);
   }
   c.save();
   pivot(417,453,(flying||held?-.02:-.63)+.065*sin(t*3.4)-.34*flick-.16*hop);
@@ -97,12 +100,27 @@ export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,righ
   }
   c.save();
   // Small glances towards the cat, with the breast still breathing below.
-  pivot(247,140,flying||held?.27+.17*flutter*sin(beat*.5):alert?-.26+.21*look:-.035+.24*look+.04*sin(t*5));
+  pivot(247,140,flying||held?.27+.17*flutter*sin(beat*.5):alert?-.26+.21*look:-.035+.24*look+.04*sin(t*5)-.48*dip);
   part(head);
-  if(blink>.06){
-    c.fillStyle='#87654c';
-    c.beginPath();c.ellipse(236,105,19,16*blink,0,0,PI*2);c.fill();
-    c.lineWidth=5;c.strokeStyle='#34251d';c.stroke(new Path2D('M219 105 Q235 112 252 103'));
+  if(!flying&&!held){
+    // The source eye is barely two screen pixels wide. Keep its glint
+    // visible until the upper lid travels over it.
+    c.save();
+    c.translate(235,105);
+    c.beginPath();c.ellipse(0,0,24,22,0,0,PI*2);c.clip();
+    c.fillStyle='#d89a60';c.fill();
+    c.beginPath();
+    c.moveTo(-25,0);
+    const lid=-33+39*blink;
+    c.bezierCurveTo(-19,lid,19,lid,25,0);
+    c.bezierCurveTo(19,30-24*blink,-19,30-24*blink,-25,0);
+    c.fillStyle='#211b21';c.fill();
+    c.lineWidth=6;c.strokeStyle='#39231f';c.stroke();
+    if(blink<.66){
+      c.fillStyle='#fff9e4';
+      c.beginPath();c.arc(7,-7,6*(1-blink),0,PI*2);c.fill();
+    }
+    c.restore();
   }
   c.restore();
   c.restore();

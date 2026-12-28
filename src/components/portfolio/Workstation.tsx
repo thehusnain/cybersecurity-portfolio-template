@@ -4,39 +4,15 @@ import Image from 'next/image';
 import {FcLinux} from 'react-icons/fc';
 import {CatReaction,catFolder} from './CatReaction';
 
-export function LinuxLauncher(){
-  return <svg viewBox="0 0 340 308" stroke="#172f44" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true">
-    <ellipse cx="167" cy="262" rx="136" ry="12" fill="#32495f" opacity=".14" stroke="none"/>
-    <g transform="rotate(-7 156 157)">
-      <rect x="39" y="56" width="250" height="184" rx="20" fill="#729cc4"/>
-      <rect x="30" y="47" width="250" height="184" rx="20" fill="#ffe4aa"/>
-      <path fill="#fffcf5" d="M30 88H280V211Q280 231 260 231H50Q30 231 30 211Z"/>
-      <circle cx="52" cy="68" r="7" fill="#ff9274"/><circle cx="76" cy="68" r="7" fill="#ffcd53"/><circle cx="100" cy="68" r="7" fill="#8bdbac"/>
-      <path d="M233 68H259"/>
-      <g strokeWidth="9" stroke="#266b60">
-        <path d="M62 120L85 139L62 158"/>
-        <path className="cursor-dash" d="M105 159H139"/>
-      </g>
-      <path stroke="#6297bc" strokeWidth="7" d="M61 188H138M61 206H101M117 206H161"/>
-      <path stroke="#e39650" strokeWidth="7" d="M154 188H171"/>
-    </g>
-    <g transform="translate(149 81) rotate(5 99 99)" stroke="none">
-      <FcLinux size={198} className="launcher-tux"/>
-    </g>
-    <path fill="#ffdb7e" d="M305 27Q306 46 321 47Q306 50 305 67Q303 49 289 47Q304 44 305 27ZM22 210Q23 224 35 225Q23 227 22 239Q21 226 10 225Q21 223 22 210Z"/>
-    <path d="M33 47L23 37M48 41L45 24M61 39L65 28"/>
-  </svg>;
-}
-
 const about='Husnain Fiaz · BSCS undergraduate · Web security and red teaming';
 const unknown='Command not found. Type help to see available commands.';
-const shortcuts=['help','whoami','projects','ctf','map','play','meow','clear'];
+const shortcuts=['help','whoami','projects','ctf','map','meow','clear'];
 const commands=[...shortcuts,'ls','pwd','uname','cat about.txt','echo','history','neofetch'];
 const meows=['A flawless command. Take a victory lap.','You have my full attention. For now.','You called? I was debugging the mouse.'];
-const help='Explore   whoami  projects  ctf  map  play  meow  neofetch\nShell     ls  pwd  cat about.txt  uname  echo  history  clear\nUse ↑ and ↓ for history, or Tab to finish a command.';
+const help='Explore   whoami  projects  ctf  map  meow  neofetch\nShell     ls  pwd  cat about.txt  uname  echo  history  clear\nUse ↑ and ↓ for history, or Tab to finish a command.';
 type Entry={command:string;output:string;reaction?:'watch'|'repeat'|'dance'};
 
-export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>void}){
+export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map')=>void}){
   const [ready,setReady]=useState(false);
   const [lines,setLines]=useState<Entry[]>([]);
   const [command,setCommand]=useState('');
@@ -73,7 +49,6 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
     if(cmd==='clear'){setShowInfo(false);setLines([]);return}
     if(cmd==='projects'||cmd==='map')return visit(cmd);
     if(cmd==='ctf')return visit('ctfs');
-    if(cmd==='play')return visit('arcade');
     let output:string;
     let reaction:Entry['reaction'];
     switch(cmd){
@@ -85,7 +60,7 @@ export function Terminal({visit}:{visit:(id:'projects'|'ctfs'|'map'|'arcade')=>v
         break;
       case 'help':output=help;break;
       case 'whoami':case 'cat about.txt':output=about;break;
-      case 'ls':output='about.txt   projects/   ctf/   map/   play/';break;
+      case 'ls':output='about.txt   projects/   ctf/   map/';break;
       case 'pwd':output='/home/visitor';break;
       case 'uname':case 'uname -a':output='Linux · Husnain’s portfolio shell (simulation)';break;
       case 'history':output=history.current.map((line,i)=>`${i+1}  ${line}`).join('\n');break;

@@ -8,18 +8,22 @@ import {PawPrint} from 'lucide-react';
 import './splash-entry.css';
 
 export function SplashEntry({children,media}:{children:ReactNode;media:string[]}){
-  const [open,setOpen]=useState(false);
+  const [timedOut,setTimedOut]=useState(false);
   const [ready,setReady]=useState(false);
   const [requested,setRequested]=useState(false);
+  const open=timedOut||(ready&&requested);
   useVisitCount(open);
   const volume=Number(useDeskPreference('hf-volume','0.7'));
   const chime=useRef<HTMLAudioElement|null>(null);
   useEffect(()=>{
     const controller=new AbortController();
+    // A stalled connection must never lock the visitor out of the desktop.
+    const deadline=window.setTimeout(()=>setTimedOut(true),15000);
     void preloadMedia(media,controller.signal).finally(()=>{
+      clearTimeout(deadline);
       if(!controller.signal.aborted)setReady(true);
     });
-    return ()=>controller.abort();
+    return ()=>{clearTimeout(deadline);controller.abort();};
   },[media]);
   function enter(){
     if(requested)return;
@@ -28,17 +32,16 @@ export function SplashEntry({children,media}:{children:ReactNode;media:string[]}
       sound.volume=Math.min(1,volume)*.65;
       void sound.play().catch(()=>{});
     }
-    if(ready)setOpen(true);else setRequested(true);
+    setRequested(true);
   }
-  const entryDelay=requested?(ready?0:1200):10000;
   const entry=useRef<HTMLButtonElement>(null);
   const last=useRef({x:0,y:0,step:0});
   useEffect(()=>{
-    if(open)return;
+    if(open||requested)return;
     entry.current?.focus({preventScroll:true});
-    const timer=window.setTimeout(()=>setOpen(true),entryDelay);
+    const timer=window.setTimeout(()=>setRequested(true),10000);
     return ()=>clearTimeout(timer);
-  },[open,entryDelay]);
+  },[open,requested]);
   useEffect(()=>{
     if(!open)return;
     document.documentElement.dataset.splashComplete='true';

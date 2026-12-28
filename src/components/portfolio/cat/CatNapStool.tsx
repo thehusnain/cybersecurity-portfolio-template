@@ -6,7 +6,7 @@ import {useEffect,useState} from 'react';
  * Slides up from the bottom ONLY when the user clicks "Nap", then hides
  * automatically when Mochi wakes up or hops off.
  */
-export function CatNapStool({hidden}:{hidden?:boolean}){
+export function CatNapStool(){
   const [visible,setVisible]=useState(false);
 
   useEffect(()=>{
@@ -18,14 +18,11 @@ export function CatNapStool({hidden}:{hidden?:boolean}){
     return ()=>window.removeEventListener('portfolio:cat-nap-stool',onToggle);
   },[]);
 
-  if(hidden)return null;
-
   return <div
     className="cat-nap-stool"
     data-cat-nap-stool="true"
     data-visible={visible?'true':'false'}
-    aria-hidden="true"
-    data-no-spider="">
+    aria-hidden="true">
     <svg viewBox="0 0 132 76" fill="none">
       {/* Ground shadow */}
       <ellipse cx="66" cy="70" rx="54" ry="5" fill="#2b241c" opacity="0.18"/>

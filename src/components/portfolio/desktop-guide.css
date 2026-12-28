@@ -1,9 +1,8 @@
-.guide{position:absolute;right:3vw;top:3vh;z-index:84}
 .guide-toggle,.guide header{display:flex;align-items:center;gap:8px}
-.guide-toggle{font-size:16px;padding:6px 10px;border-radius:12px}
-.guide-toggle svg{width:22px;height:22px}
+.guide{position:relative}
+.guide-toggle{border-radius:10px}
 .guide-toggle:hover,.guide-toggle[aria-expanded=true],.guide aside>button:hover{background:#dfebf4}
-.guide aside{position:absolute;top:calc(100% + 6px);right:0;width:min(350px,94vw);background:#fffef8;padding:14px;border:2px solid #182e42;border-radius:14px;box-shadow:3px 4px #182e42;max-height:82dvh;overflow:auto;font-size:16px;line-height:1.35}
+.guide aside{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);color:#182e42;width:min(350px,calc(100vw - 24px));background:#fffef8;padding:14px;border:2px solid #182e42;border-radius:14px;box-shadow:3px 4px #182e42;max-height:calc(100dvh - 115px);overflow:auto;font-size:16px;line-height:1.35}
 .guide header{justify-content:space-between;padding-left:8px;font-size:24px}
 .guide header button{padding:7px}
 .guide aside>button{display:flex;align-items:center;gap:12px;border-radius:8px;width:100%;padding:9px;text-align:left}

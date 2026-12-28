@@ -1,16 +1,20 @@
 'use client';
 
-import {useLayoutEffect,useRef} from 'react';
+import {type CSSProperties,useLayoutEffect,useRef} from 'react';
+import {branchWidth,perchX} from './tree-geometry';
+import cherry from '../../../../public/assets/desktop/mochi/robin-cherry-linked.webp';
 import {createTreeScene,treeScenes} from './tree-life';
 
-export function CatTree(){
+export function CatTree({enabled}:{enabled:boolean}){
   const wood=useRef<HTMLDivElement>(null);
   const branch=useRef<HTMLSpanElement>(null);
   const pair=useRef<HTMLDivElement>(null);
   const leaves=useRef<HTMLDivElement>(null);
+  // A new render gets a new asset URL and refreshes the existing canvas.
+  const treeUrl=cherry.src;
   useLayoutEffect(()=>{
     const tree=wood.current!,ledge=branch.current!,falling=leaves.current!;
-    const scene=createTreeScene(ledge,tree,falling,pair.current!);
+    const scene=createTreeScene(ledge,tree,falling,pair.current!,treeUrl);
     treeScenes.set(ledge,scene);
     const observer=new ResizeObserver(scene.resize);
     observer.observe(tree);
@@ -21,8 +25,11 @@ export function CatTree(){
       scene.dispose();
       falling.replaceChildren();
     };
-  },[]);
-  return <div className="cat-tree" data-no-spider="">
+  },[treeUrl]);
+  return <div className="cat-tree" inert={!enabled} style={{
+    visibility:enabled?undefined:'hidden',
+    '--perch':-perchX,'--span':branchWidth,
+  } as CSSProperties}>
     <div className="cat-tree-wood" ref={wood} aria-hidden="true">
       <canvas/>
       <canvas className="cat-bough"/>

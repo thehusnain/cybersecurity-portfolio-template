@@ -2,7 +2,8 @@ import {paintBird} from './tree-bird';
 import {forkX,perchX} from './tree-geometry';
 
 type Flight='perched'|'fleeing'|'away'|'returning'|'pouncing'|'caught'|'released'|'eating'|'finished';
-type Cue='escape'|'waiting'|'miss'|'release'|'thanks'|'continue';
+type Cue='lastEscape'|'escape'|'waiting'|'miss'|'release'|'thanks'|'continue';
+export type RobinMotion=ReturnType<ReturnType<typeof createRobins>['update']>;
 export type BirdChoice='eat'|'release';
 type Frame={
   time:number; dt:number; unit:number; forkY:number; dx:number; dy:number;
@@ -37,12 +38,33 @@ export function createRobins(root:HTMLElement){
   const photo=new Image();
   photo.src='/assets/desktop/mochi/robin.webp';
   let flight:Flight='perched',age=0,wait=0,lunge=0,mateLead=0;
+  let statusBottom=0;
+  let escapes=0;
+  let count=2,searchTime=0;
+  let lastFlight=false;
+  const solo=()=>count===1;
+  const warnings=['We heard that bell!', 'Pip, that’s the same bell!', 'I hear jingling. Fly!', 'Nice try, Mochi!'];
+  function measureFlight(){
+    statusBottom=document.querySelector('.desk-status')?.getBoundingClientRect().bottom??0;
+  }
   let choice:BirdChoice|undefined;
   function choose(action:BirdChoice){
     if(flight==='caught'&&!choice)choice=action;
   }
-  const perched=()=>flight==='perched'&&photo.naturalWidth>0;
+  const perched=()=>count>0&&flight==='perched'&&photo.naturalWidth>0;
+  function finishMeal(){
+    count--;
+    searchTime=0;
+    if(solo()){
+      chase.title='Chase the last robin with Mochi';
+      chase.setAttribute('aria-label',chase.title);
+    }
+  }
   function change(next:Flight){
+    if(next==='fleeing'||next==='returning'||next==='pouncing'||next==='released')measureFlight();
+    // A jump over a bowl can interrupt a return flight. Only a real
+    // escape from the perch ends the last robin's visit.
+    lastFlight=solo()&&next==='fleeing'&&flight!=='returning';
     flight=next;
     choice=undefined;
     age=0;
@@ -52,16 +74,21 @@ export function createRobins(root:HTMLElement){
   function update(frame:Frame){
     const {dt,time,unit,forkY,dx,dy,alert,close,seated,grounded,quiet,silent,landing}=frame;
     let cue:Cue|undefined;
-    let touchdown=false;
+    const previous=flight;
+    let touchdown=false,wingbeat=0;
     age+=dt;
     if(quiet){
-      if(flight!==(grounded?'perched':'away'))change(grounded?'perched':'away');
+      if(lastFlight)count=0;
+      const resting=count&&grounded?'perched':'away';
+      if(flight!==resting)change(resting);
       wait=lunge=0;
     }else{
+      if(flight==='perched'&&solo()&&!close)searchTime+=dt;
       if(flight==='perched'&&close){
         if(!silent){
           change('fleeing');
-          cue='escape';
+          escapes++;
+          cue=solo()?'lastEscape':'escape';
         }else if(landing){
           lunge=0;
           change('pouncing');
@@ -71,36 +98,45 @@ export function createRobins(root:HTMLElement){
         change('fleeing');
         age=flightTime*(1-progress);
       }else if(flight==='fleeing'&&age>=flightTime+stagger){
+        if(lastFlight)count=0;
         change('away');
       }else if(flight==='away'){
         if(!grounded||close)age=0;
-        else if(age>1.25)change('returning');
+        else if(count&&age>1.25)change('returning');
       }else if(flight==='returning'&&age>=flightTime+stagger){
         change('perched');
         touchdown=true;
       }else if(flight==='pouncing'){
         // Pip stays on the twig while the other robin takes off. The catch
         // only completes once Mochi's paws are planted and the head dips.
-        if(!silent||!landing)change('fleeing');
+        if(!silent||!landing){
+          if(solo())cue='lastEscape';
+          change('fleeing');
+        }
         else if(seated){
           lunge+=dt;
-          if(lunge>=.3){mateLead=age;change('caught');}
+          if(lunge>=.3){escapes=0;mateLead=age;change('caught');}
         }
       }else if(flight==='caught'||flight==='eating'){
         if(!seated||!silent||choice==='release'){
           if(choice==='release')cue='release';
-          change(flight==='eating'&&age>4?'away':'released');
+          if(flight==='eating'&&age>=lastBite){
+            finishMeal();
+            change('away');
+          }else change('released');
         }else if(choice==='eat')change('eating');
-        else if(flight==='eating'&&age>=5.6){
+        else if(flight==='eating'&&age>=mealDuration){
+          finishMeal();
           change('finished');
           cue='thanks';
         }
       }else if((flight==='released'||flight==='finished')&&age>=3.2){
+        if(flight==='released'&&solo())count=0;
         change('away');
         if(seated)cue='continue';
       }
       // Count from paws settling on the branch, including the flight away.
-      if(seated&&(flight==='fleeing'||flight==='away')&&!cue){
+      if(count===2&&seated&&(flight==='fleeing'||flight==='away')&&!cue){
         const elapsed=wait;
         wait+=dt;
         if(elapsed<1.5&&wait>=1.5)cue='waiting';
@@ -113,82 +149,141 @@ export function createRobins(root:HTMLElement){
     const catching=flight==='pouncing',caught=flight==='caught',released=flight==='released';
     const eating=flight==='eating',sneak=catching||caught;
     const meal=eating?mealPose(age):undefined;
-    const carrying=caught||(eating&&age<4.3);
+    const carrying=caught||(eating&&age<lastBite);
+    const target=solo()?1:0;
+    const searching=solo()&&flight==='perched'&&!quiet?searchPose(searchTime):null;
     let speaking=false;
     for(const [i,b] of birds.entries()){
       const {ctx,canvas}=b;
       const pip=i===0;
-      const held=pip&&carrying;
+      const prey=i===target;
+      const held=prey&&carrying;
       // Keep the departing mate in flight for the first part of the catch.
-      const mateFlight=!pip&&sneak;
+      const mateFlight=!prey&&sneak;
       const elapsed=mateFlight&&caught?age+mateLead:age;
-      const hidden=held||!photo.naturalWidth||flight==='away'||flight==='finished'||eating||
-        (!pip&&(released||(caught&&elapsed>=flightTime)));
+      const hidden=count===0||(pip&&solo())||held||!photo.naturalWidth||flight==='away'||flight==='finished'||eating||
+        (!prey&&(released||(caught&&elapsed>=flightTime)));
       if(canvas.hidden!==hidden)canvas.hidden=hidden;
       if(!ctx||!photo.naturalWidth||(hidden&&!held))continue;
       const back=flight==='returning';
-      const progress=clamp((elapsed-(mateFlight?0:i*stagger))/flightTime);
-      const p=held||flight==='perched'||(pip&&catching)?0:back?1-progress:progress;
+      const progress=clamp((elapsed-(mateFlight||solo()?0:i*stagger))/flightTime);
+      const p=held||flight==='perched'||(prey&&catching)?0:back?1-progress:progress;
       const flying=p>0;
       const clock=i?time*.92+1.86:time;
-      const {step,hop}=shuffle(clock,alert);
-      const dodge=pip&&catching?smooth(age/.36):0;
-      const px=perchX+(pip?-1:1)*(19+step*(alert?7:4))-24*dodge;
+      // The spread wings in paintBird complete five strokes per second.
+      // Emit one impulse on each downstroke, quieter farther from the tree.
+      const beats=i?4.6:5;
+      if(!quiet&&(flying||held&&caught&&age<1.2)&&
+         Math.floor(clock*5)!==Math.floor(clock*5-dt*beats)){
+        wingbeat=Math.max(wingbeat,held?.6:1-.91*p);
+      }
+      const {step,hop}=searching&&!alert?searching:shuffle(clock,alert);
+      const dodge=prey&&catching?smooth(age/.36):0;
+      const rest=solo()?2:((pip?-1:1)*(19+step*(alert?7:4)));
+      const px=perchX+rest-24*dodge-(searching?.offset??0);
       const rise=hop*(alert?8:5);
-      const distance=p*(.46+.54*p);
-      const lift=Math.min(88*unit,forkY*.53)*(1-Math.exp(-18*p))*(.8+.19*sin(11*p+i));
+      const turn=.34;
+      const distance=(p<turn?p*p/turn:2*p-turn)/(2-turn);
+      const climb=1-(1-clamp(p/.29))**3;
+      const cruise=Math.max(statusBottom+52*unit,forkY*.44);
       const startX=released?perchX-28:px;
       // Match the slight rise of the bark towards the trunk.
       const bark=pip?.2:-1.6;
       const startY=released?-34:bark-rise-7*sin(dodge*PI);
       const x=startX*unit+dx-(innerWidth+100)*distance;
-      const y=forkY+dy*(px-forkX)/(perchX-forkX)+startY*unit-lift+unit*(i?18:0)*sin(p*PI);
+      const takeoff=forkY+dy*(px-forkX)/(perchX-forkX)+startY*unit;
+      const glide=cruise+unit*(9*sin(11*p+i)+i*14);
+      const y=takeoff+(glide-takeoff)*climb;
       const size=(pip?.79:.72)*unit*(1-distance*.26);
       const angle=flying||pip?0:-.05;
       canvas.style.transform=`translate3d(${x}px,${y}px,0) rotate(${angle}rad) scale(${size})`;
-      if(flying||alert||held||time-b.last>.065||b.last<0){
-        paintBird(ctx,photo,clock,{flying,right:flying?back:!held&&pip,alert,hop,held,
+      if(flying||alert||held||searching?.hop||time-b.last>.065||b.last<0){
+        paintBird(ctx,photo,clock,{flying,right:flying?back:alert?pip:searching?searching.right:!held&&pip,alert,hop,held,
+          dip:alert?0:searching?.dip??0,
           flutter:held&&caught?(1-smooth(age/1.5))+.42*Math.max(0,sin(age*3))**6:0});
         b.last=time;
       }
-      const line=mateFlight?'Pip, look out!':pip&&flight==='fleeing'?'We heard that bell!':
+      // Let the trailing bird speak, keeping the space between them clear.
+      const line=searching?(alert?'':searching.line):
+        lastFlight?'I’m finding a safer tree!':
+        solo()&&released?'Thank you for letting me go!':mateFlight?'Pip, look out!':!pip&&!solo()&&flight==='fleeing'&&escapes>0?warnings[(escapes-1)%warnings.length]:
         pip&&released?'Wait for me!':'';
-      if(line&&elapsed>.58&&elapsed<1.92){
+      if(line&&(searching||elapsed>.58&&elapsed<1.92)){
         speaking=true;
         if(reply.hidden)reply.hidden=false;
         if(reply.textContent!==line)reply.textContent=line;
-        const left=Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,x+41*unit));
-        reply.style.transform=`translate3d(${left}px,${unit<.6?46:Math.max(67,y-18*unit)}px,0)`;
+        const left=Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,searching?x-reply.offsetWidth-46*unit:x+41*unit));
+        reply.style.transform=`translate3d(${left}px,${Math.max(statusBottom+6,y-(searching?47:18)*unit)}px,0)`;
       }
     }
     if(!speaking&&!reply.hidden)reply.hidden=true;
     const lean=meal?.lean??(catching?smooth(lunge/.3):caught?1-.83*smooth(age/.48):released?.17*(1-smooth(age/.22)):0);
     const jaw=meal?.jaw??(catching?smooth(lunge/.19):caught?.58+.42*(1-smooth(age/.2)):released?.88*(1-smooth(age/.34)):0);
     return {
-      cue,touchdown,lean,jaw,meal,perched:perched(),carried:carrying?birds[0].canvas:undefined,
+      transition:!quiet&&previous!==flight?flight:undefined,wingbeat,
+      bite:eating&&bites.some(t=>age>=t+.23&&age-dt<t+.23),
+      cue,touchdown,lean,jaw,meal,solo:solo(),perched:perched(),carried:carrying?birds[target].canvas:undefined,
       prompt:caught&&age>=1.95,
-      busy:wait>0||sneak||released||eating||flight==='finished'||flight==='fleeing',
+      busy:!!searching?.line||wait>0||sneak||released||eating||flight==='finished'||flight==='fleeing',
     };
   }
-  return {update,choose,perched,returning:()=>flight==='returning'||flight==='away'};
+  return {update,choose,measureFlight,perched,solo};
 }
 
-// Uneven bites, a pause to swallow, then a lick. Each tug draws the
-// feathers further behind the muzzle on the closing part of the bite.
-function mealPose(t:number){
-  const bites=[.48,1.12,1.62,2.51,3.12,3.78];
-  let bite=0,draw=0;
-  for(const start of bites){
-    const phase=(t-start)/.5;
-    bite+=sin(PI*clamp(phase))**2;
-    draw+=smooth((phase-.43)/.57)/bites.length;
+// Two hops to Pip's empty spot, a look below the branch and a turn back.
+// The dialogue plays once. The robin keeps scanning quietly afterwards.
+function searchPose(t:number){
+  if(t>=12){
+    // Visit both ends of the bare patch. Pause to peck and look up
+    // between hops, changing direction while the feet are off the wood.
+    const phase=(t-12)%9.8;
+    const out=clamp((phase-1.2)/.34),over=clamp((phase-2.1)/.28);
+    const back=clamp((phase-5.3)/.37),home=clamp((phase-6.1)/.32);
+    const hop=1.7*(sin(PI*out)+sin(PI*over)+sin(PI*back)+sin(PI*home));
+    const peck=(at:number)=>sin(PI*clamp((phase-at)/.46))**2;
+    return {
+      step:0,hop,line:'',dip:peck(3.1)+.7*peck(3.7)+peck(7.8),
+      offset:19*smooth(out)+14*smooth(over)-23*smooth(back)-10*smooth(home),
+      right:phase>5.47&&phase<8.9,
+    };
   }
-  const swallow=smooth((t-4.16)/.35)*(1-smooth((t-4.51)/.48));
+  const a=clamp((t-2.8)/.34),b=clamp((t-3.55)/.31),back=clamp((t-7.5)/.37);
+  const hop=1.9*(sin(PI*a)+sin(PI*b)+sin(PI*back));
+  const dip=smooth((t-4.1)/.6)*(1-smooth((t-5.7)/.7));
+  const line=t>.6&&t<2.8?'Pip? Where are you?':
+    t>4&&t<7?'You always sat right here.':
+    t>8.1&&t<12?'I miss you, Pip. I’ll save your spot.':'';
   return {
-    lean:.17+.88*smooth(t/.55)-.31*bite-1.05*smooth((t-4)/.54)-.21*swallow,
-    jaw:.58+.38*bite-.58*smooth((t-4.12)/.28),
-    blink:Math.max(.72*bite,swallow),
-    lick:sin(PI*clamp((t-4.86)/.48))**2,
-    draw,
+    step:0,hop,dip,line,
+    offset:-17+22*smooth(a)+21*smooth(b)-26*smooth(back),
+    right:t>7.5&&t<9.4,
+  };
+}
+
+// Each bite closes after the neck reaches forward. A brief pull follows
+// the bite, then a longer pause to swallow and clean the muzzle.
+const bites=[.46,1.13,1.74,2.66,3.34,4.18];
+const lastBite=bites[bites.length-1]+.52;
+const mealDuration=lastBite+1.72;
+function mealPose(t:number){
+  let open=0,pull=0,draw=0,drop=0;
+  for(const [i,start] of bites.entries()){
+    const phase=(t-start)/.54;
+    open+=sin(PI*clamp(phase/.58))**2;
+    pull+=sin(PI*clamp((phase-.28)/.72))**2;
+    draw+=smooth((phase-.38)/.56)/bites.length;
+    if((i===0||i===3||i===5)&&phase>.56&&phase<1.51)drop=(phase-.56)/.95;
+  }
+  const swallow=t-lastBite;
+  const lift=smooth((swallow+.35)/.64);
+  const gulp=sin(PI*clamp((swallow-.14)/.65))**2;
+  const lick=sin(PI*clamp((swallow-.8)/.55))**2;
+  return {
+    lean:.17+.87*smooth(t/.52)+.12*open-.34*pull-1.04*lift-.26*gulp,
+    tilt:.17*open-.21*pull-.14*gulp,
+    jaw:clamp(.58+.4*open-.33*pull-.58*lift+.18*gulp),
+    blink:Math.max(.12*pull,gulp),
+    blood:smooth((t-.6)/.18)*(1-smooth((swallow-.92)/.38)),
+    draw,lick,drop,
   };
 }

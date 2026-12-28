@@ -1,9 +1,8 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {createPortal} from 'react-dom';
 import {
   ArrowRight,
-  Armchair,
+  Flower2,
   BellOff,
   Bird,
   Footprints,
@@ -26,47 +25,48 @@ import './desktop-cat.css';
 
 const actions=[
   ['Pet',Heart],
-  ['Play',Sparkles],
+  ['Ball',Sparkles],
   ['Walk',Footprints],
   ['Climb',Mountain],
-  ['Perch',Armchair],
+  ['Petal',Flower2],
   ['Follow',MousePointer2],
   ['Nap',Moon],
 ] as const;
 
 type Props<Id extends string>={
   entered:boolean;
-  showTree:boolean;
   current:string|null;
   apps:ReadonlyArray<readonly [Id,string]>;
   launch:(id:Id)=>void;
 };
 
 export function DesktopCat<Id extends string>(props:Props<Id>){
-  // Render the body portal only on the client, after reading the saved choice.
-  const enabled=useDeskPreference('hf-cat','on','off')==='on';
+  // Start preparing canvases on the client while the splash is visible.
+  const preference=useDeskPreference('hf-cat','on','loading');
+  const enabled=preference==='on';
   const [remind,setRemind]=useState(false);
   useEffect(()=>{
     if(!remind)return;
     const timer=setTimeout(()=>setRemind(false),6000);
     return ()=>clearTimeout(timer);
   },[remind]);
-  if(enabled){
-    return <>
-      {props.showTree&&!props.current&&<CatTree/>}
-      <Companion {...props} onHide={()=>{
-        setRemind(true);
-        saveDeskPreference('hf-cat','off');
-      }}/>
-    </>;
-  }
-  return remind&&!props.current?<div role="status" className="kitten-reminder">
-    <PawPrint size={18} aria-hidden="true"/>
-    <span>Mochi is hidden. Bring the cat back in <strong>Settings → Companions</strong>.</span>
-  </div>:null;
+  if(preference==='loading')return null;
+  // Keep the prepared canvases and chase in place. The controller stops
+  // its frame loop, event listeners and sounds while the scene is hidden.
+  return <>
+    <CatTree enabled={enabled}/>
+    <Companion {...props} enabled={enabled} onHide={()=>{
+      setRemind(true);
+      saveDeskPreference('hf-cat','off');
+    }}/>
+    {!enabled&&remind&&!props.current&&<div role="status" className="kitten-reminder">
+      <PawPrint size={18} aria-hidden="true"/>
+      <span>Mochi is hidden. Bring the cat back in <strong>Settings</strong>.</span>
+    </div>}
+  </>;
 }
 
-function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props<Id>&{onHide:()=>void}){
+function Companion<Id extends string>({entered,current,apps,launch,enabled,onHide}:Props<Id>&{enabled:boolean;onHide:()=>void}){
   const root=useRef<HTMLDivElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const shadow=useRef<HTMLDivElement>(null);
@@ -85,7 +85,7 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
     : ['projects','contact','resume'].includes(id));
   const action=following&&search==='stop following'
     ? 'Follow'
-    : actions.find(([name])=>name.toLowerCase()===(search==='run'?'walk':search))?.[0];
+    : actions.find(([name])=>name.toLowerCase()===(search==='run'?'walk':search==='play'?'ball':search))?.[0];
 
   const labelFor=(name:CatCommand)=>name==='Follow'&&following?'Stop':name;
 
@@ -101,8 +101,13 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
   },[]);
 
   useLayoutEffect(()=>{
-    if(entered)cat.current?.start();
-  },[entered]);
+    if(entered&&enabled)cat.current?.start();
+    else cat.current?.stop();
+  },[entered,enabled]);
+
+  useLayoutEffect(()=>{
+    cat.current?.setWindowOpen(Boolean(current));
+  },[current]);
 
   useEffect(()=>{
     if(!open)return;
@@ -156,12 +161,11 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
   function perform(name:CatCommand){
     close();
     cat.current?.act(name);
-    if(name==='Follow'){
-      setFollowing(Boolean(cat.current?.following()));
-    }
+    setFollowing(Boolean(cat.current?.following()));
   }
   function pourMilk(){
     close();
+    setFollowing(false);
     window.dispatchEvent(new Event('portfolio:cat-milk'));
   }
   function visit(id:Id){
@@ -169,17 +173,17 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
     launch(id);
   }
 
-  return createPortal(<div inert={!entered} style={{display:'contents'}}>
+  return <div className="kitten-layer" inert={!enabled||!entered||Boolean(current)} aria-hidden={!enabled||undefined} style={{visibility:enabled?undefined:'hidden'}}>
     {/* Wooden nap stool that slides up only when Nap is clicked */}
-    <CatNapStool hidden={Boolean(current)}/>
+    <CatNapStool/>
 
     {/* Ceramic cat meal & milk bowl on the desktop floor */}
-    <CatBowl hidden={Boolean(current)}/>
+    <CatBowl/>
 
     {/* Dynamic soft contact shadow aligned to the nearest surface beneath the paws */}
-    <div className="cat-contact-shadow" ref={shadow} aria-hidden="true" data-no-spider=""/>
+    <div className="cat-contact-shadow" ref={shadow} aria-hidden="true"/>
 
-    <div className="desk-kitten" ref={root} data-no-spider="" data-window-open={current?'true':undefined}>
+    <div className="desk-kitten" ref={root} data-window-open={current?'true':undefined}>
       <button
         ref={button}
         type="button"
@@ -197,9 +201,17 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
         }}>
         <canvas ref={canvas} aria-hidden="true"/>
       </button>
+      <span className="kitten-toy" aria-hidden="true" hidden>
+        <svg viewBox="0 0 36 36" fill="none" strokeWidth="1.6" strokeLinecap="round">
+          <circle cx="18" cy="18" r="16.5" fill="#f88970" stroke="#723746"/>
+          <path d="M2 18Q17 15 22 2M3 23Q21 19 27 5M6 29Q25 22 30 8M10 32Q30 24 33 12M4 10Q7 13 11 14M8 6L15 11M14 3L18 7M17 29L22 34M21 26L27 31M25 23L31 28M29 19L34 23" stroke="#a73f4b"/>
+          <path d="M4 16Q5 7 16 4M8 19L16 15" stroke="#ffdec0"/>
+          <path d="M6 28Q29 34 32 10A16 16 0 0 1 6 28" fill="#652041" opacity=".25"/>
+        </svg>
+      </span>
       <span className="kitten-speech" role="status" ref={bubble} hidden/>
-      <button type="button" className="kitten-bell" hidden title="Help Mochi sneak up on the robins for one chase">
-        <BellOff size={14} aria-hidden="true"/> Remove bell
+      <button type="button" className="kitten-bell" hidden aria-label="Remove bell and try again" title="Remove Mochi’s bell for one quiet chase">
+        <BellOff size={14} aria-hidden="true"/> Remove bell <span>and try again</span>
       </button>
       <div className="kitten-choice" role="group" aria-labelledby="mochi-choice" hidden>
         <span id="mochi-choice" role="status">I caught Pip! What now?</span>
@@ -214,7 +226,7 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
       </div>
     </div>
 
-    {open&&<div role="group" aria-label="Mochi’s controls" className="kitten-panel" ref={menu} id="mochi-actions" data-no-spider="">
+    {open&&<div role="group" aria-label="Mochi’s controls" className="kitten-panel" ref={menu} id="mochi-actions">
       <header>
         <PawPrint size={19}/> Mochi
         <button
@@ -258,8 +270,8 @@ function Companion<Id extends string>({entered,current,apps,launch,onHide}:Props
       </div>
       <footer>
         Type <code>meow</code> in Terminal!
-        <button onClick={onHide}>Hide cat</button>
+        <button onClick={()=>{close();onHide()}}>Hide cat</button>
       </footer>
     </div>}
-  </div>,document.body);
+  </div>;
 }

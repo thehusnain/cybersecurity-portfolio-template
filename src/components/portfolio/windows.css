@@ -15,7 +15,6 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
 .os-title .desk-drag {display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;padding:0 90px;
   font-size:21px;line-height:1.3;letter-spacing:.015em}
 .os-title .desk-drag svg {width:28px;height:28px;color:var(--app-accent,#304b5e)}
-.os-title .silk {width:165px;top:-23px;opacity:.65}
 .traffic {display:flex;position:absolute;left:13px;top:15px;z-index:3}
 .traffic button {display:grid;place-items:center;width:28px;height:30px}
 .traffic button:before,.traffic svg {grid-area:1/1}
@@ -45,7 +44,6 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
 @media(max-width:700px) {
   .os-title .desk-drag {font-size:16px;padding:0 30px 0 94px}
   .os-title .desk-drag svg {display:none}
-  .os-title .silk {width:58px;top:-5px}
   .traffic {left:6px}
   .os-window .archive-filter button {font-size:16px;padding:0 6px}
   .os-window .archive-filter button span {font-size:14px}
@@ -62,7 +60,7 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
 .os-window[data-archive=contact],.os-window[data-archive=ctfs]{--title-paper:#fff1d7}
 .os-window[data-archive=projects],.os-window[data-archive=cipher]{--title-paper:#fff3d5}
 .os-window[data-archive=internships],.os-window[data-archive=terminal]{--title-paper:#e1f3e9}
-.os-window[data-archive=web],.os-window[data-archive=arcade]{--title-paper:#e3f3f8}
+.os-window[data-archive=web]{--title-paper:#e3f3f8}
 .os-window[data-archive=certifications],.os-window[data-archive=map]{--title-paper:#e6f2fb}
 .os-window .sys-about header>.ink-icon{width:65px}
 .os-window .trace-hero-icon .ink-icon{width:48px;height:48px}
@@ -84,5 +82,4 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
  .os-window .archive-filter button{font-size:14px;gap:2px}
  .os-window .archive-filter button span{font-size:12px}
  .document-controls :is(button,a){font-size:14px}
- .os-window .os-title .silk{opacity:.3}
 }

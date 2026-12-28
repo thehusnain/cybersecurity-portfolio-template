@@ -1,17 +1,16 @@
 'use client';
 import {useDeskPreference,saveDeskPreference} from './desk-preferences';
-import {saveWallpaper,useDesktopWallpaper,type DesktopWallpaper} from './desktop-wallpapers';
+import {saveWallpaper,useDesktopWallpaper} from './desktop-wallpapers';
 import {Activity,useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {loadApp} from './preload-media';
 import {FaFilePdf,FaGithub,FaLinkedin} from 'react-icons/fa';
 import {FcLinux} from 'react-icons/fc';
 import {InkIcon} from './Drawings';
-import {LinuxLauncher,Terminal} from './Workstation';
+import {Terminal} from './Workstation';
 import {CatLoader} from './CatLoader';
 import {DesktopCat} from './DesktopCat';
 import {DesktopWindow} from './DesktopWindow';
-import {WebWeaver} from './WebWeaver';
 import {ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
 import {Credentials,EvidencePreview,Work,Competitions,Internships} from './ArchiveApps';
 import {AboutJournal} from './AboutJournal';
@@ -24,13 +23,9 @@ import {ResumeWindow} from './ResumeWindow';
 import {MessagingWindow} from './MessagingWindow';
 
 import './system-settings.css';
-import './seasonal-fx-layer.css';
-import {MusicPlayer,type MusicControls} from './MusicPlayer';
+import {MusicPlayer} from './MusicPlayer';
 import {appTitles,type DeskApp} from './DeskApps';
-import {WebSpider} from './WebSpider';
 import {ThemeBackground} from './ThemeBackground';
-import type {Season} from './seasonal-types';
-import {applySeasonTheme} from './themes';
 import './desk-instruments.css';
 
 import './field-book.css';
@@ -47,17 +42,15 @@ const ThreatMap=dynamic(loadApp.map,{
 const TraceBrowser=dynamic(loadApp.browser,{ssr:false});
 const SystemSettings=dynamic(loadApp.settings,{ssr:false});
 const MessageCipher=dynamic(loadApp.cipher,{ssr:false});
-const ThreeSeasonalFXLayer=dynamic(loadApp.seasons,{ssr:false});
-const WinterSnowWorkerLayer=dynamic(loadApp.winter,{ssr:false});
 
 const folders=[['about','About Me'],['certifications','Certificates'],['ctfs','CTF Logbook'],['projects','Projects'],['internships','Internships'],['contact','Messages']] as const;
 const shortcuts=[
   ['about','About Me'],['contact','Messages'],['projects','Projects'],['web','Search'],
   ['certifications','Certificates'],['ctfs','CTFs'],['internships','Internships'],
-  ['cipher','Cipher Lab'],['map','Threat Map'],['attacks','Attacks'],['model','Prompt Vault'],
+  ['cipher','Cipher Lab'],['map','Threat Map'],['attacks','Attacks'],['model','Prompt Vault'],['terminal','Terminal'],
 ] as const;
-const utilities=[['settings','Settings'],['arcade','Web Weaver']] as const;
-const apps=[...shortcuts,...utilities,['terminal','Terminal'],['resume','Résumé']] as const;
+const utilities=[['settings','Settings']] as const;
+const apps=[...shortcuts,...utilities,['resume','Résumé']] as const;
 type App=typeof apps[number][0];
 
 function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:App[];children:React.ReactNode}){
@@ -72,17 +65,13 @@ function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:Ap
     <div className="desk-copy">
       <p className="desk-byline">Hi, I’m</p>
       <h1>Husnain Fiaz</h1>
-      <p className="bio-copy">A BSCS undergraduate interested in cybersecurity, especially web security and red teaming.</p>
+      <p className="bio-copy">A BSCS undergraduate focused on web security and red teaming.</p>
       <div className="desk-links">
         <button type="button" data-launch="resume" data-minimized={minimized.includes('resume')} onClick={()=>launch('resume')}><FaFilePdf color="var(--link-icon,#b83823)"/> Résumé</button>
         <a href="https://github.com/thehusnain" target="_blank" rel="noreferrer"><FaGithub color="var(--link-icon,#161b22)"/> GitHub</a>
         <a href="https://www.linkedin.com/in/thehusnainfiaz/" target="_blank" rel="noreferrer"><FaLinkedin color="var(--link-icon,#0a66c2)"/> LinkedIn</a>
       </div>
     </div>
-    <button className="computer" data-opening-sound data-launch="terminal" data-minimized={minimized.includes('terminal')}
-      aria-label="Open terminal" onClick={()=>launch('terminal')}>
-      <LinuxLauncher/><span>Terminal</span>
-    </button>
     {children}
   </main>;
 }
@@ -94,13 +83,9 @@ export function Portfolio(){
     const next=collection[index+delta];
     if(next){setZoom(false);setEvidence(next)}
   }
-  // A season lasts for this visit. The chosen wallpaper survives a reload.
-  const [season,setSeason]=useState<Season|null>(null);
   const [entered,setEntered]=useState(false);
   const wallpaper=useDesktopWallpaper();
-  const withMusic=useDeskPreference('hf-season-music','on')==='on';
-  const music=useRef<MusicControls>(null);
-  const darkWallpaper=season!==null||wallpaper.id==='orbit';
+  const darkWallpaper=wallpaper.id==='orbit';
   useEffect(()=>{
     if(entered)return;
     function ready(){setEntered(true)}
@@ -112,16 +97,7 @@ export function Portfolio(){
   const [minimized,setMinimized]=useState<App[]>([]);
   const savedVolume=Number(useDeskPreference('hf-volume','0.7'));
   const volume=Number.isFinite(savedVolume)?Math.max(0,Math.min(1,savedVolume)):.7;
-  const {startGreeting,playPounce,playMessageSent,onClickCapture,onInputCapture,onKeyDownCapture}=useDesktopSounds(volume);
-  useEffect(()=>{applySeasonTheme(season)},[season]);
-  function chooseSeason(value:Season|null){
-    setSeason(value);
-    music.current?.selectSeason(withMusic?value:null);
-  }
-  function chooseWallpaper(value:DesktopWallpaper){
-    saveWallpaper(value);
-    if(season)chooseSeason(null);
-  }
+  const {startGreeting,playMessageSent,onClickCapture,onInputCapture,onKeyDownCapture}=useDesktopSounds(volume);
   function adjustVolume(level:number){saveDeskPreference('hf-volume',String(level))}
   const opener=useRef<HTMLElement|null>(null);
   function inspect(record:Evidence,items:Evidence[]=[]){
@@ -143,7 +119,6 @@ export function Portfolio(){
     return()=>{window.removeEventListener('popstate',read);window.removeEventListener('hashchange',read)};
   },[entered]);
   function launch(id:App){
-    if(id==='terminal'&&!window.dispatchEvent(new Event('portfolio:open-terminal',{cancelable:true})))return;
     setMinimized(list=>list.filter(item=>item!==id));
     setCurrent(id);
     if(folders.some(([key])=>key===id)&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
@@ -154,20 +129,19 @@ export function Portfolio(){
   }
   return <div className="pixel-site book-site" data-dark-wallpaper={darkWallpaper||undefined} onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
     <a className="skip-link" href="#main">Skip to portfolio</a>
-    <ThemeBackground season={season} defaultWallpaper={wallpaper}/>
-    {entered&&season&&(season==='winter'?<WinterSnowWorkerLayer season={season}/>:<ThreeSeasonalFXLayer season={season}/>)}
-    {entered&&<WebSpider onPounce={playPounce}/>}
-    <DesktopCat showTree={season===null} entered={entered} apps={apps} launch={launch} current={current}/>
-    <DesktopGuide visit={launch}/>
+    <ThemeBackground wallpaper={wallpaper}/>
+    <DesktopCat entered={entered} apps={apps} launch={launch} current={current}/>
+    <div className="desk-status" role="group" aria-label="Desktop status">
+      <SystemTray volume={volume} onVolume={adjustVolume}/>
+    </div>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">
         <nav aria-label="Utilities" className="utilities">
           {utilities.map(([id,title])=><button key={id} data-launch={id} aria-label={title} title={title}
               data-opening-sound data-minimized={minimized.includes(id)} onClick={()=>launch(id)}><InkIcon name={id}/></button>)}
-          <MusicPlayer ref={music} volume={volume}/>
+          <DesktopGuide visit={launch}/>
+          <MusicPlayer volume={volume}/>
         </nav>
-        <SystemTray volume={volume} onVolume={adjustVolume} season={season} onSeason={chooseSeason}
-          withMusic={withMusic} onMusic={active=>{saveDeskPreference('hf-season-music',active?'on':'off');music.current?.selectSeason(active?season:null)}}/>
       </footer>
     </Desktop>
     {apps.map(([id,title])=>{
@@ -177,7 +151,7 @@ export function Portfolio(){
         attacks:'archive-window lesson-window',model:'archive-window lesson-window',
         resume:'resume-window',map:'archive-window map-window',terminal:'archive-window terminal-window',
         about:'journal-dialog',projects:'archive-window',certifications:'archive-window',ctfs:'archive-window',
-        internships:'archive-window',arcade:'archive-window weaver-window',contact:'im-window',
+        internships:'archive-window',contact:'im-window',
         web:'book-window utility-window trace-window',
         settings:'book-window utility-window settings-window',cipher:'book-window utility-window cipher-window',
       }[id];
@@ -190,8 +164,7 @@ export function Portfolio(){
           {id==='terminal'&&<Terminal visit={launch}/>}
           {id==='cipher'&&<MessageCipher/>}
           {id==='web'&&<TraceBrowser volume={volume} visit={launch}/>}
-          {id==='settings'&&<SystemSettings season={season} wallpaper={wallpaper} onWallpaper={chooseWallpaper}/>}
-          {id==='arcade'&&<WebWeaver/>}
+          {id==='settings'&&<SystemSettings wallpaper={wallpaper} onWallpaper={saveWallpaper}/>}
           {id==='contact'&&<MessagingWindow startGreeting={startGreeting} playMessageSent={playMessageSent}/>}
           {id==='about'&&<AboutJournal inspect={inspect} volume={volume}/>}
           {['certifications','projects','ctfs','internships'].includes(id)&&<div className="archive-body">

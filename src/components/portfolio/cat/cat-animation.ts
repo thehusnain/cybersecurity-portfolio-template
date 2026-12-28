@@ -4,6 +4,11 @@ import {enhancedStrideLength,type EnhancedGait} from './cat-gait-enhanced';
 import type {EnhancedCatPose} from './cat-painter-enhanced';
 
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+// Lids close quickly, hold briefly, then open more gradually.
+function lidPulse(t:number,close:number,hold:number,open:number){
+  const u=clamp(Math.min(t/close,(close+hold+open-t)/open),0,1);
+  return u*u*(3-2*u);
+}
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 
 export type AnimInputs={
@@ -110,13 +115,22 @@ export function createCatAnimationController(){
       stride=(stride+input.travelDist/len+10)%1;
     }
 
-    // Natural blinking + extra blink on high landing.
+    // Keep sight of the ground in flight. The flinch starts on contact.
     if(!still&&clock>blinkAt+0.18){
       blinkAt=clock+2.1+Math.random()*3.8;
     }
     const naturalBlink=still?0:Math.max(0,1-Math.abs(clock-blinkAt-0.09)*11);
-    const landBlink=input.state==='land_high'?1-clamp((input.stateAge-0.12)/0.22,0,1):0;
-    w.blink=Math.max(naturalBlink,landBlink);
+    const attentive=input.state==='pet'||input.state==='held'||input.state==='fall'||
+      input.state==='land_high'||input.state==='land_low'||input.state==='get_up';
+    const age=input.stateAge;
+    let reaction=0;
+    switch(input.state){
+      case 'pet':reaction=.63*lidPulse(age,.32,.24,.72);break;
+      case 'land_high':reaction=.94*lidPulse(age,.065,.075,.34);break;
+      case 'land_low':reaction=.46*lidPulse(age,.05,.012,.14);break;
+      case 'get_up':reaction=.45*lidPulse(age-.06,.1,.025,.36);break;
+    }
+    w.blink=still?0:attentive?reaction:naturalBlink;
 
     // Trigger soft dust burst when landing hard.
     if(input.state==='land_high'&&input.stateAge<0.12)dust=1;
@@ -215,12 +229,13 @@ export function createCatAnimationController(){
       swipe:input.state==='paw_swipe'?waveShape:w.paw_swipe,
       pounce:w.pounce,
       push:input.state==='pounce'?Math.sin(Math.PI*clamp((tNorm-0.18)/0.82,0,1))**2:0,
-      pet:input.state==='pet'?Math.max(0.45,waveShape):0,
+      pet:input.state==='pet'&&!still?waveShape:0,
       meow:input.state==='meow'?Math.sin(clamp(input.stateAge/0.65,0,1)*Math.PI):0,
       drink:w.drink,
       lick:still?0:sipping?drink.lick:washing?groom.lick:0,
       milkDepth:input.milkDepth,
       blink:w.blink,
+      attentive,
       wave:input.state==='sit'&&clock<1.6&&!still?Math.sin(clock/1.6*Math.PI):0,
       dizzy:input.state==='land_high'||(input.state==='get_up'&&tNorm<0.65)?1:0,
 

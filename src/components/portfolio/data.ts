@@ -12,6 +12,11 @@ const kbxac:Evidence={
   title:'KBxAc CTF 2026',meta:'sheriff · 61st place · 10 October 2026',
   image:'ctfs/kbxac-2026.webp',original:'ctfs/kbxac-certificate-sheriff.jpg'
 };
+const holidays:Evidence={
+  title:'Hack the Holidays CTF 2026',meta:'Peshawar Pentesters · 26 December 2026',
+  image:'ctfs/hack-the-holidays-2026.webp',original:'ctfs/Hacktheholiday-100position.jpg',
+  description:'Certificate of participation in the online CTF hosted by Peshawar Pentesters.'
+};
 export const certificates:(Evidence & {category:CertificateCategory})[]=[
 {
   category:'Recognition',title:'Computing Society Achievement',meta:'Department of Computer Science · 14 November 2026',
@@ -56,6 +61,7 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
   description:'I participated in the GenAI Open Agent Hackathon as Sheriff Offsec, experimenting with AI-assisted coding.',
   image:'certificates/open-agent-hackathon-2026.webp',original:'certificates/CERT-2026-UMGJ2.pdf'
 },
+{category:'CTF certificates',...holidays},
 {category:'CTF certificates',...kbxac},
 {
   category:'Awards',title:'Build for Campus Hackathon 2026',meta:'GDGoC PAF-IAST × Timetablr · 26 November 2026',
@@ -86,6 +92,13 @@ export const deferredPlacementCertificateTitles=new Set([
 ]);
 export type Ctf=Evidence&{team:string;result:string;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[
+{...holidays,team:'Husnain Fiaz',result:'100th place',certificate:holidays,
+  description:'I placed 100th in Hack the Holidays, an online CTF covering web, API and server-side security.'},
+{
+  title:'XSEC Challenge #3',meta:'XSEC Solutions',team:'Husnain',result:'Intermediate badge',
+  description:'I earned a participation badge for the third intermediate challenge from XSEC Solutions.',
+  image:'ctfs/xsec-challenge-3-badge.webp',original:'ctfs/xsec-challenge3-achievement-badge.png'
+},
 {...kbxac,meta:'10 October 2026',team:'sheriff',result:'61st place',certificate:kbxac,
   description:'I competed as sheriff and placed 61st in KBxAc CTF 2026.'},
 {...l3mon,team:'Fsociety',result:'Participation',certificate:l3mon},

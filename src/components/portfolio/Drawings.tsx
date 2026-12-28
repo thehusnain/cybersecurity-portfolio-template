@@ -1,3 +1,5 @@
+import {FcLinux} from 'react-icons/fc';
+
 // Small ink illustrations. Paths share a 64-unit artboard so the same drawing
 // fits a shortcut, the guide, or the title strip of an open window.
 const cream='#fffdf5',blue='#8ebce1',leaf='#85d3c4',honey='#ffda87',orange='#ffb262',sky='#abd7ef';
@@ -50,6 +52,13 @@ const drawings={
     <path fill={honey} d="M31 42L15 58L6 57L5 49L11 44L17 46L16 39L24 32C17 10 42 0 54 13C68 28 52 50 31 42Z"/>
     <circle cx="44" cy="22" r="6" fill={cream}/><path d="M14 51L30 35M30 23q1-7 7-9"/>
   </>,
+  terminal:<>
+    <rect x="4" y="8" width="55" height="45" rx="6" fill={honey}/>
+    <path fill="#25455d" d="M4 20h55v27q0 6-6 6H10q-6 0-6-6Z"/>
+    <path d="M11 14h.1m6 0h.1m6 0h.1" strokeWidth="3"/>
+    <path d="m13 28 8 7-8 7m11 0h7" stroke="#a9f0d3" strokeWidth="4"/>
+    <g transform="translate(29 24)" stroke="none"><FcLinux size={36}/></g>
+  </>,
   attacks:<>
     <path fill={cream} d="M6 12Q17 14 30 5Q40 13 54 12V29Q52 48 30 59Q6 47 6 27Z"/>
     <path fill="#ff957d" d="M12 18Q21 18 30 12Q38 18 48 18V29Q46 45 30 52Q14 44 12 29Z"/>
@@ -66,32 +75,27 @@ const drawings={
     <path d="M28 38Q32 42 36 38" stroke={cream} strokeWidth="2"/>
     <path fill={honey} d="M52 6Q53 14 61 15Q53 16 52 24Q50 16 43 15Q51 14 52 6Z"/>
   </>,
-  arcade:<>
-    {/* Dorsal view. Each side has four jointed legs and a short palp. */}
-    {[false,true].map(mirror=><g key={String(mirror)} transform={mirror?'translate(64 0) scale(-1 1)':undefined} fill="#192f41" strokeWidth="1.2">
-      <path d="M29 32 18 21 14 9 7 2 16 8 20 19 31 28Z"/>
-      <path d="M28 36 13 27 7 17 2 13 9 16 15 25 29 32Z"/>
-      <path d="M27 36 12 35 4 42 2 51 6 43 14 38 28 40Z"/>
-      <path d="M28 39 16 46 13 58 9 62 12 56 13 44 27 35Z"/>
-      <path d="M29 42 26 47 28 51 28 47 31 43Z"/>
-    </g>)}
-    <path fill="#263f56" d="M32 31C21 30 17 9 32 7C47 9 43 30 32 31Z"/>
-    <path fill="#172f44" d="M32 29C22 28 23 45 32 45C41 45 42 28 32 29Z"/>
-    <path d="M27 15 32 12 37 15M28 21 32 19 36 21" stroke={orange} strokeWidth="2.4"/>
-    <path d="M28 34q-1 3 1 5m7-5q1 3-1 5" stroke={blue} strokeWidth="1.8"/>
-  </>,
   settings:<>
-    <path fill="#a5cce5" d="M27 5H37L39 11 42 12 48 9 55 16 52 22 53 25 59 27V37L53 39 52 42 55 48 48 55 42 52 39 53 37 59H27L25 53 22 52 16 55 9 48 12 42 11 39 5 37V27L11 25 12 22 9 16 16 9 22 12 25 11Z"/>
-    <circle cx="32" cy="32" r="15" fill="#6497ba" strokeWidth="2"/>
-    <circle cx="32" cy="32" r="9" fill={cream}/>
-    <path d="M20 34a12 12 0 0 1 12-14" stroke="#e9f6ff" strokeWidth="2.4"/>
+    <path fill={blue} d="M27 3H37L39 10L43 12L50 8L56 14L52 21L54 25L61 27V37L54 39L52 43L56 50L50 56L43 52L39 54L37 61H27L25 54L21 52L14 56L8 50L12 43L10 39L3 37V27L10 25L12 21L8 14L14 8L21 12L25 10Z"/>
+    <circle cx="32" cy="32" r="17" fill={cream}/>
+    <circle cx="32" cy="32" r="10" fill={honey}/>
+    <path d="m28 36 8-8" strokeWidth="3.5"/>
+    <path d="M14 25Q18 15 29 13" stroke={cream} strokeWidth="2.8"/>
+  </>,
+  guide:<>
+    <path fill={honey} d="M57 48Q62 43 61 35Q59 20 41 20Q21 20 21 38Q21 54 44 54L56 60Z"/>
+    <path fill={leaf} d="M11 42Q3 37 3 26C3 12 15 5 29 5S54 12 54 26Q54 47 25 47L9 55Z"/>
+    <path d="M10 21Q12 14 20 12" stroke={cream} strokeWidth="3"/>
+    <path d="M21 23C21 13 37 13 36 22C36 28 28 27 28 32" strokeWidth="5.3"/>
+    <circle cx="28" cy="39" r="2.8" fill="#162f45" stroke="none"/>
   </>,
   music:<>
-    <circle cx="29" cy="30" r="24" fill="#28475f"/>
-    <path d="M10 30a19 19 0 0 1 17-19M15 30a14 14 0 0 1 12-14M46 24a18 18 0 0 0-6-8" stroke="#91bad5" strokeWidth="2"/>
-    <circle cx="29" cy="30" r="9" fill={honey}/>
-    <circle cx="29" cy="30" r="2.5" fill="#162f45" stroke="none"/>
-    <path fill={orange} d="M46 26v20c-11-2-17 10-8 13 6 2 13-2 13-8V36l9 3v-8Z"/>
+    <circle cx="27" cy="32" r="25" fill="#325571"/>
+    <path d="M9 30A19 19 0 0 1 26 13M14 31A14 14 0 0 1 22 20M20 50Q25 52 30 51" stroke={sky} strokeWidth="2.2"/>
+    <circle cx="27" cy="32" r="9" fill={honey}/>
+    <circle cx="27" cy="32" r="2.5" fill="#162f45" stroke="none"/>
+    <path d="M42 43V18Q53 24 61 24V35L50 31V50C50 61 31 64 31 52Q31 44 42 43Z" fill={orange}/>
+    <path d="M36 51Q37 48 41 48" stroke={cream}/>
   </>,
 };
 export type Drawing=keyof typeof drawings;
