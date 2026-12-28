@@ -1,6 +1,6 @@
 import {measureFooting} from './cat-footing';
 import {enhancedStrideLength} from './cat-gait-enhanced';
-import {trunkGrip} from './tree-geometry';
+import {branchWidth,trunkGrip} from './tree-geometry';
 import {treeScenes} from './tree-life';
 import type {BirdChoice} from './tree-robins';
 import {findFollowClimbRail,perchSteps} from './cat-route';
@@ -701,13 +701,31 @@ export function mountEnhancedCat(
   }
 
   function startPlay(kind:ToyKind,done?:()=>void){
+    let toyStart:'ball'|Point='ball';
+    if(kind==='petal'){
+      const branch=surfaces.find(s=>s.kind==='tree');
+      if(!branch){
+        setState('sit',0);
+        nextDecisionAt=clock+2;
+        done?.();
+        return;
+      }
+      // Catch blossoms between the bowls and the trunk. Both automatic play
+      // and the menu command use the ordinary route over the dock and rims.
+      const gap=(footing.bowl?.right??branch.left)+74*scale;
+      const spot=Math.min(width-58*scale,Math.max(gap,trunkGrip(branch,floorY(),height,scale).x-45*scale));
+      if(Math.abs(x-spot)>6*scale){
+        pendingAfterNav=()=>startPlay('petal',done);
+        navigateTo({x:spot,y:floorY()});
+        if(Math.abs(x-spot)>220*scale)setState('trot',0);
+        return;
+      }
+      const unit=(branch.right-branch.left)/branchWidth;
+      toyStart={x:(x-branch.left-16*unit)/scale,y:(y-branch.ledgeY+9*unit)/scale};
+    }
     behavior.spendPlay(.14);
     behavior.remember(kind);
-    // Start at the flowering tip if Mochi is sitting under the bough.
-    const branch=kind==='petal'?surfaces.find(s=>s.kind==='tree'):null;
-    const source=branch&&x>branch.left+46*scale
-      ?{x:(x-branch.left)/scale+16,y:(y-branch.ledgeY)/scale}:undefined;
-    play=createPlay(kind,x,footing.playRoom(x,width),scale,source);
+    play=createPlay(toyStart,x,footing.playRoom(x,width),scale);
     afterPlay=done;
     toy.dataset.kind=kind;
     toy.style.opacity='0';
@@ -1338,7 +1356,7 @@ export function mountEnhancedCat(
       earAnnoyance:overPet,
     });
 
-    audio.move(state,pose.stride,pose.lick);
+    audio.move(state,pose.stride,pose.lick,bellOff);
     if(approaching&&motion?.perched){
       pose.watchBird=state==='idle'?Math.min(1,stateAge*4):1;
     }

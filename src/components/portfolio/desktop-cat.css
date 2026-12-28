@@ -15,7 +15,7 @@
 .desk-kitten canvas{position:absolute;left:-106px;bottom:-70px;width:300px;height:260px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
 .desk-kitten[data-motion=held] button{cursor:grabbing}
 .kitten-toy{position:absolute;top:-18px;left:-18px;width:36px;height:36px;pointer-events:none;filter:drop-shadow(0 2px 1px #58374438)}
-.kitten-toy[data-kind=petal]{background:url('/assets/desktop/mochi/cherry-blossom.webp') center/contain no-repeat}
+.kitten-toy[data-kind=petal]{width:18px;height:18px;top:-9px;left:-9px;filter:none;background:url('/assets/desktop/mochi/cherry-blossom.webp') center/contain no-repeat}
 .kitten-toy[data-kind=petal] svg{display:none}
 .kitten-panel,.kitten-speech,.kitten-reminder{
   background:#fffaf1;border:2px solid #19374c;box-shadow:3px 4px #19374c;color:#19374c;

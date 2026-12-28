@@ -34,39 +34,43 @@ function yarn(t:number,run:number){
   return {state,duration,cat,dx:ball-cat,dy:-17-lift,angle:ball/17,tilt:0};
 }
 
-function blossom(t:number,source?:Point){
-  // Drift toward the paw, then tumble with a fresh impulse at each tap.
-  const second=t>=1.6;
-  const last=t>=2.94;
-  const u=last?(t-2.94)/1.16:second?(t-1.6)/1.34:t/1.6;
-  const swipe=Math.abs(t-1.6)<.23||Math.abs(t-2.94)<.23;
+// The first tap sends the flower back up. The second folds it down with
+// the paw, following the same half-sine as the seated swipe in cat-animation.
+function blossom(t:number,source:Point,arrival:number){
+  const u=clamp(t/arrival);
+  const tap=t-arrival,catchTime=tap-1.08;
+  const swipe=Math.abs(tap)<.23||Math.abs(catchTime)<.23;
   const state:CatBehaviorState=swipe?'paw_swipe':'sit';
-  const drift=(source?24:42)*Math.sin(2*Math.PI*u)+((source?.x??92)-47)*(1-u);
-  const dx=47+(last?118*u:second?68*arc(u):drift);
-  const dy=-42+(last?28*u-58*arc(u):second?-89*arc(u):-((source?.y??187)-42)*(1-u));
-  const spin=(hit:number)=>1-Math.exp(-3*Math.max(0,t-hit));
-  const angle=.55*Math.sin(4*t)+.35*t+3.7*spin(1.6)-4.8*spin(2.94);
-  const tilt=.65*Math.sin(5*t)+.56*Math.cos(3*t);
+  const lift=arc(clamp(tap/1.08));
+  const fold=1-Math.cos(clamp(catchTime/.23)*Math.PI/2);
+  const flutter=arc(u)*Math.sin(u*Math.PI*3.6);
+  const dx=source.x+(41-source.x)*ease(u)+18*flutter+24*lift-31*fold;
+  const dy=-source.y+(source.y-45)*u*(.34+.66*u)+7*flutter-66*lift+35*fold;
+  const spin=1-Math.exp(-3*Math.max(0,tap));
+  const angle=.62*Math.sin(4*t)+.35*t+3.9*spin;
+  const tilt=.66*Math.sin(5*t)+.32*Math.cos(3*t);
   return {state,duration:swipe?.46:0,cat:0,dx,dy,angle,tilt};
 }
 
-export function createPlay(kind:ToyKind,start:number,room:{left:number;right:number},scale:number,source?:Point){
-  const facing=source||room.left>room.right?-1:1;
+export function createPlay(toy:'ball'|Point,start:number,room:{left:number;right:number},scale:number){
+  const ball=toy==='ball';
+  const facing=!ball||room.left>room.right?-1:1;
   const run=Math.max(118,Math.min(212+Math.random()*48,Math.max(room.left,room.right)/scale-120));
+  const arrival=ball?1:Math.max(1.4,Math.min(3.8,toy.y/180));
+  const end=ball?4.1:arrival+1.96;
   let elapsed=0;
   return (dt:number)=>{
     const prev=elapsed;
     elapsed+=dt;
-    if(elapsed>=4.1)return null;
-    const ball=kind==='ball';
-    const pose=ball?yarn(elapsed,run):blossom(elapsed,source);
+    if(elapsed>=end)return null;
+    const pose=ball?yarn(elapsed,run):blossom(elapsed,toy,arrival);
     const touched=(time:number)=>prev<time&&elapsed>=time;
     return {
       state:pose.state,duration:pose.duration,facing,
       x:start+pose.cat*facing*scale,
       dx:pose.dx*facing*scale,dy:pose.dy*scale,angle:pose.angle*facing,tilt:pose.tilt,
-      opacity:clamp(Math.min(elapsed/.18,(4.1-elapsed)/.35)),
-      hit:ball?touched(1)||touched(3.16):touched(1.6)||touched(2.94),
+      opacity:clamp(Math.min(elapsed/.18,(end-elapsed)/.35)),
+      hit:touched(arrival)||touched(ball?3.16:arrival+1.08),
     };
   };
 }

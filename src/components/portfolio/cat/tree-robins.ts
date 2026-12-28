@@ -221,6 +221,7 @@ export function createRobins(root:HTMLElement){
     const jaw=meal?.jaw??(catching?smooth(lunge/.19):caught?.58+.42*(1-smooth(age/.2)):released?.88*(1-smooth(age/.34)):0);
     return {
       transition:!quiet&&previous!==flight?flight:undefined,wingbeat,
+      cleanMuzzle:eating&&age>=lickStart+.1&&age-dt<lickStart+.1,
       bite:eating&&bites.some(t=>age>=t+.23&&age-dt<t+.23),
       cue,touchdown,lean,jaw,meal,solo:solo(),perched:perched(),carried:carrying?birds[target].canvas:undefined,
       prompt:caught&&age>=1.95,
@@ -264,6 +265,7 @@ function searchPose(t:number){
 // the bite, then a longer pause to swallow and clean the muzzle.
 const bites=[.46,1.13,1.74,2.66,3.34,4.18];
 const lastBite=bites[bites.length-1]+.52;
+const lickStart=lastBite+.8;
 const mealDuration=lastBite+1.72;
 function mealPose(t:number){
   let open=0,pull=0,draw=0,drop=0;
@@ -277,7 +279,7 @@ function mealPose(t:number){
   const swallow=t-lastBite;
   const lift=smooth((swallow+.35)/.64);
   const gulp=sin(PI*clamp((swallow-.14)/.65))**2;
-  const lick=sin(PI*clamp((swallow-.8)/.55))**2;
+  const lick=sin(PI*clamp((t-lickStart)/.55))**2;
   return {
     lean:.17+.87*smooth(t/.52)+.12*open-.34*pull-1.04*lift-.26*gulp,
     tilt:.17*open-.21*pull-.14*gulp,

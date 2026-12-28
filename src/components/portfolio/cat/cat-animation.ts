@@ -226,7 +226,7 @@ export function createCatAnimationController(){
       yawn:w.yawn,
       groom:washing&&!still?groom.lift:0,
       scratch:w.scratch,
-      swipe:input.state==='paw_swipe'?waveShape:w.paw_swipe,
+      swipe:input.state==='paw_swipe'?waveShape:input.state==='unreachable'?w.paw_swipe:0,
       pounce:w.pounce,
       push:input.state==='pounce'?Math.sin(Math.PI*clamp((tNorm-0.18)/0.82,0,1))**2:0,
       pet:input.state==='pet'&&!still?waveShape:0,

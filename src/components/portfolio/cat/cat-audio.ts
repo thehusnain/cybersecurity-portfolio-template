@@ -2,7 +2,7 @@ import {readDeskPreference,preferenceChange} from '../desk-preferences';
 import type {CatBehaviorState} from './cat-types';
 import type {RobinMotion} from './tree-robins';
 
-const clips=['mochi','purr','robin','wings','paws'] as const;
+const clips=['mochi','purr','robin','wings','paws','lick'] as const;
 type Clip=typeof clips[number];
 const vary=()=>.94+Math.random()*.12;
 
@@ -125,6 +125,13 @@ export function createCatAudio(){
     paw(tree,.34*force,.84);
     paw(tree,.21*force,.91,.075);
   }
+  function jingle(){
+    // A small double strike just after the weight shifts to the front paws.
+    const pitch=vary();
+    tone(2180*pitch,2170*pitch,.032,.31,.028);
+    tone(3510*pitch,3490*pitch,.013,.16,.034);
+    tone(2230*pitch,2210*pitch,.016,.2,.103);
+  }
   function chirp(){tone(490,1060,.07,.15);}
   function lap(){brush(2100,.15,.09);tone(720*vary(),350,.032,.08,.032);}
   function swipe(ball=false){
@@ -153,16 +160,21 @@ export function createCatAudio(){
       case 'unreachable':chirp();break;
     }
   }
-  let lastStride=0,licking=false;
-  function move(state:CatBehaviorState,stride:number,lick:number){
+  let lastStride=0,licking=false,grips=0;
+  function move(state:CatBehaviorState,stride:number,lick:number,bellOff:boolean){
     // Follow paw contacts in cat-gait-enhanced, even across the cycle boundary.
     const prev=lastStride;
     lastStride=stride;
+    if(state!=='climb')grips=0;
     if(!audible())return;
     if(stride!==prev){
       const passed=(phase:number)=>prev<stride?prev<phase&&phase<=stride:phase>prev||phase<=stride;
       const contact=passed(0)||passed(state==='run'?.54:.5);
-      if(state==='climb'&&contact)paw(true,.19,.96);
+      if(state==='climb'&&contact){
+        paw(true,.19,.96);
+        if(!bellOff&&grips%2===0)jingle();
+        grips++;
+      }
       if(state==='walk'){
         if(contact)paw(false,.14);
         if(passed(.29)||passed(.79))paw(false,.07,1.06);
@@ -192,11 +204,10 @@ export function createCatAudio(){
       brush(510,.14*frame.wingbeat,.145,.014);
     }
     if(frame.bite){brush(1130,.23,.13);brush(2190,.14,.09,.053);}
+    if(frame.cleanMuzzle)sample('lick',.32,.94);
     if(frame.touchdown){brush(1260,.17,.18);nextCall=.45;}
     switch(frame.transition){
-      case 'fleeing':
-        if(frame.cue){tone(2220,2170,.039,.37);tone(3512,3460,.017,.16,.04);}
-        sample('robin',.34,1.19,.07);break;
+      case 'fleeing':sample('robin',.34,1.19,.07);break;
       case 'caught':sample('robin',.33,1.32);brush(1580,.2,.25);break;
       case 'released':sample('robin',.26,.92,.13);break;
       case 'finished':chirp();break;
