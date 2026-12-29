@@ -57,8 +57,8 @@ function Companion({entered,current,enabled}:Props&{enabled:boolean}){
       <button
         ref={button}
         type="button"
-        aria-label="Pet Mochi"
-        title="Pet or drag Mochi"
+        aria-label="Pet Tommy"
+        title="Pet or drag Tommy"
         onClick={event=>cat.current?.pet(event.detail===0)}>
         <canvas ref={canvas} aria-hidden="true"/>
       </button>
@@ -71,11 +71,11 @@ function Companion({entered,current,enabled}:Props&{enabled:boolean}){
         </svg>
       </span>
       <span className="kitten-speech" role="status" ref={bubble} hidden/>
-      <button type="button" className="kitten-bell" hidden aria-label="Remove bell and try again" title="Remove Mochi’s bell for one quiet chase">
+      <button type="button" className="kitten-bell" hidden aria-label="Remove bell and try again" title="Remove Tommy’s bell for one quiet chase">
         <BellOff size={14} aria-hidden="true"/> Remove bell <span>and try again</span>
       </button>
       <div className="kitten-song" role="group" aria-labelledby="mochi-song" hidden>
-        <span id="mochi-song" role="status">I can sing, too! Want to hear my song?</span>
+        <span id="mochi-song" role="status">Want to hear me sing?</span>
         <div>
           <button type="button" data-sing><Music2 size={16} aria-hidden="true"/> Yes, sing!</button>
           <button type="button" data-skip>Not now</button>

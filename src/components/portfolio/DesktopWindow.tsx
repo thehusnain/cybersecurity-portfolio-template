@@ -5,7 +5,8 @@ import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/u
 import {DeskTitle} from './DeskApps';
 
 function dockItem(app:string){
-  return document.querySelector<HTMLElement>('[data-launch="'+app+'"]');
+  const icon=document.querySelector<HTMLElement>('[data-launch="'+app+'"]');
+  return icon?.getClientRects().length?icon:document.querySelector<HTMLElement>('.apps-trigger');
 }
 function dockFrame(win:HTMLElement,app:string){
   const dock=dockItem(app)?.getBoundingClientRect();
@@ -86,7 +87,7 @@ export function DesktopWindow({app,title,className,children,finish}:{
         <button aria-label="Minimize" onClick={()=>dismiss(true)}><Minus/></button>
         <button aria-label={max?'Restore size':'Maximize'} onClick={()=>setMax(!max)}>{max?<Minimize2/>:<Maximize2/>}</button>
       </div>}
-      <DialogTitle className={journal?'sr-only':'os-title'} onDoubleClick={()=>setMax(!max)}>
+      <DialogTitle className={journal?'sr-only':'os-title'} onDoubleClick={event=>{if(!getComputedStyle(event.currentTarget).getPropertyValue('--phone'))setMax(!max)}}>
         <DeskTitle>{title}</DeskTitle>
       </DialogTitle>
       <DialogDescription className="sr-only">Husnain’s portfolio application</DialogDescription>

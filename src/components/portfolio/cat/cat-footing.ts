@@ -49,5 +49,9 @@ export function measureFooting(floor:number,scale:number){
     }
     return {left:x-left,right:right-x};
   }
-  return {hop,clear,playRoom,station,bowl};
+  // The dock marks the start of the open floor on desktop. On phones
+  // it sits below the floor, leaving the space left of the bowls free.
+  const inPetalPath=(x:number)=>x>=(onPath?dock.right+42*scale:46*scale)
+    &&x+64*scale<(bowl?.left??innerWidth);
+  return {hop,clear,playRoom,inPetalPath,station,bowl};
 }

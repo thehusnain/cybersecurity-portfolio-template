@@ -6,7 +6,7 @@ type Cue='lastEscape'|'escape'|'waiting'|'miss'|'release'|'thanks'|'continue';
 export type RobinMotion=ReturnType<ReturnType<typeof createRobins>['update']>;
 export type BirdChoice='eat'|'release';
 type Frame={
-  time:number; dt:number; unit:number; forkY:number; dx:number; dy:number;
+  compact:boolean; time:number; dt:number; unit:number; forkY:number; dx:number; dy:number;
   alert:boolean; close:boolean; seated:boolean; grounded:boolean; quiet:boolean;
   silent:boolean; landing:boolean; napAge:number;
 };
@@ -43,7 +43,7 @@ export function createRobins(root:HTMLElement){
   let count=2,searchTime=0;
   let lastFlight=false;
   const solo=()=>count===1;
-  const warnings=['We heard that bell!', 'Pip, that’s the same bell!', 'I hear jingling. Fly!', 'Nice try, Mochi!'];
+  const warnings=['We heard that bell!', 'Pip, that’s the same bell!', 'I hear jingling. Fly!', 'Nice try, Tommy!'];
   function measureFlight(){
     statusBottom=document.querySelector('.desk-status')?.getBoundingClientRect().bottom??0;
   }
@@ -56,7 +56,7 @@ export function createRobins(root:HTMLElement){
     count--;
     searchTime=0;
     if(solo()){
-      chase.title='Chase the last robin with Mochi';
+      chase.title='Chase the last robin with Tommy';
       chase.setAttribute('aria-label',chase.title);
     }
   }
@@ -108,7 +108,7 @@ export function createRobins(root:HTMLElement){
         touchdown=true;
       }else if(flight==='pouncing'){
         // Pip stays on the twig while the other robin takes off. The catch
-        // only completes once Mochi's paws are planted and the head dips.
+        // only completes once Tommy's paws are planted and the head dips.
         if(!silent||!landing){
           if(solo())cue='lastEscape';
           change('fleeing');
@@ -185,7 +185,7 @@ export function createRobins(root:HTMLElement){
       const turn=.34;
       const distance=(p<turn?p*p/turn:2*p-turn)/(2-turn);
       const climb=1-(1-clamp(p/.29))**3;
-      const cruise=Math.max(statusBottom+52*unit,forkY*.44);
+      const cruise=frame.compact?forkY-75*unit:Math.max(statusBottom+52*unit,forkY*.44);
       const startX=released?perchX-28:px;
       // Match the slight rise of the bark towards the trunk.
       const bark=pip?.2:-1.6;
@@ -215,8 +215,11 @@ export function createRobins(root:HTMLElement){
         speaking=true;
         if(reply.hidden)reply.hidden=false;
         if(reply.textContent!==line)reply.textContent=line;
-        const left=Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,searching||joke?x-reply.offsetWidth-46*unit:x+41*unit));
-        reply.style.transform=`translate3d(${left}px,${Math.max(statusBottom+6,y-(searching||joke?47:18)*unit)}px,0)`;
+        const left=frame.compact
+          ?Math.max(9-innerWidth,-337*unit-reply.offsetWidth)
+          :Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,searching||joke?x-reply.offsetWidth-46*unit:x+41*unit));
+        const top=frame.compact?forkY-41:Math.max(statusBottom+6,y-(searching||joke?47:18)*unit);
+        reply.style.transform=`translate3d(${left}px,${top}px,0)`;
       }
     }
     if(!speaking&&!reply.hidden)reply.hidden=true;

@@ -1,9 +1,10 @@
-import {paintPetal,paintTree} from './tree-art';
+import {createPetal,paintTree} from './tree-art';
 import {createRobins} from './tree-robins';
 import {branchWidth,forkX,perchX} from './tree-geometry';
 
 type Interaction='watch'|'launch'|'climb'|'perch'|'near'|'clear';
-type Petal={el:HTMLCanvasElement;x:number;y:number;age:number;phase:number;speed:number};
+type Gust={x:number;y:number;duration:number};
+type Petal={el:HTMLCanvasElement;x:number;y:number;age:number;phase:number;speed:number;gust?:Gust};
 const {sin,cos,PI}=Math;
 
 // The cat and tree share one clock. Pausing, unmounting or hiding the
@@ -14,21 +15,17 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
   const [trunk,branch]=wood.querySelectorAll('canvas');
   const robins=createRobins(pair);
   const treeArt=new Image();
-  let unit=1,forkY=0,h=0;
+  let unit=1,forkY=0,h=0,compact=false;
   let time=0,flex=0,flexSpeed=0,sway=0,swaySpeed=0;
   let previous:Interaction='clear',lastPull=0,nextPetal=3;
   let litter:Petal[]=[];
-  function shed(count:number){
+  function shed(count:number,gust?:Gust){
     for(let i=0;i<count&&litter.length<10;i++){
-      const el=document.createElement('canvas');
-      el.width=60;el.height=40;
-      const c=el.getContext('2d');
-      if(!c)return;
-      c.setTransform(2,0,0,2,6,24);
-      paintPetal(c);
+      const el=createPetal();
       leaves.appendChild(el);
       litter.push({el,x:perchX-102-Math.random()*38,y:Math.random()*27-14,
-        phase:Math.random()*PI*2,age:-i*.083,speed:85+Math.random()*55});
+        phase:Math.random()*PI*2,age:-i*.1,speed:85+Math.random()*55,
+        gust:gust&&{...gust,x:gust.x+(Math.random()-.5)*150*unit,duration:gust.duration*(.92+Math.random()*.24)}});
     }
   }
   function flutter(dt:number){
@@ -37,11 +34,18 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
       if(age<=0)return true;
       const a=age*4+l.phase;
       const fall=l.speed*(age-.24*(1-Math.exp(-age/.24)));
-      const y=forkY+unit*(l.y+fall+8*sin(a));
+      let y=forkY+unit*(l.y+fall+8*sin(a));
+      let x=unit*(l.x-33*age+36*(sin(a)-sin(l.phase)));
+      if(l.gust){
+        const p=age/l.gust.duration;
+        const u=Math.min(1,p);
+        x=l.x*unit+(l.gust.x-l.x*unit)*u*u*(3-2*u)+unit*26*sin(a);
+        y=forkY+(l.gust.y-forkY)*p*(.34+.66*p)+unit*(l.y+8*sin(a));
+      }
       if(age>4.6||y>h+17){l.el.remove();return false}
-      const x=unit*(l.x-33*age+36*(sin(a)-sin(l.phase)));
+      const size=Math.max(.55,unit);
       l.el.style.opacity=String(Math.max(0,Math.min(1,age*10,4.6-age,(h-y)/50)));
-      l.el.style.transform=`translate3d(${x}px,${y}px,0) rotate(${1.5*sin(a)+age*2}rad) scale(${unit},${unit*cos(a*.78)})`;
+      l.el.style.transform=`translate3d(${x}px,${y}px,0) rotate(${1.5*sin(a)+age*2}rad) scale(${size},${size*cos(a*.78)})`;
       return true;
     });
   }
@@ -86,7 +90,7 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
     branch.style.transform=`skewY(${Math.atan(dip/(perchX-forkX))}rad)`;
     const dy=dip*unit;
     const close=loaded||contact==='near'||landing||(climbing&&catY-forkY<124*scale);
-    const birds=robins.update({dt,time,unit,forkY,dx:offset,dy,alert:(!silent&&(climbing||contact==='launch'))||landing,
+    const birds=robins.update({dt,time,unit,forkY,compact,dx:offset,dy,alert:(!silent&&(climbing||contact==='launch'))||landing,
       close,seated,grounded,quiet,silent,landing,napAge});
     if(birds.touchdown)flexSpeed+=20;
     if(litter.length)flutter(dt);
@@ -103,15 +107,17 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
     const perch=ledge.getBoundingClientRect();
     unit=perch.width/branchWidth;
     forkY=ledge.offsetTop;
+    compact=!!getComputedStyle(ledge).getPropertyValue('--phone');
     robins.measureFlight();
     branch.style.transformOrigin=`calc(100% + ${forkX*unit}px) ${forkY}px`;
     // The perch and both birds become available together, after the first paint.
-    ledge.toggleAttribute('data-ready',paintTree(trunk,branch,unit,forkY,treeArt));
+    ledge.toggleAttribute('data-ready',paintTree(trunk,branch,unit,forkY,treeArt,compact));
   }
   treeArt.onload=resize;
   treeArt.src=treeUrl;
   return {
     update,resize,
+    driftTo(x:number,y:number,duration:number){shed(3,{x:x-innerWidth,y,duration});},
     perched:robins.perched,solo:robins.solo,choose:robins.choose,
     dispose(){treeArt.onload=null;ledge.removeAttribute('data-ready')},
   };

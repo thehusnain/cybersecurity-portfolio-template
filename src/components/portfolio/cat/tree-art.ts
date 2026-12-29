@@ -1,7 +1,19 @@
 import {forkX,treeShape} from './tree-geometry';
 
 type Context=CanvasRenderingContext2D;
-export function paintPetal(c:Context){
+// Both windblown and paw-batted petals use this same centered sprite.
+export function createPetal(){
+  const el=document.createElement('canvas');
+  el.width=60;el.height=40;
+  const c=el.getContext('2d');
+  if(c){
+    c.setTransform(2,0,0,2,6,24);
+    paintPetal(c);
+  }
+  return el;
+}
+
+function paintPetal(c:Context){
   c.beginPath();
   c.moveTo(4,-2);
   c.bezierCurveTo(10,-10,22,-10,18,-4);
@@ -20,7 +32,7 @@ export function paintPetal(c:Context){
 // Crop at the centre of the full tree. Leave the middle band at
 // natural scale so the paws and Pip always meet the same patch of bark.
 const {halfWidth,crown,depth,above,below}=treeShape;
-export function paintTree(trunk:HTMLCanvasElement,branch:HTMLCanvasElement,scale:number,forkY:number,tree:HTMLImageElement){
+export function paintTree(trunk:HTMLCanvasElement,branch:HTMLCanvasElement,scale:number,forkY:number,tree:HTMLImageElement,compact:boolean){
   if(!tree.naturalWidth||!trunk.clientHeight||!scale)return false;
   const wood=trunk.getContext('2d'),bough=branch.getContext('2d');
   if(!wood||!bough)return false;
@@ -44,8 +56,10 @@ export function paintTree(trunk:HTMLCanvasElement,branch:HTMLCanvasElement,scale
   wood.imageSmoothingQuality='high';
   wood.drawImage(tree,origin,0,visible,from,left,sky,w,high-sky);
   wood.drawImage(tree,origin,from,visible,to-from,left,high,w,low-high);
-  if(trunk.height>low){
-    wood.drawImage(tree,origin,to,visible,tree.naturalHeight-to,left,low,w,trunk.height-low);
+  const ground=compact?trunk.height-Math.round(7*dpr):trunk.height;
+  if(ground>low){
+    wood.drawImage(tree,origin,to,visible,tree.naturalHeight-to,left,low,w,ground-low);
+    if(compact)finishBase(wood,axis,ground,unit);
   }
   // Follow the gap between the low, flexible bough and the crown. Each
   // slice starts in empty sky, so the upper flowers never split in a gust.
@@ -61,4 +75,34 @@ export function paintTree(trunk:HTMLCanvasElement,branch:HTMLCanvasElement,scale
     start=end;
   }
   return true;
+}
+
+// The mobile trunk ends on Tommy's walking surface above the dock. Broaden
+// just the last few rows of bark so the grain continues down to the ground.
+function finishBase(c:Context,right:number,ground:number,unit:number){
+  const rows=Math.round(46*unit);
+  const width=Math.round(72*unit);
+  for(let i=0;i<rows;i++){
+    const y=ground-rows+i;
+    const span=width+Math.round(33*unit*((i+1)/rows)**3);
+    c.drawImage(c.canvas,right-width,y,width,1,right-span,y,span,1);
+  }
+  c.save();
+  c.setTransform(unit,0,0,unit,right,ground);
+  c.globalCompositeOperation='destination-over';
+  c.scale(1,.09);
+  const shade=c.createRadialGradient(-42,0,4,-42,0,84);
+  shade.addColorStop(0,'#33223670');
+  shade.addColorStop(1,'#33223600');
+  c.fillStyle=shade;
+  c.fillRect(-126,-84,126,168);
+  c.restore();
+  for(const [x,y,angle] of [[-117,2,.16],[-87,0,-.38],[-73,0,.32],[-38,4,-.15],[-19,0,-.26]]){
+    c.save();
+    c.translate(right+x*unit,ground+y*unit);
+    c.rotate(angle);
+    c.scale(unit,.65*unit);
+    paintPetal(c);
+    c.restore();
+  }
 }

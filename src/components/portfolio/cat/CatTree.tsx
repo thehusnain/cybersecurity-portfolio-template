@@ -19,6 +19,8 @@ export function CatTree({enabled}:{enabled:boolean}){
     const observer=new ResizeObserver(scene.resize);
     observer.observe(tree);
     observer.observe(ledge);
+    // Hiding Tommy collapses the phone garden without resizing the screen.
+    observer.observe(tree.querySelector('.cat-bough')!);
     return ()=>{
       observer.disconnect();
       treeScenes.delete(ledge);
@@ -40,7 +42,7 @@ export function CatTree({enabled}:{enabled:boolean}){
       <canvas className="cat-bird" width={256} height={256} aria-hidden="true" hidden/>
       <canvas className="cat-bird" width={256} height={256} aria-hidden="true" hidden/>
       <button type="button" className="cat-bird-button"
-        aria-label="Chase Pip and the other robin with Mochi" title="Click to play with Mochi and the robins"
+        aria-label="Chase Pip and the other robin with Tommy" title="Click to play with Tommy and the robins"
         onClick={()=>window.dispatchEvent(new Event('portfolio:chase-pip'))}/>
       <span className="robin-speech" hidden aria-hidden="true"/>
     </div>

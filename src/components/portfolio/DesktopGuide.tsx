@@ -10,8 +10,8 @@ const tips=[
   ['attacks','Attacks','Compare normal requests, attack payloads and defenses.'],
   ['model','Prompt Vault','Chat with Pip to unlock the vault. Open the guidebook to learn about prompt injection.'],
   ['map','Threat Map','Explore reported cyberattacks by country.'],
-  ['terminal','Terminal','Try help to see the commands, or type meow to call Mochi.'],
-  ['settings','Settings','Choose a wallpaper or turn Mochi and the sound effects on or off.'],
+  ['terminal','Terminal','Try help to see the commands, or type meow to call Tommy.'],
+  ['settings','Settings','Choose a wallpaper or turn Tommy and the sound effects on or off.'],
 ] as const;
 export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
   const [open,setOpen]=useState(false);
@@ -30,8 +30,8 @@ export function DesktopGuide({visit}:{visit:(id:typeof tips[number][0])=>void}){
     {open&&<aside aria-label="Desk guide">
       <header>Things to try<button aria-label="Close guide" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X/></button></header>
       {tips.map(([id,title,tip])=><button key={id} onClick={()=>{setOpen(false);visit(id)}}><InkIcon name={id}/><span><strong>{title}</strong>{tip}</span></button>)}
-      <p>Rub Mochi’s back to pet him, drag him around, or offer some milk. After a busy spell, he’ll tuck himself in for a nap.</p>
-      <p>Click the robins to start a chase. The first time, the robins hear Mochi’s bell. When the pair returns, choose “Remove bell” for a quiet second try.</p>
+      <p>Rub Tommy’s back to pet him, drag him around, or offer some milk. After a busy spell, he’ll tuck himself in for a nap.</p>
+      <p>Click the robins to start a chase. The first time, the robins hear Tommy’s bell. When the pair returns, choose “Remove bell” for a quiet second try.</p>
       <p>Press Escape to close a window.</p>
       <p>Pixel Cat Loaf cursor by <a href="https://sweezy-cursors.com/" target="_blank" rel="noopener noreferrer"><u>Sweezy Cursors</u></a></p>
     </aside>}

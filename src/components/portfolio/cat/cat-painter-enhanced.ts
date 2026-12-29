@@ -123,7 +123,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     return g;
   }
 
-  // Exact grey tabby palette matching original Mochi.
+  // Exact grey tabby palette matching original Tommy.
   const cream='#fffaf2';
   const silver='#82889a';
   const stripe='#303445';
@@ -367,7 +367,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       c.save();
       const progress=p.meal?.draw??0;
       c.translate(0,15+5*jaw);
-      // Keep the top of the grip inside the jaws. As Mochi draws Pip
+      // Keep the top of the grip inside the jaws. As Tommy draws Pip
       // in, the tail turns down and passes through that same point.
       c.clip(new Path2D('M-62 5 Q-20 5 -8 -1 Q0 -6 8 -1 Q20 5 62 5 V90 H-62Z'));
       c.scale(-1.23,1.09);
@@ -780,7 +780,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       stroke('M54 -63 Q75 -52 70 -29',1.5,'#ffe0a6cc');
       c.restore();
     }
-    // Gentle floating Zzz drifting cleanly above Mochi's sleeping head (never over ears).
+    // Gentle floating Zzz drifting cleanly above Tommy's sleeping head (never over ears).
     if(p.sleep>0.65){
       c.save();
       c.font='700 13px var(--font-site, sans-serif)';
@@ -916,7 +916,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
         pose=blendStride(planted,bow,play);
       }
       // Stop on four planted paws instead of freezing the final running
-      // stride as Mochi lowers the head or straightens up after a drink.
+      // stride as Tommy lowers the head or straightens up after a drink.
       if(p.drink>0.02)pose=blendStride(enhancedLandingPose(moveWeight,0,0),drinkPose(),p.drink);
       if(p.pullUp>0.02)pose=blendStride(pose,hangPose(p.pullUp),p.pullUp);
       if(p.stance>0.02)pose=blendStride(pose,enhancedLandingPose(p.stance,p.reach,p.brace),p.stance);

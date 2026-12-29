@@ -1,0 +1,169 @@
+.desk-launcher{display:contents}
+.book-site .utilities .apps-trigger{display:none}
+
+/* A home screen and an app drawer share the desktop's app list. */
+@media (max-width:960px){
+  .book-site.pixel-site,.os-window{--phone:1}
+  .book-site.pixel-site{
+    --status-top:max(4px,env(safe-area-inset-top));
+    --bar:calc(var(--status-top) + 44px);
+    --safe-bottom:max(10px,env(safe-area-inset-bottom));
+    --dock:calc(60px + var(--safe-bottom));
+    --edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right));
+    --hero-zone:clamp(158px,35dvh,340px);
+    --garden:calc(100dvh - var(--hero-zone) - var(--dock));
+    --unit:clamp(.28px,min(.154vw,var(--garden) / 742),.91px);
+    --fork:calc(var(--hero-zone) + 390 * var(--unit));
+    --bubble-width:min(234px,100vw - 350 * var(--unit) - 22px);
+    --bubble-left:max(12px,(100vw - 350 * var(--unit) - var(--bubble-width)) / 2);
+    --bubble-top:clamp(var(--hero-zone),var(--fork) - 64 * var(--unit),100dvh - var(--dock) - 158px);
+    height:100dvh;overflow:clip;
+  }
+  .book-site .desk-status{inset:var(--status-top) var(--edge) auto;height:44px;gap:6px}
+  .desk-status .system-tray{flex:1;min-width:0}
+  .desk-status .clock-anchor{order:-1;margin-right:auto}
+  .desk-status .tray-clock{font-size:16px;width:auto;min-width:0}
+  .desk-status .tray-icon{width:clamp(36px,10vw,46px);height:44px}
+  .desk-status .tray-icon svg{width:21px;height:21px}
+  .desk-status .star-count{font-size:15px}
+  .desk-status .star-note::before{right:24px}
+  .book-site .desktop-wallpaper .paper-main,.book-site .desktop-shortcuts{display:none}
+  .book-site .book-desktop{
+    display:grid;flex:none;height:100%;grid-template-columns:100%;
+    grid-template-rows:minmax(0,1fr) var(--dock);
+    padding:var(--bar) 0 0;gap:0;align-items:stretch;min-width:0;
+  }
+  .book-site .desk-launcher{
+    display:grid;grid-template-columns:100%;align-items:center;
+    height:calc(var(--hero-zone) - var(--bar));width:100%;
+    padding-inline:var(--edge);overflow:auto;overscroll-behavior:contain;
+  }
+  .book-site:has(.kitten-layer[inert][aria-hidden=true]) .desk-launcher{height:100%}
+  .book-site .desk-copy{grid-area:1/1;width:100%;text-align:center}
+  .desk-copy h1{font-size:clamp(24px,min(9vw,4.6dvh),52px);line-height:1.25;margin:.16em 0 .25em}
+  .desk-copy :is(.desk-byline,.bio-copy){font-size:clamp(16px,min(5.3vw,2.65dvh),25px);line-height:1.25}
+  .desk-copy .bio-copy{max-width:17em;margin:auto;text-wrap:balance}
+  .desk-links{justify-content:center;gap:clamp(10px,4vw,28px);margin-top:clamp(4px,1.2dvh,14px)}
+  .desk-links :is(a,button){min-height:42px;font-size:clamp(14px,3.9vw,17px);gap:5px}
+  .desk-links svg{width:18px}
+  .book-site.pixel-site .book-desktop .desk-toolbar{
+    grid-area:2/1;align-self:end;z-index:44;margin-bottom:var(--safe-bottom);
+  }
+  .book-site .utilities{
+    gap:clamp(5px,2.6vw,18px);padding:4px 12px 4px 6px;border-radius:30px;
+    background:#fffdf4e6;border:1px solid #fff;box-shadow:0 2px 0 #17344b29,0 4px 16px #203b5114;
+  }
+  .book-site .utilities .apps-trigger{
+    display:flex;align-items:center;gap:5px;width:auto;aspect-ratio:auto;padding:0 14px 0 10px;height:44px;
+    font-size:17px;font-weight:bold;color:#fffdf5;background:#1c3c55;border-radius:24px;
+  }
+  .book-site .utilities .apps-trigger svg{flex:none;width:23px;height:23px;color:#ffda8a}
+  .book-site .utilities :is([data-launch],.guide-toggle,.music-launch){width:44px;height:44px}
+  .book-site .utilities :is([data-launch],.guide-toggle,.music-launch) .ink-icon{width:32px}
+  .book-site .guide aside{color:#182e42;text-shadow:none;position:fixed;left:50%;bottom:calc(var(--dock) + 6px)}
+
+  /* Keep the full tree anchored to the right, with room to climb above
+     the bowls. The perch shares its coordinates with the birds and cat. */
+  .book-site .cat-tree{--unit:inherit;--fork:inherit}
+  .book-site .cat-tree-wood{bottom:var(--dock)}
+  .book-site .cat-bird-button{height:46px;top:calc(var(--fork) - 35px);width:max(68px,112 * var(--unit))}
+  .cat-tree .robin-speech{width:max-content;font-size:13px;padding:4px 7px;max-width:var(--bubble-width);white-space:normal;text-align:center}
+  .book-site .cat-station{right:calc(176 * var(--unit));bottom:calc(var(--dock) + 4px)}
+  .cat-station .cat-station-svg{width:clamp(68px,21vw,104px)}
+  .cat-station .cat-bowl-action{right:3%;bottom:98%;font-size:12px;padding:3px 7px}
+  .cat-station .cat-bowl-action:after{content:"";position:absolute;inset:-5px -4px -24px}
+  .desk-kitten :is(.kitten-choice,.kitten-song,.kitten-speech,.kitten-bell,.kitten-stop){
+    left:calc(var(--bubble-left) + var(--bubble-width)/2 - var(--cat-x));
+    top:calc(var(--bubble-top) - var(--cat-y));bottom:auto;
+    max-width:var(--bubble-width);text-wrap:balance;
+  }
+  .desk-kitten :is(.kitten-choice,.kitten-song){
+    width:var(--bubble-width);font-size:14px;padding:7px 6px;border-radius:12px 12px 12px 4px;
+  }
+  .desk-kitten :is(.kitten-choice,.kitten-song) div{gap:5px;margin-top:5px}
+  .desk-kitten :is(.kitten-choice,.kitten-song) button{font-size:14px;padding:4px;min-height:38px;white-space:nowrap}
+  .desk-kitten .kitten-speech{font-size:14px;padding:5px 8px}
+  .desk-kitten .kitten-bell{width:max-content;font-size:14px;padding:9px 12px}
+  .desk-kitten .kitten-bell span{display:none}
+  .desk-kitten .kitten-stop{width:max-content;min-height:36px}
+  .book-site:has(.desk-kitten :is(.kitten-speech,.kitten-choice,.kitten-song,.kitten-bell):not([hidden])) .robin-speech{visibility:hidden}
+
+  /* Keep the journal's page proportions. All other apps occupy the viewport. */
+  html body .os-window[data-slot=dialog-content][data-max]:not(.journal-dialog){
+    width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;
+  }
+  .os-window[data-archive] .os-title{height:48px}
+  .os-window[data-archive] .os-title .desk-drag{
+    padding:0 48px;font-size:17px;gap:6px;pointer-events:none;white-space:nowrap;
+  }
+  .os-window .os-title .desk-drag svg{display:block;width:23px;height:23px}
+  .os-window[data-archive] .traffic{
+    inset:env(safe-area-inset-top) env(safe-area-inset-right) auto env(safe-area-inset-left);
+    height:48px;justify-content:space-between;pointer-events:none
+  }
+  .os-window .traffic button{width:46px;height:48px;pointer-events:auto}
+  .os-window .traffic button:before{width:25px;height:25px}
+  .os-window .traffic button svg{width:13px;height:13px}
+  .os-window .traffic button:last-child{display:none}
+  .os-window :is(input,textarea,select){font-size:16px}
+}
+@media(max-width:960px) and (max-height:650px){
+  .book-site.pixel-site{--hero-zone:max(164px,35dvh)}
+  .desk-copy .desk-byline{display:none}
+  .desk-copy h1{line-height:1.22;margin:.1em 0 .16em}
+  .desk-links{margin-top:0}
+  .desk-links :is(a,button){min-height:36px}
+  .desk-kitten :is(.kitten-song,.kitten-choice){padding:4px;font-size:13px}
+  .desk-kitten :is(.kitten-song,.kitten-choice) button{min-height:34px;font-size:13px}
+}
+@media(max-width:410px),(max-width:960px) and (max-height:650px){
+  .desk-kitten :is(.kitten-choice,.kitten-song) button svg{display:none}
+}
+@media(min-width:460px) and (max-width:960px) and (orientation:landscape){
+  .book-site.pixel-site{
+    --hero-zone:var(--bar);--unit:clamp(.26px,var(--garden) / 740,.78px);
+    --bubble-width:clamp(132px,49vw - 362 * var(--unit),216px);
+    --bubble-left:49vw;
+  }
+  .book-site .desk-launcher{height:100%;width:49%;padding-inline:2vw}
+  .desk-copy h1{font-size:clamp(20px,3.85vw,36px)}
+  .desk-copy .bio-copy{font-size:clamp(15px,2.65vw,22px)}
+  .desk-links{gap:1.5vw}
+  .desk-links :is(a,button){font-size:clamp(12px,2vw,16px);gap:3px}
+  .desk-links svg{width:15px}
+  .cat-station .cat-station-svg{width:72px}
+  .book-site .cat-station{right:max(66px,176 * var(--unit))}
+  .os-window .flag-game{grid-template-columns:35% minmax(0,1fr);grid-template-rows:1fr}
+  .os-window .flag-mission{flex-direction:column;justify-content:center;overflow:auto}
+  .os-window .flag-chat header,.os-window .flag-log{padding:7px}
+  .os-window .flag-chat form{margin:6px;padding:5px}
+  .os-window .flag-scene{display:none}
+}
+@media(min-width:460px) and (max-width:555px) and (orientation:landscape){
+  .desk-links svg,.os-window .flag-chat :is(.vault-avatar,header small){display:none}
+  .desk-kitten :is(.kitten-choice,.kitten-song) button{font-size:12px}
+}
+[data-slot=dialog-overlay]:has(+.phone-drawer){background:#18354d58;backdrop-filter:blur(9px)}
+.phone-drawer[data-slot=dialog-content]{
+  width:min(94vw,622px);max-width:none;max-height:calc(100dvh - 26px);overflow:auto;
+  background:#fffdf5f5;color:#182e42;border:2px solid #223c52;border-radius:24px;
+  padding:18px 6px 24px;gap:16px;box-shadow:0 4px 0 #1a344c;overscroll-behavior:contain;
+}
+.phone-drawer [data-slot=dialog-title]{font:700 23px/1.25 var(--font-site);text-align:center}
+.phone-drawer [data-slot=dialog-close]{width:44px;height:44px;display:grid;place-items:center;top:9px;right:10px;color:inherit}
+.phone-drawer [data-slot=dialog-close] svg{width:20px;height:20px}
+.phone-drawer .desktop-shortcuts{
+  grid-area:auto;left:auto;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3dvh,30px) 0;
+}
+.phone-drawer .desktop-shortcuts [data-launch=terminal]{grid-area:auto}
+.phone-drawer .desktop-shortcuts button{gap:5px;font-size:clamp(14px,4vw,18px);touch-action:manipulation;align-content:center;min-height:48px}
+.phone-drawer .desktop-shortcuts .rooftop{white-space:nowrap;padding:0}
+.phone-drawer .desktop-shortcuts .ink-icon{width:clamp(36px,min(14.5vw,9dvh),68px)}
+.phone-drawer .desktop-shortcuts [data-minimized=true]:after{bottom:-5px}
+@media(orientation:landscape),(min-width:600px){
+  .phone-drawer .desktop-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,3.4dvh,22px) 0}
+  .phone-drawer .desktop-shortcuts button{font-size:clamp(13px,3.5dvh,17px)}
+  .phone-drawer .desktop-shortcuts .ink-icon{width:clamp(30px,10.8dvh,54px)}
+}

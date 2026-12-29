@@ -4,7 +4,7 @@ import {Milk} from 'lucide-react';
 
 /**
  * Hand-drawn ceramic cat meal & milk bowl sitting on the desktop floor.
- * Clicking "Add milk" fills the bowl and immediately calls Mochi over to lap it up.
+ * Clicking "Add milk" fills the bowl and immediately calls Tommy over to lap it up.
  */
 export function CatBowl(){
   const [{level:milkLevel,drinking,ripple},setProgress]=useState({level:0,drinking:false,ripple:0});
@@ -31,7 +31,7 @@ export function CatBowl(){
       className="cat-bowl-action"
       onClick={addMilk}
       disabled={hasMilk||drinking}
-      aria-label={drinking?'Mochi is drinking milk':hasMilk?'Milk bowl is full':'Add milk to Mochi’s bowl'}>
+      aria-label={drinking?'Tommy is drinking milk':hasMilk?'Milk bowl is full':'Add milk to Tommy’s bowl'}>
       <Milk size={13} aria-hidden="true"/>
       <span>{drinking?'Drinking…':hasMilk?'Milk ready':'Add milk'}</span>
     </button>

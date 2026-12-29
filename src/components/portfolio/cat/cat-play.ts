@@ -52,11 +52,15 @@ function blossom(t:number,source:Point,arrival:number){
   return {state,duration:swipe?.46:0,cat:0,dx,dy,angle,tilt};
 }
 
+export function petalTravelTime(source:Point){
+  return Math.max(1.4,Math.min(3.8,Math.hypot(source.x,source.y)/185));
+}
+
 export function createPlay(toy:'ball'|Point,start:number,room:{left:number;right:number},scale:number){
   const ball=toy==='ball';
-  const facing=!ball||room.left>room.right?-1:1;
+  const facing=ball&&room.left>room.right?-1:1;
   const run=Math.max(118,Math.min(212+Math.random()*48,Math.max(room.left,room.right)/scale-120));
-  const arrival=ball?1:Math.max(1.4,Math.min(3.8,toy.y/180));
+  const arrival=ball?1:petalTravelTime(toy);
   const end=ball?4.1:arrival+1.96;
   let elapsed=0;
   return (dt:number)=>{

@@ -20,7 +20,7 @@ export function SystemSettings({wallpaper,onWallpaper}:{wallpaper:DesktopWallpap
     {section==='Personalize'?<section className="sys-personalize" aria-label="Personalize">
       <div className="sys-controls">
         <button id="cat-companion" role="switch" aria-checked={catEnabled} onClick={()=>saveDeskPreference('hf-cat',catEnabled?'off':'on')}>
-          <PawPrint aria-hidden="true"/> Show Mochi <i/>
+          <PawPrint aria-hidden="true"/> Show Tommy <i/>
         </button>
         <button role="switch" aria-checked={sounds} disabled={!catEnabled} onClick={()=>saveDeskPreference('hf-cat-sounds',sounds?'off':'on')}>
           <Volume2 aria-hidden="true"/> Cat &amp; bird sounds <i/>

@@ -11,7 +11,7 @@ export type AutonomyDecision=
 
 /**
  * Autonomous needs-driven planner. Maintains energy, curiosity, playfulness,
- * and affection with gentle organic variation so Mochi never loops predictably.
+ * and affection with gentle organic variation so Tommy never loops predictably.
  */
 export function createCatBehavior(){
   const needs:CatNeeds={
@@ -35,7 +35,7 @@ export function createCatBehavior(){
       needs.affection=clamp(needs.affection+dt*0.08,0,1);
       needs.energy=clamp(needs.energy+dt*0.006,0,1);
     }else{
-      // Quiet breaks recharge Mochi. Nap timing is handled by the desktop controller.
+      // Quiet breaks recharge Tommy. Nap timing is handled by the desktop controller.
       needs.energy=clamp(needs.energy+dt*0.008,0,1);
       needs.curiosity=clamp(needs.curiosity+dt*0.016,0,1);
       needs.playfulness=clamp(needs.playfulness+dt*0.013,0,1);
@@ -69,10 +69,10 @@ export function createCatBehavior(){
     if(recent.length>3)recent.shift();
   }
 
-  function decide(floor:CatSurface,currentX:number,underTree:boolean):AutonomyDecision{
+  function decide(floor:CatSurface,currentX:number,inPetalPath:boolean):AutonomyDecision{
     // Lead with something lively. After that, exclude the last three tricks
     // and vary the odds as the cat plays and rests.
-    if(!recent.length)return {kind:underTree&&Math.random()<.3?'petal':'ball'};
+    if(!recent.length)return {kind:inPetalPath&&Math.random()<.3?'petal':'ball'};
     const fraction=(currentX>floor.right*.52?.32:.52)+Math.random()*.12;
     const x=floor.left+(floor.right-floor.left)*fraction;
     const options:Array<{item:AutonomyDecision;weight:number}>=[
@@ -84,7 +84,7 @@ export function createCatBehavior(){
       {item:{kind:'yawn'},weight:needs.energy<.65?.48:.2},
       {item:{kind:'explore',target:{x,y:floor.ledgeY}},weight:1},
     ];
-    const chosen=pickWeighted(options.filter(({item})=>!recent.includes(item.kind)&&(item.kind!=='petal'||underTree)))??{kind:'sit'};
+    const chosen=pickWeighted(options.filter(({item})=>!recent.includes(item.kind)&&(item.kind!=='petal'||inPetalPath)))??{kind:'sit'};
     if(chosen.kind!=='ball'&&chosen.kind!=='petal')remember(chosen.kind);
     return chosen;
   }

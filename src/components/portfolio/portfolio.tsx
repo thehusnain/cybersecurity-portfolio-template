@@ -11,10 +11,10 @@ import {Terminal} from './Workstation';
 import {CatLoader} from './CatLoader';
 import {DesktopCat} from './DesktopCat';
 import {DesktopWindow} from './DesktopWindow';
-import {ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
+import {Grip,ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
 import {Credentials,EvidencePreview,Work,Competitions,Internships} from './ArchiveApps';
 import {AboutJournal} from './AboutJournal';
-import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {Dialog,DialogTrigger,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {asset,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
 import {DesktopGuide} from './DesktopGuide';
@@ -34,6 +34,7 @@ import './desktop.css';
 import './windows.css';
 import './terminal.css';
 import './learning-apps.css';
+import './phone.css';
 
 const Attacks=dynamic(loadApp.attacks,{loading:()=> <CatLoader label="Opening Attacks"/>});
 const PromptChallenge=dynamic(loadApp.model,{loading:()=> <CatLoader label="Opening Prompt Vault"/>});
@@ -54,23 +55,30 @@ const utilities=[['settings','Settings']] as const;
 const apps=[...shortcuts,...utilities,['resume','Résumé']] as const;
 type App=typeof apps[number][0];
 
-function Desktop({launch,minimized,children}:{launch:(id:App)=>void;minimized:App[];children:React.ReactNode}){
+type LauncherProps={launch:(id:App)=>void;minimized:App[]};
+function Shortcuts({launch,minimized}:LauncherProps){
+  return <nav className="desktop-shortcuts" aria-label="Applications">
+    {shortcuts.map(([id,title],i)=><button key={id} data-opening-sound data-launch={id} data-minimized={minimized.includes(id)}
+        style={{animationDelay:(i%2)*.025+Math.floor(i/2)*.03+'s'}} onClick={()=>launch(id)}>
+      <span className="shortcut-art"><InkIcon name={id}/></span>
+      <span className="rooftop">{title}</span>
+    </button>)}
+  </nav>;
+}
+
+function Desktop({launch,minimized,children}:LauncherProps&{children:React.ReactNode}){
   return <main id="main" className="book-desktop" tabIndex={-1}>
-    <nav className="desktop-shortcuts" aria-label="Applications">
-      {shortcuts.map(([id,title],i)=><button key={id} data-opening-sound data-launch={id} data-minimized={minimized.includes(id)}
-          style={{animationDelay:(i%2)*.025+Math.floor(i/2)*.03+'s'}} onClick={()=>launch(id)}>
-        <span className="shortcut-art"><InkIcon name={id}/></span>
-        <span className="rooftop">{title}</span>
-      </button>)}
-    </nav>
-    <div className="desk-copy">
-      <p className="desk-byline">Hi, I’m</p>
-      <h1>Husnain Fiaz</h1>
-      <p className="bio-copy">A BSCS undergraduate focused on web security and red teaming.</p>
-      <div className="desk-links">
-        <button type="button" data-launch="resume" data-minimized={minimized.includes('resume')} onClick={()=>launch('resume')}><FaFilePdf color="var(--link-icon,#b83823)"/> Résumé</button>
-        <a href="https://github.com/thehusnain" target="_blank" rel="noreferrer"><FaGithub color="var(--link-icon,#161b22)"/> GitHub</a>
-        <a href="https://www.linkedin.com/in/thehusnainfiaz/" target="_blank" rel="noreferrer"><FaLinkedin color="var(--link-icon,#0a66c2)"/> LinkedIn</a>
+    <div className="desk-launcher">
+      <Shortcuts launch={launch} minimized={minimized}/>
+      <div className="desk-copy">
+        <p className="desk-byline">Hi, I’m</p>
+        <h1><span>Husnain</span> <span>Fiaz</span></h1>
+        <p className="bio-copy">A BSCS undergraduate focused on web security and red teaming.</p>
+        <div className="desk-links">
+          <button type="button" data-launch="resume" data-minimized={minimized.includes('resume')} onClick={()=>launch('resume')}><FaFilePdf color="var(--link-icon,#b83823)"/> Résumé</button>
+          <a href="https://github.com/thehusnain" target="_blank" rel="noreferrer"><FaGithub color="var(--link-icon,#161b22)"/> GitHub</a>
+          <a href="https://www.linkedin.com/in/thehusnainfiaz/" target="_blank" rel="noreferrer"><FaLinkedin color="var(--link-icon,#0a66c2)"/> LinkedIn</a>
+        </div>
       </div>
     </div>
     {children}
@@ -94,6 +102,16 @@ export function Portfolio(){
     if(document.documentElement.dataset.splashComplete)ready();
     return ()=>window.removeEventListener('portfolio:splash-complete',ready);
   },[entered]);
+  const [drawer,setDrawer]=useState(false);
+  useEffect(()=>{
+    if(!drawer)return;
+    const trigger=document.querySelector('.apps-trigger')!;
+    const observer=new ResizeObserver(()=>{
+      if(!trigger.getClientRects().length)setDrawer(false);
+    });
+    observer.observe(trigger);
+    return ()=>observer.disconnect();
+  },[drawer]);
   const [current,setCurrent]=useState<App|null>(null);
   const [minimized,setMinimized]=useState<App[]>([]);
   const savedVolume=Number(useDeskPreference('hf-volume','0.7'));
@@ -114,12 +132,13 @@ export function Portfolio(){
     if(!entered)return;
     const read=()=>{
       const app=folders.find(([id])=>'#'+id===location.hash)?.[0]??null;
-      setEvidence(null);setCurrent(app);setMinimized(list=>list.filter(id=>id!==app));
+      setDrawer(false);setEvidence(null);setCurrent(app);setMinimized(list=>list.filter(id=>id!==app));
     };
     read();window.addEventListener('popstate',read);window.addEventListener('hashchange',read);
     return()=>{window.removeEventListener('popstate',read);window.removeEventListener('hashchange',read)};
   },[entered]);
   function launch(id:App){
+    setDrawer(false);
     setMinimized(list=>list.filter(item=>item!==id));
     setCurrent(id);
     if(folders.some(([key])=>key===id)&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
@@ -131,14 +150,26 @@ export function Portfolio(){
   return <div className="pixel-site book-site" data-dark-wallpaper={darkWallpaper||undefined} onClickCapture={onClickCapture} onInputCapture={onInputCapture} onKeyDownCapture={onKeyDownCapture}>
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground wallpaper={wallpaper}/>
-    <DesktopCat entered={entered} current={current}/>
+    <DesktopCat entered={entered} current={drawer?'drawer':current}/>
     <div className="desk-status" role="group" aria-label="Desktop status">
       <SystemTray volume={volume} onVolume={adjustVolume}/>
-      <PortfolioStar blocked={Boolean(current)}/>
+      <PortfolioStar blocked={drawer||Boolean(current)}/>
     </div>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">
         <nav aria-label="Utilities" className="utilities">
+          <Dialog open={drawer} onOpenChange={setDrawer}>
+            <DialogTrigger asChild>
+              <button type="button" className="apps-trigger" aria-label="All apps">
+                <Grip aria-hidden="true" strokeWidth={3}/> Apps
+              </button>
+            </DialogTrigger>
+            <DialogContent className="phone-drawer" onCloseAutoFocus={event=>{if(current)event.preventDefault()}}>
+              <DialogTitle>All apps</DialogTitle>
+              <DialogDescription className="sr-only">Choose an app to open it.</DialogDescription>
+              <Shortcuts launch={launch} minimized={minimized}/>
+            </DialogContent>
+          </Dialog>
           {utilities.map(([id,title])=><button key={id} data-launch={id} aria-label={title} title={title}
               data-opening-sound data-minimized={minimized.includes(id)} onClick={()=>launch(id)}><InkIcon name={id}/></button>)}
           <DesktopGuide visit={launch}/>

@@ -7,7 +7,7 @@ export function DeskTitle({children}:{children:React.ReactNode}){
   const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   return <span className="desk-drag" onPointerDown={e=>{
     if(!e.isPrimary||e.button!==0)return;
-    const win=e.currentTarget.closest<HTMLElement>('[role=dialog]');if(!win||win.dataset.max==="true")return;
+    const win=e.currentTarget.closest<HTMLElement>('[role=dialog]');if(!win||win.dataset.max==="true"||getComputedStyle(win).getPropertyValue("--phone"))return;
     const r=win.getBoundingClientRect();drag.current={x:e.clientX,y:e.clientY,left:r.left+r.width/2,top:r.top+r.height/2};e.currentTarget.setPointerCapture(e.pointerId);
   }} onPointerMove={e=>{
     const p=drag.current,win=e.currentTarget.closest<HTMLElement>('[role=dialog]');if(!p||!win)return;

@@ -12,13 +12,14 @@
   cursor:grab;pointer-events:auto;
 }
 .desk-kitten>button:disabled{pointer-events:none}
-.desk-kitten canvas{position:absolute;left:-106px;bottom:-70px;width:300px;height:260px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
+.desk-kitten>button canvas{position:absolute;left:-106px;bottom:-70px;width:300px;height:260px;pointer-events:none;filter:drop-shadow(0 1px 1px #20263e70) drop-shadow(0 0 1px #fff9)}
 .desk-kitten:is([data-motion=sleep],[data-motion=lie_down])>button:first-child{width:154px;left:-77px;height:61px;border-radius:40% 40% 14% 14%}
 .desk-kitten:is([data-motion=sleep],[data-motion=lie_down]) canvas{left:-73px}
 .desk-kitten[data-motion=held] button{cursor:grabbing}
 .kitten-toy{position:absolute;top:-18px;left:-18px;width:36px;height:36px;pointer-events:none;filter:drop-shadow(0 2px 1px #58374438)}
-.kitten-toy[data-kind=petal]{width:18px;height:18px;top:-9px;left:-9px;filter:none;background:url('/assets/desktop/mochi/cherry-blossom.webp') center/contain no-repeat}
-.kitten-toy[data-kind=petal] svg{display:none}
+.kitten-toy[data-kind=petal]{width:30px;height:20px;top:-10px;left:-15px;filter:none}
+.kitten-toy canvas{width:100%;height:100%}
+.kitten-toy[data-kind=petal] svg,.kitten-toy:not([data-kind=petal]) canvas{display:none}
 .kitten-speech{
   background:#fffaf1;border:2px solid #19374c;box-shadow:3px 4px #19374c;color:#19374c;
   font:15px/1.28 var(--font-site);
@@ -39,12 +40,6 @@
 .cat-station[data-crossing] .cat-bowl-action:not(:focus-visible){opacity:0;pointer-events:none}
 .cat-bowl-action:hover:enabled{background:#e4f2fb;transform:translateY(-1px)}
 .cat-bowl-action:disabled{right:42%;opacity:.9;cursor:default;background:#eef6fa}
-@media(max-width:760px){
-  .cat-station{right:clamp(75px,19vw,108px);bottom:clamp(56px,9.5vh,76px)}
-  .cat-station-svg{width:86px}
-  .cat-bowl-action{right:0}
-}
-
 @media(prefers-reduced-motion:reduce){
   .cat-bowl-action{transition:none}
 }
@@ -97,39 +92,4 @@
 :is(.kitten-choice,.kitten-song) button:last-child{background:#ffe4c8}
 :is(.kitten-choice,.kitten-song) button:is(:hover,:focus-visible){background:#19374c;color:white}
 .desk-kitten:has(:is(.kitten-choice,.kitten-song):not([hidden])) .kitten-speech{display:none}
-@media(max-width:760px){
-  :is(.kitten-choice,.kitten-song){padding:6px 8px;font-size:14px;border-radius:12px 4px 12px 12px}
-  :is(.kitten-choice,.kitten-song) div{margin-top:4px}
-}
 .cat-leaves canvas{position:absolute;right:0;top:0;width:30px;height:20px;opacity:0}
-@media(max-width:760px){
-  .cat-tree{--unit:clamp(.24px,.077vw,.54px);--fork:calc(var(--status-top) + 42px + 362 * var(--unit))}
-  .book-site:has(.cat-tree) .desktop-shortcuts{margin-bottom:54px}
-  .cat-bird-button{top:calc(var(--fork) - 33px);height:42px}
-  .robin-speech{font-size:13px;padding:4px 7px}
-  .kitten-bell{bottom:14px;font-size:12px;padding:4px 6px}
-  .kitten-bell span{display:none}
-  .kitten-speech[data-perched]{font-size:13px;max-width:94vw;padding:3px 8px;border-radius:12px 3px 12px 12px}
-}
-@media(max-width:760px) and (max-height:805px){
-  .book-site:has(.cat-tree) .book-desktop{row-gap:8px}
-  .book-site:has(.cat-tree) .desktop-shortcuts{row-gap:clamp(6px,1.2dvh,10px);margin-bottom:56px}
-  .book-site:has(.cat-tree) .desktop-shortcuts .ink-icon{width:clamp(32px,5.65dvh,42px)}
-}
-@media(max-width:385px){
-  /* Keep the music button clear of Mochi's path above the toolbar. */
-  .book-site.pixel-site:has(.cat-tree) .desk-toolbar{--tool:clamp(25px,12vw - 13px,32px);gap:0}
-  .book-site:has(.cat-tree) .utilities{gap:0}
-  .book-site:has(.cat-tree) :is(.utilities>button,.music-launch,.guide-toggle){width:var(--tool);min-height:40px}
-}
-@media(max-width:350px){
-  .cat-tree{--unit:.25px}
-}
-@media(max-width:760px) and (max-height:650px){
-  .cat-station{bottom:max(51px,env(safe-area-inset-bottom))}
-  .book-site:has(.cat-tree) .desktop-shortcuts{margin-bottom:66px;row-gap:5px}
-  .book-site:has(.cat-tree) .book-desktop{row-gap:4px;padding-top:calc(var(--status-top) + 44px);padding-bottom:max(6px,env(safe-area-inset-bottom))}
-  .book-site:has(.cat-tree) .desk-links{margin-top:5px}
-  .book-site:has(.cat-tree) .desk-links :is(a,button){gap:4px;font-size:14px}
-  .book-site:has(.cat-tree) .desktop-shortcuts .ink-icon{width:clamp(28px,5.2dvh,34px)}
-}

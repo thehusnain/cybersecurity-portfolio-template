@@ -3,7 +3,7 @@ import type {CatSurface} from './cat-types';
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 
 /**
- * Mochi's ears reach ~118 local pixels above the paws (y=0).
+ * Tommy's ears reach ~118 local pixels above the paws (y=0).
  * Keeping ledgeY >= minHeadroom ensures the full cat is ALWAYS visible on screen.
  */
 export function minHeadroom(scale:number){

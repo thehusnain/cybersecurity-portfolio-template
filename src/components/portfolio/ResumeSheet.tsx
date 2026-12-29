@@ -3,15 +3,15 @@ import type {ReactNode} from 'react';
 import {CodeXml,Award,GraduationCap,PawPrint,ShieldCheck,Star,Terminal} from 'lucide-react';
 
 export function ResumeSheet({actions}:{actions?:ReactNode}){
-  return <article className="cat-cv" aria-label="Mochi’s résumé">
+  return <article className="cat-cv" aria-label="Tommy’s résumé">
     <header className="cv-mast">
       <div className="cv-portrait">
-        <Image unoptimized src="/assets/desktop/cats/messaging-pfp.jpeg" alt="Mochi, a cat in a cowboy hat, gives a thumbs-up" width={150} height={150}/>
+        <Image unoptimized src="/assets/desktop/cats/messaging-pfp.jpeg" alt="Tommy, a cat in a cowboy hat, gives a thumbs-up" width={150} height={150}/>
         <Star className="cv-badge" aria-hidden="true"/>
       </div>
       <div>
         <p className="cv-hand">Hi, I’m</p>
-        <h1>Mochi</h1>
+        <h1>Tommy</h1>
         <p className="cv-degree">Undergraduate in Computer Naps</p>
         <p className="cv-rank"><PawPrint/> Chief Mouse Inspector</p>
       </div>
