@@ -2,6 +2,7 @@ import {loadTreeImage,treeUrl} from './cat/tree-image';
 
 // Share import sites with the app launchers so the bundler emits one chunk per app.
 export const loadApp={
+  about:()=>import('./AboutJournal').then(m=>m.AboutJournal),
   attacks:()=>import('./Attacks').then(m=>m.Attacks),
   model:()=>import('./PromptChallenge').then(m=>m.PromptChallenge),
   browser:()=>import('./TraceBrowser').then(m=>m.TraceBrowser),

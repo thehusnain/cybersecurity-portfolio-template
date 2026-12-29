@@ -21,6 +21,7 @@ export type BodyStridePose={
   rump:number;
   chest:number;
   arch:number;
+  spineSlope?:number;
   front:FootState;
   hind:FootState;
   farFront:FootState;
@@ -203,6 +204,33 @@ export function enhancedLandingPose(stance:number,reach:number,brace:number):Bod
   };
 }
 
+// Keep the pads planted through the look and crouch, then extend the hind
+// legs, reach with the forepaws and settle onto all four at touchdown.
+export function branchDeparture(stance:number,peer:number,load:number,flight:number):BodyStridePose{
+  const pose=enhancedLandingPose(stance,0,0);
+  const arc=sin(PI*flight);
+  const push=sin(PI*Math.min(1,flight/.46));
+  const reach=sin(PI*Math.max(0,(flight-.38)/.62));
+  pose.shoulder+=4*peer-5*load;
+  pose.hip-=3*load;
+  pose.chest+=8*peer+10*load-4*push+7*reach;
+  pose.rump+=16*load-21*arc;
+  if(flight>0&&flight<1)pose.spineSlope=arc*(pose.chest-pose.rump);
+  for(const foot of [pose.front,pose.farFront]){
+    foot.x+=14*reach-6*push;
+    foot.y-=13*push+4*arc;
+    foot.fold=.13*peer+.19*load+.32*push;
+    foot.roll=push;
+  }
+  for(const foot of [pose.hind,pose.farHind]){
+    foot.x+=8*reach-23*push;
+    foot.y-=22*arc+9*reach;
+    foot.fold=.42*load+.6*arc;
+    foot.roll=-arc;
+  }
+  return pose;
+}
+
 function blendFoot(a:FootState,b:FootState,t:number):FootState{
   return {
     x:a.x+(b.x-a.x)*t,
@@ -292,11 +320,12 @@ export function drawEnhancedStride(
   fur:(far:boolean,hind:FootState,front:FootState)=>void,
   play=0
 ){
-  const {hip:h,shoulder:a,rump:r,chest:b,arch}=s;
-  const back=`M${h-20} ${r-4} C${h-15} ${r-33} ${h+20} ${r-20-arch} ${h+31} ${r-21-arch+play*5}
-    C${a-14} ${b-21-arch-play*3} ${a+3} ${b-30} ${a+12} ${b-25}
+  const {hip:h,shoulder:a,rump:r,chest:b,arch,spineSlope=0}=s;
+  // Follow the pitch from hips to shoulders as the hindquarters rise in flight.
+  const back=`M${h-20} ${r-4} C${h-15} ${r-33} ${h+20} ${r-20-arch+spineSlope*.32} ${h+31} ${r-21-arch+play*5+spineSlope*.5}
+    C${a-14} ${b-21-arch-play*3-spineSlope*.24} ${a+3} ${b-30} ${a+12} ${b-25}
     Q${a+25} ${b-20} ${a+19} ${b}`;
-  const belly=`C${a-26} ${b+19-Math.min(arch,3)-play*3} ${h+25} ${r+11+play*6} ${h+16} ${r+11+play*6}`;
+  const belly=`C${a-26} ${b+19-Math.min(arch,3)-play*3} ${h+25} ${r+11+play*6+spineSlope*.36} ${h+16} ${r+11+play*6+spineSlope*.22}`;
   for(const far of [true,false]){
     const front=far?s.farFront:s.front;
     const hind=far?s.farHind:s.hind;

@@ -8,40 +8,39 @@ import {PawPrint} from 'lucide-react';
 import './splash-entry.css';
 
 export function SplashEntry({children,media}:{children:ReactNode;media:string[]}){
-  const [timedOut,setTimedOut]=useState(false);
+  const [open,setOpen]=useState(false);
   const [ready,setReady]=useState(false);
-  const [requested,setRequested]=useState(false);
-  const open=timedOut||(ready&&requested);
+  const entry=useRef<HTMLButtonElement>(null);
+  const chime=useRef<HTMLAudioElement>(null);
+  const last=useRef({x:0,y:0,step:0});
   useVisitCount(open);
   const volume=Number(useDeskPreference('hf-volume','0.7'));
-  const chime=useRef<HTMLAudioElement|null>(null);
+
   useEffect(()=>{
     const controller=new AbortController();
-    // A stalled connection must never lock the visitor out of the desktop.
-    const deadline=window.setTimeout(()=>setTimedOut(true),15000);
-    void preloadMedia(media,controller.signal).finally(()=>{
-      clearTimeout(deadline);
-      if(!controller.signal.aborted)setReady(true);
+    // Only the mounted desktop can dismiss the splash. Optional downloads
+    // run in the background and never block the first interaction.
+    const frame=requestAnimationFrame(()=>{
+      setReady(true);
+      entry.current?.focus({preventScroll:true});
     });
-    return ()=>{clearTimeout(deadline);controller.abort();};
+    const timer=window.setTimeout(()=>setOpen(true),4000);
+    void preloadMedia(media,controller.signal).catch(()=>{ /* Apps can load on demand. */ });
+    return ()=>{
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      controller.abort();
+    };
   },[media]);
+
   function enter(){
-    if(requested)return;
+    setOpen(true);
     const sound=chime.current;
-    if(sound&&volume>0){
+    if(sound&&Number.isFinite(volume)&&volume>0){
       sound.volume=Math.min(1,volume)*.65;
       void sound.play().catch(()=>{});
     }
-    setRequested(true);
   }
-  const entry=useRef<HTMLButtonElement>(null);
-  const last=useRef({x:0,y:0,step:0});
-  useEffect(()=>{
-    if(open||requested)return;
-    entry.current?.focus({preventScroll:true});
-    const timer=window.setTimeout(()=>setRequested(true),10000);
-    return ()=>clearTimeout(timer);
-  },[open,requested]);
   useEffect(()=>{
     if(!open)return;
     document.documentElement.dataset.splashComplete='true';
@@ -50,37 +49,41 @@ export function SplashEntry({children,media}:{children:ReactNode;media:string[]}
     return ()=>{delete document.documentElement.dataset.splashComplete};
   },[open]);
   function follow(e:PointerEvent<HTMLButtonElement>){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const {clientX:x,clientY:y}=e;
     const el=e.currentTarget;
     el.style.setProperty('--look-x',((x/innerWidth-.5)*20)+'px');
     el.style.setProperty('--look-y',((y/innerHeight-.5)*14)+'px');
     const dx=x-last.current.x,dy=y-last.current.y;
-    if(Math.hypot(dx,dy)<55)return;
+    if(Math.hypot(dx,dy)<68)return;
     const step=last.current.step+1;
-    const stamp=el.querySelectorAll<SVGElement>('.paw-trace svg')[step%10];
+    const paws=el.querySelectorAll<SVGElement>('.paw-trace svg');
+    const stamp=paws[step%paws.length];
     const angle=Math.atan2(dy,dx)+Math.PI/2;
     stamp.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'rad) translateX('+(step%2?8:-8)+'px)';
     stamp.getAnimations().forEach(a=>a.cancel());
     stamp.animate([
-      {opacity:.9},
-      {opacity:.75,offset:.25},
+      {opacity:.28},
+      {opacity:.2,offset:.25},
       {opacity:0},
-    ],{duration:1650,easing:'ease-out'});
+    ],{duration:850,easing:'ease-out'});
     last.current={x,y,step};
   }
   return <>
     <div className="splash-underlay" inert={!open}>{children}</div>
     <audio ref={chime} src="/sounds/splash.mp3" preload="auto"/>
-    {!open&&<button ref={entry} type="button" className="splash-entry" onClick={enter} onPointerMove={follow}
-      aria-label="Enter Husnain’s portfolio">
+    {!open&&<button ref={entry} type="button" className="splash-entry" onClick={enter}
+      onPointerMove={follow} aria-label="Enter Husnain’s portfolio">
       <span className="splash-art" aria-hidden="true">
-        <span className="paw-trace">{Array.from({length:10},(_,i)=><PawPrint key={i}/>)}</span>
+        <span className="paw-trace">{Array.from({length:6},(_,i)=><PawPrint key={i}/>)}</span>
       </span>
       <span className="splash-group">
-        <CatLoader label={ready?"Portfolio ready":"Portfolio loading"} ready={ready}/>
-        <span className="splash-hint">{requested?'Opening desktop…':'Click anywhere to continue'}</span>
+        <CatLoader label={ready?'Portfolio ready':'Portfolio loading'} ready={ready}/>
+        <span className="splash-hint" style={{visibility:ready?'visible':'hidden'}}>
+          <span>Click</span><span>Tap</span> anywhere to continue
+        </span>
       </span>
     </button>}
+    {!ready&&!open&&<a className="splash-retry" href="">Taking too long? Reload the portfolio</a>}
   </>;
 }

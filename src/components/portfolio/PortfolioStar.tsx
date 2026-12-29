@@ -3,12 +3,12 @@
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import {Star,X} from 'lucide-react';
-import {CatReaction,catFolder} from './CatReaction';
+import {PublicReviews,Rating,ReviewCat} from './PortfolioReviews';
 import {usePortfolioContent} from './PortfolioContent';
 import {readDeskPreference,saveDeskPreference,useDeskPreference} from './desk-preferences';
 import './portfolio-star.css';
 
-type ResponseState='ask'|'saving'|'thanks'|'later'|'error';
+type ResponseState='ask'|'write'|'read'|'thanks'|'later';
 const format=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
 
 export function PortfolioStar({blocked}:{blocked:boolean}){
@@ -17,12 +17,18 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
   const [total,setTotal]=useState<number|null>(null);
   const [open,setOpen]=useState(false);
   const [stage,setStage]=useState<ResponseState>('ask');
+  const reviewed=useDeskPreference('hf-reviewed','')==='yes';
+  const [name,setName]=useState('');
+  const [text,setText]=useState('');
+  const [rating,setRating]=useState(0);
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
   const root=useRef<HTMLDivElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
   const sending=useRef(false);
   const visible=open&&!blocked;
   const count=total??stars;
-  const done=stage==='thanks'||stage==='later';
+
 
   const [canInvite,setCanInvite]=useState(true);
   useEffect(()=>{
@@ -43,30 +49,42 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
     };
     document.addEventListener('pointerdown',outside);
     document.addEventListener('keydown',escape);
-    const timer=stage==='saving'?undefined:setTimeout(()=>setOpen(false),done?4200:8000);
+    const timer=stage==='ask'||stage==='later'?setTimeout(()=>setOpen(false),stage==='later'?4200:8000):undefined;
     return ()=>{
       document.removeEventListener('pointerdown',outside);
       document.removeEventListener('keydown',escape);
       clearTimeout(timer);
     };
-  },[visible,done,stage]);
+  },[visible,stage]);
 
-  async function giveStar(){
-    if(starred||sending.current)return;
+  async function submit(review:boolean){
+    if(sending.current||(!review&&starred))return;
+    if(review){
+      if(!rating)return setError('Tommy can’t count invisible stars. Choose one to five.');
+      if(!name.trim())return setError('Who left these paw prints? Add a name or nickname.');
+      if(!text.trim())return setError('The cat got your words! Write a review first.');
+    }
     sending.current=true;
-    setStage('saving');
+    setBusy(true);
+    setError('');
     try{
       const id=readDeskPreference('hf-star-id','')||crypto.randomUUID();
       saveDeskPreference('hf-star-id',id);
-      const r=await fetch('/api/stars',{method:'POST',headers:{'x-portfolio-star':id}});
+      const headers=new Headers({'x-portfolio-star':id});
+      if(review)headers.set('Content-Type','application/json');
+      const r=await fetch(review?'/api/reviews':'/api/stars',{
+        method:'POST',headers,body:review?JSON.stringify({rating,name:name.trim(),text:text.trim()}):undefined,
+      });
+      if(r.status===429)return setError('Too many paw prints at once. Please try again in a minute.');
       if(!r.ok)throw Error();
       const value=(await r.json() as {stars?:unknown}|null)?.stars;
       if(typeof value!=='number'||!Number.isSafeInteger(value)||value<1)throw Error();
       setTotal(value);
       saveDeskPreference('hf-starred','yes');
+      if(review)saveDeskPreference('hf-reviewed','yes');
       setStage('thanks');
-    }catch{setStage('error')}
-    finally{sending.current=false}
+    }catch{setError('Tommy missed the save button. Please try again.')}
+    finally{sending.current=false;setBusy(false)}
   }
 
   return <div ref={root} className="portfolio-star" onBlur={event=>{
@@ -76,10 +94,10 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
       aria-controls={visible?'star-note':undefined}
       data-invite={canInvite&&!open&&!blocked&&!starred?true:undefined}
       data-starred={starred||undefined}
-      aria-label={(starred?'You starred this portfolio':'Star this portfolio')+(count===null?'':', '+count+' stars')}
+      aria-label={(starred?'Portfolio reviews, you starred this portfolio':'Star and review this portfolio')+(count===null?'':', '+count+' stars')}
       onClick={()=>{
         setCanInvite(false);
-        if(!sending.current)setStage(starred?'thanks':'ask');
+        if(!sending.current)setStage(reviewed?'read':'write');
         setOpen(!visible);
       }}>
       <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
@@ -93,26 +111,52 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
         {Array.from({length:9},(_,i)=><i key={i} style={{rotate:(i*40)+'deg'}}><Star/></i>)}
       </span>}
     </button>
-    {visible&&<aside id="star-note" className="star-note" aria-label="Portfolio stars" data-stage={stage}>
+    {visible&&<aside id="star-note" className="star-note" aria-label="Portfolio reviews" data-stage={stage}>
       <button type="button" aria-label="Close star message" className="star-dismiss" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X size={16}/></button>
-      <div role="status" className="star-copy">
-        {stage==='thanks'?<>
-          <CatReaction cat="victory"/>
-          <div><strong>You made my day!</strong><p>One star, four happy paws. Thank you!</p></div>
-        </>:stage==='later'?<>
-          <Image src={catFolder+'ok.webp'} width={88} height={88} unoptimized alt="OK, says a teary cat giving a thumbs-up"/>
-          <div><strong>All good.</strong><p>Back to chasing petals!</p></div>
-        </>:stage==='saving'?<p>Adding your star…</p>:stage==='error'?
-          <p>I couldn’t save your star. Try again?</p>:
-          <p>Enjoying the portfolio?<br/>Give it a star!</p>}
-      </div>
-      {!done&&stage!=='saving'&&<div className="star-choices">
-        <button type="button" onClick={giveStar}><Image src="/assets/desktop/like.gif" className="like-icon" alt="" width={23} height={23} unoptimized/>{stage==='error'?'Try again':'Star'}</button>
-        <button type="button" onClick={()=>{
-          try{sessionStorage.setItem('hf-star-declined','yes')}catch{}
-          setStage('later');
-        }}>Not now</button>
-      </div>}
+      {stage==='write'||stage==='read'?<>
+        <div className="review-tabs">
+          <button type="button" aria-pressed={stage==='write'} onClick={()=>setStage('write')}>{reviewed?'Update review':'Write a review'}</button>
+          <button type="button" aria-pressed={stage==='read'} onClick={()=>setStage('read')} disabled={busy}>Public reviews</button>
+        </div>
+        <div className="review-body" key={stage}>
+          {stage==='read'?<PublicReviews/>:<form onSubmit={event=>{event.preventDefault();void submit(true)}} onInput={()=>setError('')}>
+            <Rating disabled={busy} value={rating} onChange={setRating}/>
+            <label htmlFor="reviewer">Display name</label>
+            <input id="reviewer" type="text" placeholder="Your nickname" maxLength={40} value={name}
+              aria-describedby="name-tip" autoComplete="off" disabled={busy} onChange={e=>setName(e.target.value)}/>
+            <p id="name-tip">Try a nickname. Real names are fine too.</p>
+            <label htmlFor="review-text">Your review <small>{text.length}/400</small></label>
+            <textarea id="review-text" rows={3} maxLength={400} placeholder="What stood out to you?"
+              aria-describedby="review-tip" disabled={busy} value={text} onChange={e=>setText(e.target.value)}/>
+            <p id="review-tip">Your name, rating and review are public.</p>
+            {(busy||error)&&<div className="star-copy review-feedback" role="status">
+              <ReviewCat cat={busy?'watch':'panic'}/><p>{busy?'Tommy’s saving it…':error}</p>
+            </div>}
+            <div className="star-choices">
+              <button type="submit" disabled={busy}>{reviewed?'Replace my review':'Post public review'}</button>
+              {!starred&&<button type="button" disabled={busy} onClick={()=>void submit(false)}><Star size={16}/>Star only</button>}
+            </div>
+          </form>}
+        </div>
+      </>:<>
+        <div role="status" className="star-copy">
+          {stage==='thanks'?<>
+            <ReviewCat cat="victory"/>
+            <div><strong>You made my day!</strong><p>{reviewed?'Your review is public. Tommy sends a high five!':'One star, four happy paws. Thank you!'}</p></div>
+          </>:stage==='later'?<>
+            <ReviewCat cat="ok"/>
+            <div><strong>All good.</strong><p>Back to chasing petals!</p></div>
+          </>:<><ReviewCat cat="watch"/><p>Enjoying the portfolio? Leave a star or a review!</p></>}
+        </div>
+        {stage==='thanks'&&<div className="star-choices"><button onClick={()=>setStage('read')}>See public reviews</button></div>}
+        {stage==='ask'&&<div className="star-choices">
+          <button type="button" onClick={()=>setStage('write')}><Star size={16}/>Rate it</button>
+          <button type="button" onClick={()=>{
+            try{sessionStorage.setItem('hf-star-declined','yes')}catch{}
+            setStage('later');
+          }}>Not now</button>
+        </div>}
+      </>}
     </aside>}
   </div>;
 }

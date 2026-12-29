@@ -10,6 +10,7 @@ function lidPulse(t:number,close:number,hold:number,open:number){
   return u*u*(3-2*u);
 }
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
+export const napTiming={settle:2.45,wake:2.15};
 
 export type AnimInputs={
   state:CatBehaviorState;
@@ -100,7 +101,7 @@ export function createCatAnimationController(){
     // Reverse the same motion from the current frame if a pet interrupts a nap.
     const resting=input.state==='lie_down'||input.state==='sleep';
     const wake=input.state==='pet'||input.state==='sit';
-    nap=still?Number(resting):clamp(nap+dt*(resting?1/1.75:wake?-1/1.45:-5),0,1);
+    nap=still?Number(resting):clamp(nap+dt*(resting?1/napTiming.settle:wake?-1/napTiming.wake:-5),0,1);
     const phase=(start:number,end:number)=>{
       const t=clamp((nap-start)/(end-start),0,1);
       return t*t*(3-2*t);
@@ -138,7 +139,7 @@ export function createCatAnimationController(){
       case 'land_low':reaction=.46*lidPulse(age,.05,.012,.14);break;
       case 'get_up':reaction=.45*lidPulse(age-.06,.1,.025,.36);break;
     }
-    w.blink=still?0:attentive?reaction:naturalBlink;
+    w.blink=still?0:attentive?reaction:naturalBlink*(1-phase(.12,.38));
 
     // Trigger soft dust burst when landing hard.
     if(input.state==='land_high'&&input.stateAge<0.12)dust=1;
@@ -228,11 +229,12 @@ export function createCatAnimationController(){
       brace,
       crouch:w.crouch,
       sit:w.sit,
-      lieDown:phase(0,.75),
-      sleep:phase(.32,.88),
-      blanket:phase(.43,1),
+      lieDown:phase(0,.78),
+      restHead:phase(.09,.84),
+      sleep:phase(.34,.84),
+      blanket:phase(.46,1),
       stretch:w.stretch,
-      yawn:w.yawn,
+      yawn:input.state==='yawn'&&!still?waveShape**2:0,
       groom:washing&&!still?groom.lift:0,
       scratch:w.scratch,
       swipe:input.state==='paw_swipe'?waveShape:input.state==='unreachable'?w.paw_swipe:0,
@@ -255,7 +257,7 @@ export function createCatAnimationController(){
       swing,
       bellSwing:still?0:bellAngle,
       twist,
-      breathAmp:still?0.2:input.state==='sleep'?1.4:1,
+      breathAmp:still?0.2:1+.4*phase(.55,1),
       purr:input.purrLevel,
       dust:still?0:dust,
       darkBackdrop:input.darkBackdrop,

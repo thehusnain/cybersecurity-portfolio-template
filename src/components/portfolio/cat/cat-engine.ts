@@ -7,7 +7,7 @@ import {perchSteps} from './cat-route';
 import {createPetal} from './tree-art';
 import {createPlay,petalTravelTime,type ToyKind} from './cat-play';
 import {drinkingAt,drinkDuration} from './cat-lick';
-import {createCatAnimationController} from './cat-animation';
+import {createCatAnimationController,napTiming} from './cat-animation';
 import {createCatAudio} from './cat-audio';
 import {createCatBehavior} from './cat-behavior';
 import {createEnhancedCatPainter} from './cat-painter-enhanced';
@@ -32,6 +32,7 @@ import type {
   Point,
 } from './cat-types';
 
+const branchPrepDuration=1.55;
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 function ease(n:number){
   const t=clamp(n,0,1);
@@ -480,7 +481,7 @@ export function mountEnhancedCat(
     if(support?.kind==='tree'){
       descent={phase:'look',turn:0,after};
       activeStep=null;
-      setState('crouch',1.55,()=>{
+      setState('crouch',branchPrepDuration,()=>{
         if(!descent)return;
         const to={x:clearFloorX(x-Math.min(width*.27,335*scale)),y:floorY()};
         descent.phase='leap';
@@ -745,9 +746,9 @@ export function mountEnhancedCat(
       activities=0;
       const settle=()=>{
         facing=x<width/2?1:-1;
-        setState('lie_down',1.75,()=>setState('sleep',19+Math.random()*8,()=>{
+        setState('lie_down',napTiming.settle,()=>setState('sleep',19+Math.random()*8,()=>{
           nextDecisionAt=clock+5;
-          setState('sit',1.55,()=>setState('stretch',1.8,()=>setState('sit',0)));
+          setState('sit',napTiming.wake,()=>setState('yawn',1.65,()=>setState('sit',0)));
         }));
       };
       const spot=clearFloorX(x);
@@ -1302,19 +1303,20 @@ export function mountEnhancedCat(
         pose.barkSlope=facing*trunkGrip(branch,y,trunkBase(),scale).slope*pose.climb;
       }
     }
-    if(descent?.phase==='look'){
-      const load=ease((stateAge-1.15)/.32);
-      pose.peer=ease((stateAge-.12)/.57)*(1-.55*load);
-      pose.gazeY=1;
-      pose.stance=ease(stateAge/.34);
-      pose.crouch=load;
-      pose.brace=load;
-    }else if(descent?.phase==='leap'&&jumpArc){
-      pose.bound=jumpArc.elapsed/jumpArc.duration;
-      pose.dive=true;
-      pose.gazeY=1;
-      pose.air=1;
+    if(descent?.phase==='look'||descent?.phase==='leap'){
+      // Set all four paws first, peer over the edge, then load the hind legs.
+      // Carry the same pose across takeoff until the legs extend.
+      const flight=jumpArc?jumpArc.elapsed/jumpArc.duration:0;
+      const age=jumpArc?branchPrepDuration:stateAge;
+      pose.stance=ease(age/.48);
+      pose.brace=ease((age-1.08)/.41)*(1-ease(flight/.22));
+      pose.peer=ease((age-.25)/.6)*(1-.55*pose.brace)*(1-ease(flight/.78));
+      pose.gazeY=lerp(pose.gazeY,1,ease(age/.36)*(1-ease((flight-.76)/.24)));
       pose.crouch=0;
+      if(jumpArc){
+        pose.bound=flight;
+        pose.air=1;
+      }
     }
     // The last step has already brought the torso level with the floor.
     if(!treeStep)pose.climb=0;

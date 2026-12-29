@@ -1,7 +1,12 @@
+.splash-underlay[inert]{visibility:hidden}
+.splash-retry{position:fixed;z-index:1001;bottom:10%;left:50%;translate:-50% 0;text-align:center;color:#183954;visibility:hidden;animation:show-retry 0s 12s forwards}
+@keyframes show-retry{to{visibility:visible}}
+.splash-hint span+span{display:none}
+@media(pointer:coarse){.splash-hint span:first-child{display:none}.splash-hint span+span{display:inline}}
 button.splash-entry{position:fixed;inset:0;z-index:1000;width:100%;height:100%;display:grid;place-items:center;color:#142d42;background:white;overflow:hidden;text-align:center;transition:none;isolation:isolate}
 .splash-art,.splash-art:before,.paw-trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .splash-art:before{content:"";background-image:linear-gradient(#457e9916 1px,transparent 1px),linear-gradient(90deg,#457e9916 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse at center,transparent 25%,#000 88%)}
-.paw-trace svg{position:absolute;fill:currentColor;stroke:none;opacity:0;width:32px;height:32px;top:-16px;left:-16px;color:#246885}
+.paw-trace svg{position:absolute;fill:currentColor;stroke:none;opacity:0;width:21px;height:21px;top:-10px;left:-10px;color:#396789}
 .splash-group{position:relative;display:grid;justify-items:center}
 .splash-hint{margin-top:7px;color:#476479;font-size:clamp(14px,1.1vw,16px);line-height:1.45}
 @media(max-height:490px){.splash-orbit{width:34dvh}.splash-title{margin-top:10px}}

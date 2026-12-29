@@ -11,9 +11,8 @@ import {Terminal} from './Workstation';
 import {CatLoader} from './CatLoader';
 import {DesktopCat} from './DesktopCat';
 import {DesktopWindow} from './DesktopWindow';
-import {Grip,ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
+import {Camera,Grip,ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
 import {Credentials,EvidencePreview,Work,Competitions,Internships} from './ArchiveApps';
-import {AboutJournal} from './AboutJournal';
 import {Dialog,DialogTrigger,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {asset,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
@@ -36,6 +35,7 @@ import './terminal.css';
 import './learning-apps.css';
 import './phone.css';
 
+const AboutJournal=dynamic(loadApp.about,{loading:()=> <CatLoader label="Opening journal"/>});
 const Attacks=dynamic(loadApp.attacks,{loading:()=> <CatLoader label="Opening Attacks"/>});
 const PromptChallenge=dynamic(loadApp.model,{loading:()=> <CatLoader label="Opening Prompt Vault"/>});
 const ThreatMap=dynamic(loadApp.map,{
@@ -84,6 +84,33 @@ function Desktop({launch,minimized,children}:LauncherProps&{children:React.React
     {children}
   </main>;
 }
+function ScreenshotNotice(){
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    let timer:number;
+    function onShortcut(event:KeyboardEvent){
+      // Some keyboards only deliver Print Screen on release. Never intercept the OS shortcut.
+      const print=event.key==='PrintScreen'||event.code==='PrintScreen';
+      const combo=event.type==='keydown'&&event.metaKey&&event.shiftKey&&
+        ['Digit3','Digit4','Digit5','KeyS'].includes(event.code);
+      if(event.repeat||(!print&&!combo))return;
+      clearTimeout(timer);
+      setVisible(true);
+      timer=window.setTimeout(()=>setVisible(false),2800);
+    }
+    window.addEventListener('keydown',onShortcut);
+    window.addEventListener('keyup',onShortcut);
+    return ()=>{
+      clearTimeout(timer);
+      window.removeEventListener('keydown',onShortcut);
+      window.removeEventListener('keyup',onShortcut);
+    };
+  },[]);
+  return <div role="status" className="screenshot-notice">
+    {visible&&<><Camera size={18} aria-hidden="true"/>Screenshot shortcut detected</>}
+  </div>;
+}
+
 export function Portfolio(){
   const [evidence,setEvidence]=useState<Evidence|null>(null),[zoom,setZoom]=useState(false);
   const [collection,setCollection]=useState<Evidence[]>([]);
@@ -151,6 +178,7 @@ export function Portfolio(){
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground wallpaper={wallpaper}/>
     <DesktopCat entered={entered} current={drawer?'drawer':current}/>
+    {entered&&<ScreenshotNotice/>}
     <div className="desk-status" role="group" aria-label="Desktop status">
       <SystemTray volume={volume} onVolume={adjustVolume}/>
       <PortfolioStar blocked={drawer||Boolean(current)}/>

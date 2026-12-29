@@ -1,5 +1,6 @@
 import {
   blendStride,
+  branchDeparture,
   crouchPose,
   drawEnhancedStride,
   drinkPose,
@@ -32,7 +33,6 @@ export type EnhancedCatPose={
   barkSlope?:number;
   descending?:boolean;
   peer?:number;
-  dive?:boolean;
   bound?:number;
   watchBird?:number;
   lookUp?:number;
@@ -52,6 +52,7 @@ export type EnhancedCatPose={
   crouch:number;
   sit:number;
   lieDown:number;
+  restHead:number;
   blanket:number;
   sleep:number;
   stretch:number;
@@ -283,7 +284,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       const pupilW=clamp(4.8+alert*1.4-annoyed*1.3,2.8,6.5);
       const pupilH=clamp(6.5+alert*0.5,5.0,7.2);
       const dx=mix(p.gazeX*2.1,1.65,travel*0.76);
-      const dy=mix(p.gazeY*1.85,-0.35+(p.descending?1.5:-1.5)*p.climb,travel*0.76);
+      const dy=mix(p.gazeY*1.85,-0.35+(p.descending?1.5:-1.5)*p.climb,travel*0.76)+2.2*(p.peer??0);
       oval(dx,dy,pupilW,pupilH,'#12171c');
       oval(-2.7,-3.5,2.25,2.35,'#fffffa');
       oval(3,2,1.05,1.05,'#ffffffc7');
@@ -308,7 +309,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       speechAnchor.x=e/2-150;
       speechAnchor.y=f/2-190;
     }
-    const travel=Math.max(p.walk,p.trot,p.run,p.air,p.climb,p.drink*0.55,p.stretch*0.6,p.pounce*0.65);
+    const travel=p.peer!==undefined?p.stance:Math.max(p.walk,p.trot,p.run,p.air,p.climb,p.drink*0.55,p.stretch*0.6,p.pounce*0.65);
     const twitch=Math.pow(Math.max(0,cos(p.time*2.7)),28);
     const earMoodFlat=p.earFlat*0.42+p.dizzy*0.36+p.swipe*0.2;
     const earMoodPerk=p.earAlert*0.14;
@@ -336,7 +337,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     }
 
     c.save();
-    c.translate(13*turn,0);
+    c.translate(13*turn,3*(p.peer??0));
     c.scale(1-Math.abs(turn)*(0.22-0.07*travel),1);
     for(const side of [-1,1]){
       eyes(side,p,turn,travel);
@@ -728,9 +729,10 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.save();
     // Roll the hem from the hind paws over the back, staying opaque
     // while the cuff travels. Keep the bottom edge planted on the floor.
-    c.globalAlpha=Math.min(1,amount*7);
-    c.translate(-42*(1-amount),0);
-    c.scale(.17+.83*amount,(1.07-breath*.016)*(.2+.8*amount+.12*sin(Math.PI*amount)));
+    const roll=sin(Math.PI*amount);
+    c.globalAlpha=1-(1-amount)**4;
+    c.translate(-52*(1-amount),0);
+    c.scale(.22+.78*amount,(1.07-breath*.016)*(.18+.82*amount+.27*roll));
     const quilt='M-71 -6 Q-68 -11 -63 -31 C-58 -54 -39 -59 -15 -54 Q6 -50 19 -52 C13 -35 20 -20 24 -5 Q11 -1 -6 -3 C-28 -7 -43 2 -68 -2 Q-72 -3 -71 -6Z';
     const cotton=c.createLinearGradient(0,-56,3,0);
     cotton.addColorStop(0,'#fffcf6');
@@ -796,7 +798,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       c.scale(p.facing,1);
       for(let i=0;i<3;i++){
         const phase=(p.time*0.42+i/3)%1;
-        c.globalAlpha=Math.sin(phase*Math.PI)*(p.sleep-0.55)*1.45;
+        c.globalAlpha=Math.sin(phase*Math.PI)*(p.sleep-.65)*1.85;
         c.fillStyle=p.darkBackdrop?'#eef3ff':'#2f4a62';
         c.fillText(i===1?'Z':'z',p.facing*(38+phase*18),-62-phase*34);
       }
@@ -832,7 +834,8 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     const breath=mix(sin(p.time*2.65),sin(p.time*1.6),p.sleep)*p.breathAmp;
     const sleep=p.lieDown;
 
-    const tucked=clamp((sleep-.45)/.55,0,1);
+    const fold=clamp((sleep-.32)/.68,0,1);
+    const tucked=fold*fold*(3-2*fold);
     // Subtle purr vibration. Reset alpha & composite mode every frame so the canvas can never go blank.
     const purrVib=p.purr>0.25&&p.drink<0.1?sin(p.time*48)*0.6*p.purr:0;
     c.setTransform(2,0,0,2,300+purrVib*2,380);
@@ -909,7 +912,12 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       c.globalAlpha*=far?0.53:1;
       legFur(bend,mid-4,14,Math.max(12,Math.abs(y-jointY)*0.55),Math.atan2(jointX-x,y-jointY));
       c.restore();
-      if(!far&&moveWeight<0.2&&sleep<0.5)legFur(jointX-2,jointY+12,16,23,-0.12);
+      if(!far&&moveWeight<0.2&&sleep<.65){
+        c.save();
+        c.globalAlpha*=clamp((.65-sleep)/.3,0,1);
+        legFur(jointX-2,jointY+12,16,23,-0.12);
+        c.restore();
+      }
       paw(x,y,far,swipeAmt>0.3||scratchAmt>0.3);
     }
 
@@ -930,15 +938,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       if(p.pullUp>0.02)pose=blendStride(pose,hangPose(p.pullUp),p.pullUp);
       if(p.stance>0.02)pose=blendStride(pose,enhancedLandingPose(p.stance,p.reach,p.brace),p.stance);
 
-      if(p.peer){
-        // Paws stay planted while the chest lowers and the nose clears the ledge.
-        pose.shoulder+=6*p.peer;
-        pose.chest+=17*p.peer;
-        pose.rump-=2*p.peer;
-        pose.front.fold+=.38*p.peer;
-        pose.farFront.fold+=.3*p.peer;
-      }
-      if(p.bound!==undefined){
+      if(p.peer!==undefined){
+        pose=branchDeparture(p.stance,p.peer,p.brace,p.bound??0);
+      }else if(p.bound!==undefined){
         // Push off, gather the paws under the belly, then extend the front
         // pair toward the landing before the back paws follow.
         const t=p.bound,tuck=sin(Math.PI*t);
@@ -948,20 +950,12 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
         pose.shoulder=32-5*tuck;
         pose.rump=-44-11*tuck-8*t;
         pose.chest=-54-6*tuck+12*t;
-        if(p.dive){
-          pose.chest+=10*tuck;
-          pose.rump-=19*tuck+8*t;
-        }
         for(const foot of [pose.front,pose.farFront,pose.hind,pose.farHind]){
           const fore=foot===pose.front||foot===pose.farFront;
           const far=foot===pose.farFront||foot===pose.farHind;
           foot.x=(fore?front:hind)+(far?6:-3);
           foot.y=-6-17*tuck-(fore?1-t:t)*13-(far?4:0);
-          if(p.dive){
-            foot.y+=fore?14*tuck:-21*tuck;
-            foot.x+=fore?18*tuck:0;
-          }
-          foot.fold=tuck*(p.dive&&fore?.38:.8);
+          foot.fold=tuck*.8;
           foot.roll=fore?1-t:-t;
         }
       }
@@ -1002,10 +996,11 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       // Bridge the neck to the coat as the nose lowers towards the milk.
       flank(shoulder+5+9*p.drink,chest-7,16+7*p.drink,17,.25);
       bib(shoulder+10+12*p.drink,chest-1+2*p.drink,12,16,.2-.85*p.drink);
-      headX=shoulder+5*p.stretch+13*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
-      const upright=chest-25+5*moveWeight+6*p.climb-4*p.walk-5*p.stance+8*p.brace+p.crouch*6+play*2+6*p.stretch;
+      headX=shoulder+5*p.stretch+9*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
+      const neck=p.peer!==undefined?7*p.peer:8*p.brace+p.crouch*6;
+      const upright=chest-25+5*moveWeight+6*p.climb-4*p.walk-5*p.stance+neck+play*2+6*p.stretch;
       // The tongue extends 24 local units below the head at contact.
-      headY=mix(upright+16*(p.peer??0),-p.milkDepth-27+4*p.lick,p.drink);
+      headY=mix(upright,-p.milkDepth-27+4*p.lick,p.drink);
     }else{
       // Keep the seated and curled silhouettes stable between strides.
       if(tucked>.01){
@@ -1040,7 +1035,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
         c.restore();
       }
       headX=shoulderX+6*(1-sleep)+9*sleep+7*lean;
-      const restingHead=mix(shoulderY-25-p.pet*3.5-p.yawn*3+9*lean,-29+breath*0.32,sleep);
+      // The head follows the shoulders with a slight delay and lifts first on wake.
+      const sittingHead=shoulderY-38*sleep-25-p.pet*3.5-p.yawn*3+9*lean;
+      const restingHead=mix(sittingHead,-29+breath*0.32,p.restHead);
       headY=mix(restingHead,-76+6*p.lick,p.groom);
       headX=mix(headX,18,p.groom)+12*tucked;
       headY+=tucked*1.8;
@@ -1058,7 +1055,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       direction*.96*p.climb-incline-.32*(p.watchBird??0)-1.02*(p.lookUp??0)+
       0.15*p.dizzy*sin(p.time*19)-
       p.yawn*0.18+play*0.08+.095*p.stretch;
-    const headTilt=.55*(p.peer??0)+(p.dive?.25*(1-(p.bound??0)):0)+mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
+    const headTilt=.21*(p.peer??0)+mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
     c.rotate(headTilt);
     if(sleep<0.6){
       c.save();
