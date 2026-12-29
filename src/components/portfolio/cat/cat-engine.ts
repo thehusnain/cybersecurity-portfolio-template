@@ -81,6 +81,7 @@ export function mountEnhancedCat(
   let listeners:AbortController|undefined;
 
   const painter=createEnhancedCatPainter(canvas);
+  const head={x:0,y:0};
   const anim=createCatAnimationController();
   const behavior=createCatBehavior();
   const audio=createCatAudio();
@@ -1342,7 +1343,7 @@ export function mountEnhancedCat(
         pose.song={time:voice.time,rise,mouth:voice.mouth,still:quiet.matches};
       }
     }
-    painter(pose);
+    painter(pose,sayUntil>clock?head:undefined);
     updateShadow();
     shadowEl.style.translate=contact==='perch'&&motion?`${motion.x}px ${motion.y}px`:'';
 
@@ -1357,30 +1358,25 @@ export function mountEnhancedCat(
     }
     if(!bubble.hidden){
       const w=bubble.offsetWidth,h=bubble.offsetHeight;
-      // Speak above Tommy on the ground and beside his face on the tree.
-      // Resolve both bubbles in viewport coordinates before following the cat.
-      // On phones the flight path crosses Tommy's face. Keep his reply
-      // below the perch for the whole departure, even before the bird speaks.
-      const clearFlight=compact&&motion?.departing;
-      const below=catY+12+10*scale;
-      const roomBelow=below+h+34<(bowl?.top??floorY());
-      const underPerch=(seated||landing)&&roomBelow&&(clearFlight||!compact&&width<1360);
-      const beside=!underPerch&&(seated||climbing||landing);
-      const offset=beside?w+67*scale+12:underPerch&&compact?w-22:w/2;
-      const left=clamp(catX-offset,9,width-w-10);
-      const above=catY-(glance?144:124)*scale-h-12;
-      let side=beside?'left':underPerch||above<56?'below':'above';
-      // On short screens the milk control occupies the space underneath.
-      const byFace=clearFlight?catY-34*scale:catY-77*scale-h/2;
-      let top=beside?byFace:side==='below'?below:above;
+      const faceX=catX+head.x*scale,faceY=catY+head.y*scale;
+      const above=faceY-32*scale-h-10;
+      const beside=faceX-28*scale-w-12;
+      // Allow the bubble to cover scenery. Keep the tip near the face even
+      // when Tommy crouches, climbs or turns around.
+      const byTree=(seated||climbing||landing)&&!motion?.departing;
+      let side=beside>=9&&(byTree||above<8)?'left':above<8?'below':'above';
+      let left=side==='left'?beside:clamp(faceX-w/2,9,width-w-10);
+      let top=side==='left'?faceY-h/2:side==='below'?faceY+28*scale+10:above;
       const bird=motion?.speech;
-      if(bird&&left<bird.right+12&&left+w>bird.left-12&&top<bird.bottom+12&&top+h>bird.top-12){
-        top=bird.bottom+14;
-        if(!beside){side='below';top=Math.max(top,catY+12);}
+      if(bird&&left<bird.right+10&&left+w>bird.left-10&&top<bird.bottom+10&&top+h>bird.top-10){
+        // Slide sideways while the tip can still point to Tommy.
+        side='above';
+        left=clamp(Math.max(faceX-w/2,bird.right+10),9,Math.min(width-w-10,faceX-16));
+        top=left>=bird.right+10?above:Math.min(above,bird.top-h-10);
       }
-      top=clamp(top,8,floorY()-h-6);
+      top=clamp(top,8,height-h-10);
       if(bubble.dataset.side!==side)bubble.dataset.side=side;
-      bubble.style.setProperty('--tip',catX-left+'px');
+      bubble.style.setProperty('--tip',faceX-left+'px');
       bubble.style.transform=`translate3d(${left-catX}px,${top-catY}px,0)`;
     }
   }

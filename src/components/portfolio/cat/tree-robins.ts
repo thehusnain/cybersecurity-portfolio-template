@@ -28,7 +28,7 @@ function shuffle(t:number,alert:boolean){
 
 export function createRobins(root:HTMLElement){
   const birds=Array.from(root.querySelectorAll('canvas'),canvas=>({
-    canvas,ctx:canvas.getContext('2d'),last:-1,
+    canvas,ctx:canvas.getContext('2d'),last:-1,eye:{x:0,y:-46},
   }));
   const chase=root.querySelector<HTMLButtonElement>('.cat-bird-button')!;
   // Keep the disabled state here. A fixed JSX disabled prop also blocks
@@ -198,9 +198,9 @@ export function createRobins(root:HTMLElement){
       const angle=flying||pip?0:-.05;
       canvas.style.transform=`translate3d(${x}px,${y}px,0) rotate(${angle}rad) scale(${size})`;
       if(flying||alert||held||searching?.hop||time-b.last>.065||b.last<0){
-        paintBird(ctx,photo,clock,{flying,right:flying?back:alert?pip:searching?searching.right:!held&&pip,alert,hop,held,
+        b.eye=paintBird(ctx,photo,clock,{flying,right:flying?back:alert?pip:searching?searching.right:!held&&pip,alert,hop,held,
           dip:alert?0:searching?.dip??0,
-          flutter:held&&caught?(1-smooth(age/1.5))+.42*Math.max(0,sin(age*3))**6:0});
+          flutter:held&&caught?(1-smooth(age/1.5))+.42*Math.max(0,sin(age*3))**6:0})??b.eye;
         b.last=time;
       }
       // Let the trailing bird speak, keeping the space between them clear.
@@ -211,15 +211,14 @@ export function createRobins(root:HTMLElement){
         lastFlight?'I’m finding a safer tree!':
         solo()&&released?'Thank you for letting me go!':mateFlight?'Pip, look out!':!pip&&!solo()&&flight==='fleeing'&&escapes>0?warnings[(escapes-1)%warnings.length]:
         pip&&released?'Wait for me!':'');
-      if(line&&(joke||searching||elapsed>.58&&elapsed<1.92)){
+      const speaker=innerWidth+x+b.eye.x*size;
+      if(line&&speaker>=0&&(joke||searching||elapsed>.58&&elapsed<1.92)){
         if(reply.hidden)reply.hidden=false;
         if(reply.textContent!==line)reply.textContent=line;
-        // The bird canvases are anchored at the right edge, at their feet.
-        // Track the speaking bird through takeoff, including the trailing robin.
         const w=reply.offsetWidth,h=reply.offsetHeight;
-        const speaker=innerWidth+x;
-        const left=Math.max(9,Math.min(innerWidth-w-10,speaker-w/2));
-        const top=Math.max(statusBottom+6,y-(flying?72:58)*size-h-12);
+        // Leave the space behind a departing robin for Tommy's reply.
+        const left=Math.max(9,Math.min(innerWidth-w-10,speaker-(flying?w-18:w/2)));
+        const top=Math.max(8,y+(b.eye.y-10)*size-h-10);
         speech={left,top,right:left+w,bottom:top+h};
         reply.style.setProperty('--tip',speaker-left+'px');
         reply.style.transform=`translate3d(${left}px,${top}px,0)`;

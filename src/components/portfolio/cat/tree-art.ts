@@ -34,16 +34,34 @@ function paintPetal(c:Context){
 const {halfWidth,crown,depth,above,below}=treeShape;
 export function paintTree(trunk:HTMLCanvasElement,branch:HTMLCanvasElement,scale:number,forkY:number,tree:HTMLImageElement,compact:boolean){
   if(!tree.naturalWidth||!trunk.clientHeight||!scale)return false;
-  const wood=trunk.getContext('2d'),bough=branch.getContext('2d');
-  if(!wood||!bough)return false;
   const dpr=Math.min(devicePixelRatio,2);
   const unit=dpr*scale;
+  const source=tree.naturalHeight/(crown+depth);
+  if(compact){
+    // The tree and flexible perch are native image layers on mobile. A
+    // small optional canvas adds the flared base and petals at ground level.
+    branch.width=branch.height=1;
+    trunk.width=Math.round(trunk.clientWidth*dpr);
+    trunk.height=Math.round(trunk.clientHeight*dpr);
+    const wood=trunk.getContext('2d');
+    const ground=trunk.height-Math.round(7*dpr);
+    const stem=trunk.parentElement!.clientHeight-7-forkY-below*scale;
+    if(wood&&stem>0&&ground>0){
+      const rows=(depth-below)*source*ground/(stem*dpr);
+      const width=Math.round(72*unit);
+      wood.drawImage(tree,tree.naturalWidth/2-72*source,tree.naturalHeight-rows,72*source,rows,
+        trunk.width-width,0,width,ground);
+      finishBase(wood,trunk.width,ground,unit);
+    }
+    return true;
+  }
+  const wood=trunk.getContext('2d'),bough=branch.getContext('2d');
+  if(!wood||!bough)return false;
   // Preserve the crown's proportions and stretch only the low, bare trunk.
   const top=Math.round(forkY*dpr);
   const sky=top-Math.round(crown*unit);
   // Vertical landmarks belong to the trunk. The width of the crown can
   // change independently without shifting the branch relative to the birds.
-  const source=tree.naturalHeight/(crown+depth);
   const visible=halfWidth*source,origin=tree.naturalWidth/2-visible;
   for(const canvas of [trunk,branch]){
     canvas.width=Math.round(canvas.clientWidth*dpr);
@@ -56,10 +74,9 @@ export function paintTree(trunk:HTMLCanvasElement,branch:HTMLCanvasElement,scale
   wood.imageSmoothingQuality='high';
   wood.drawImage(tree,origin,0,visible,from,left,sky,w,high-sky);
   wood.drawImage(tree,origin,from,visible,to-from,left,high,w,low-high);
-  const ground=compact?trunk.height-Math.round(7*dpr):trunk.height;
+  const ground=trunk.height;
   if(ground>low){
     wood.drawImage(tree,origin,to,visible,tree.naturalHeight-to,left,low,w,ground-low);
-    if(compact)finishBase(wood,axis,ground,unit);
   }
   // Follow the gap between the low, flexible bough and the crown. Each
   // slice starts in empty sky, so the upper flowers never split in a gust.

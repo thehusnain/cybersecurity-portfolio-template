@@ -11,10 +11,22 @@ async function decode(url:string){
   return image;
 }
 
-// The splash and the canvases need the same decoded image. If the versioned
-// asset fails, the original is also served directly from public/.
+// A stalled image request doesn't reject decode(). Give the public copy a
+// chance to load before the splash deadline, keeping the first success.
+async function loadArtwork(){
+  const primary=decode(treeUrl);
+  let timer:number|undefined;
+  const retry=new Promise<void>(resolve=>{
+    timer=window.setTimeout(resolve,5000);
+    primary.catch(()=>resolve());
+  });
+  try{
+    return await Promise.any([primary,retry.then(()=>decode('/assets/desktop/mochi/robin-cherry-linked.webp'))]);
+  }finally{
+    window.clearTimeout(timer);
+  }
+}
+
 export function loadTreeImage(){
-  return pending??=decode(treeUrl)
-    .catch(()=>decode('/assets/desktop/mochi/robin-cherry-linked.webp'))
-    .catch(error=>{pending=undefined;throw error;});
+  return pending??=loadArtwork().catch(error=>{pending=undefined;throw error;});
 }

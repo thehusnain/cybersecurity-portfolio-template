@@ -2,6 +2,7 @@
 
 import {type CSSProperties,useLayoutEffect,useRef} from 'react';
 import {branchWidth,perchX} from './tree-geometry';
+import {treeUrl} from './tree-image';
 import {createTreeScene,treeScenes} from './tree-life';
 
 export function CatTree({enabled}:{enabled:boolean}){
@@ -27,7 +28,7 @@ export function CatTree({enabled}:{enabled:boolean}){
   },[]);
   return <div className="cat-tree" inert={!enabled} style={{
     visibility:enabled?undefined:'hidden',
-    '--perch':-perchX,'--span':branchWidth,
+    '--perch':-perchX,'--span':branchWidth,'--cherry':`url("${treeUrl}")`,
   } as CSSProperties}>
     <div className="cat-tree-wood" ref={wood} aria-hidden="true">
       <canvas/>

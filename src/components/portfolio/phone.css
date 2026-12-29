@@ -66,6 +66,22 @@
      the bowls. The perch shares its coordinates with the birds and cat. */
   .book-site .cat-tree{--unit:inherit;--fork:inherit}
   .book-site .cat-tree-wood{bottom:var(--dock)}
+  /* Paint the original WebP directly on phones. Both halves of the crown
+     share the same crop, but only the perch bends under Tommy's weight. */
+  .cat-tree-wood::after,.book-site .cat-tree-wood .cat-bough{
+    content:"";position:absolute;inset:calc(var(--fork) - 410 * var(--unit)) 0 auto auto;
+    width:calc(410 * var(--unit));height:calc(548 * var(--unit));
+    background:var(--cherry) left top/200% auto no-repeat;
+    --cut:0 57.66%,35.37% 57.66%,35.37% 62.96%,48.29% 62.96%,48.29% 68.8%,76.1% 68.8%;
+  }
+  .cat-tree-wood::after{clip-path:polygon(var(--cut),75.6% 68.8%,75.6% 100%,100% 100%,100% 0,0 0)}
+  .book-site .cat-tree-wood .cat-bough{clip-path:polygon(var(--cut),76.1% 100%,0 100%)}
+  /* Stretch only the final 172 of 720 source units down to the ground. */
+  .cat-tree-wood::before{
+    content:"";position:absolute;inset:calc(var(--fork) + 138 * var(--unit) - 1px) 0 7px auto;
+    width:calc(410 * var(--unit));background:var(--cherry) left bottom/200% 418.60465% no-repeat;
+  }
+  .book-site .cat-tree-wood canvas:first-child{top:auto;height:calc(46 * var(--unit) + 7px)}
   .book-site .cat-bird-button{height:46px;top:calc(var(--fork) - 35px);width:max(68px,112 * var(--unit))}
   .cat-tree .robin-speech{width:max-content;font-size:13px;padding:4px 7px;max-width:var(--bubble-width);white-space:normal;text-align:center}
   .book-site .cat-station{right:calc(176 * var(--unit));bottom:calc(var(--dock) + 4px)}
@@ -82,7 +98,7 @@
   }
   .desk-kitten :is(.kitten-choice,.kitten-song) div{gap:5px;margin-top:5px}
   .desk-kitten :is(.kitten-choice,.kitten-song) button{font-size:14px;padding:4px;min-height:38px;white-space:nowrap}
-  .desk-kitten .kitten-speech{font-size:14px;padding:5px 8px;max-width:var(--bubble-width)}
+  .desk-kitten .kitten-speech{font-size:14px;padding:5px 8px;max-width:min(44vw,var(--bubble-width))}
   .desk-kitten .kitten-bell{width:max-content;font-size:14px;padding:9px 12px}
   .desk-kitten .kitten-bell span{display:none}
   .desk-kitten .kitten-stop{width:max-content;min-height:36px}

@@ -102,6 +102,8 @@ export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,righ
   // Small glances towards the cat, with the breast still breathing below.
   pivot(247,140,flying||held?.27+.17*flutter*sin(beat*.5):alert?-.26+.21*look:-.035+.24*look+.04*sin(t*5)-.48*dip);
   part(head);
+  // The eye follows the bird's turn, wingbeats and dips toward the branch.
+  const eye=c.getTransform().transformPoint({x:235,y:105});
   if(!flying&&!held){
     // The source eye is barely two screen pixels wide. Keep its glint
     // visible until the upper lid travels over it.
@@ -124,4 +126,5 @@ export function paintBird(c:Context,photo:HTMLImageElement,t:number,{flying,righ
   }
   c.restore();
   c.restore();
+  return {x:eye.x/2-64,y:eye.y/2-73};
 }

@@ -102,6 +102,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   canvas.height=520;
   const surface=canvas.getContext('2d')!;
   let c=surface;
+  let speechAnchor:{x:number;y:number}|undefined;
 
   function oval(x:number,y:number,w:number,h:number,fill:Paint,angle=0){
     c.fillStyle=fill;
@@ -300,6 +301,13 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
   }
 
   function face(p:EnhancedCatPose,turn:number){
+    if(speechAnchor){
+      // The face transform already includes the climb, head tilt and facing.
+      // Undo the 2x canvas resolution and the offset from the paws.
+      const {e,f}=c.getTransform();
+      speechAnchor.x=e/2-150;
+      speechAnchor.y=f/2-190;
+    }
     const travel=Math.max(p.walk,p.trot,p.run,p.air,p.climb,p.drink*0.55,p.stretch*0.6,p.pounce*0.65);
     const twitch=Math.pow(Math.max(0,cos(p.time*2.7)),28);
     const earMoodFlat=p.earFlat*0.42+p.dizzy*0.36+p.swipe*0.2;
@@ -814,7 +822,8 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     }
   }
 
-  return (p:EnhancedCatPose)=>{
+  return (p:EnhancedCatPose,anchor?:{x:number;y:number})=>{
+    speechAnchor=anchor;
     // Stretch and pounce cross-fade into one another. Keep their combined
     // stance steady through the handoff, even mid-stride.
     const play=Math.min(1,p.stretch+p.pounce);

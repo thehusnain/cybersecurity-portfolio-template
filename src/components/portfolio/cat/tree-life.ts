@@ -105,14 +105,14 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
   }
 
   function resize(){
-    h=trunk.clientHeight;
+    h=wood.clientHeight;
     if(!h||!treeArt)return;
     const perch=ledge.getBoundingClientRect();
     unit=perch.width/branchWidth;
     forkY=ledge.offsetTop;
     compact=!!getComputedStyle(ledge).getPropertyValue('--phone');
     robins.measureFlight();
-    branch.style.transformOrigin=`calc(100% + ${forkX*unit}px) ${forkY}px`;
+    branch.style.transformOrigin=`calc(100% + ${forkX*unit}px) ${forkY-branch.offsetTop}px`;
     // The perch and both birds become available together, after the first paint.
     ledge.toggleAttribute('data-ready',paintTree(trunk,branch,unit,forkY,treeArt,compact));
   }
@@ -120,6 +120,7 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
     if(ledge.hasAttribute('data-ready'))return;
     try{
       treeArt=await loadTreeImage();
+      if(!signal.aborted)wood.style.setProperty('--cherry',`url("${treeArt.src}")`);
     }catch{
       // Try again on entry or when the connection returns.
       return;

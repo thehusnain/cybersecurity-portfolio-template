@@ -23,7 +23,7 @@ const media=Array.from(new Set([
 
 export default function Home(){
   return <PortfolioContent>
-    <link rel="preload" as="image" href={cherry.src}/>
+    <link rel="preload" as="image" href={cherry.src} fetchPriority="high"/>
     <link rel="preload" as="image" href={asset('desktop/mochi/robin.webp')}/>
     <SplashEntry media={media}><Portfolio /></SplashEntry>
   </PortfolioContent>;
