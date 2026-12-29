@@ -1,6 +1,6 @@
 import {createPetal,paintTree} from './tree-art';
 import {loadTreeImage} from './tree-image';
-import {createRobins} from './tree-robins';
+import {createRobins,type CatActivity} from './tree-robins';
 import {branchWidth,forkX,perchX} from './tree-geometry';
 
 type Interaction='watch'|'launch'|'climb'|'perch'|'near'|'clear';
@@ -52,7 +52,7 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
       return true;
     });
   }
-  function update(dt:number,contact:Interaction,catY:number,quiet:boolean,grounded:boolean,seated:boolean,scale:number,silent:boolean,landing:boolean,napAge:number){
+  function update(dt:number,contact:Interaction,catY:number,quiet:boolean,grounded:boolean,seated:boolean,scale:number,silent:boolean,landing:boolean,activity:CatActivity){
     if(quiet)dt=0;
     time+=dt;
     const climbing=contact==='climb',loaded=contact==='perch';
@@ -94,7 +94,7 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
     const dy=dip*unit;
     const close=loaded||contact==='near'||landing||(climbing&&catY-forkY<124*scale);
     const birds=robins.update({dt,time,unit,forkY,compact,dx:offset,dy,alert:(!silent&&(climbing||contact==='launch'))||landing,
-      close,seated,grounded,quiet,silent,landing,napAge});
+      close,seated,grounded,quiet,silent,landing,...activity});
     if(birds.touchdown)flexSpeed+=20;
     if(litter.length)flutter(dt);
     return {

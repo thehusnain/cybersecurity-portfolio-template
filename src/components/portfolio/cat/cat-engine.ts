@@ -1164,7 +1164,12 @@ export function mountEnhancedCat(
     const landing=contact==='perch'||(treeStep&&state==='jump'&&!onStateDone&&
       (!compact||!!jumpArc&&jumpArc.elapsed>=jumpArc.duration*.72));
     const grounded=support?.kind==='floor';
-    const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing,state==='sleep'?stateAge:0);
+    if((!songPrompt.hidden||song)&&(!audio.canSing()||!grounded||milkActive||activeStep))endSong();
+    const voice=song?.frame(dt);
+    if(song&&!voice)endSong();
+    const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing,{
+      napAge:state==='sleep'?stateAge:0,songTime:voice?.time??0,
+    });
     if(!song&&motion)audio.birds(motion,dt);
     if(motion?.busy){
       nextDecisionAt=clock+1;
@@ -1199,8 +1204,6 @@ export function mountEnhancedCat(
     // The last robin won't return after a miss. Offer the quiet approach
     // on its very first visit, with time to see it search for Pip.
     if(motion?.touchdown&&motion.solo)nextHuntAt=clock+24;
-    if((!songPrompt.hidden||song)&&(!audio.canSing()||!grounded||milkActive||activeStep))endSong();
-
     const idle=grounded&&state==='sit'&&!onStateDone&&!activeStep&&!grab&&!play&&!milkActive&&
       !root.dataset.windowOpen&&!song&&songPrompt.hidden&&sayUntil<=clock&&!motion?.busy;
     if(idle&&branch&&motion?.empty&&!noticedEmptyBranch){
@@ -1338,13 +1341,9 @@ export function mountEnhancedCat(
     const {station,bowl}=footing;
     const crossing=!!bowl&&state==='jump'&&x>bowl.left-42*scale&&x<bowl.right+42*scale;
     if(station&&station.hasAttribute('data-crossing')!==crossing)station.toggleAttribute('data-crossing',crossing);
-    if(song){
-      const voice=song.frame(dt);
-      if(!voice)endSong();
-      else{
-        const rise=quiet.matches?1:ease((voice.time+.84)/.75)*ease(voice.remaining/.5);
-        pose.song={time:voice.time,rise,mouth:voice.mouth,still:quiet.matches};
-      }
+    if(voice){
+      const rise=quiet.matches?1:ease((voice.time+.84)/.75)*ease(voice.remaining/.5);
+      pose.song={time:voice.time,rise,mouth:voice.mouth,still:quiet.matches};
     }
     const prompt=deciding?choicePanel:!songPrompt.hidden?songPrompt:
       !stopButton.hidden?stopButton:offerBell?bellButton:undefined;

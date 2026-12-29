@@ -153,7 +153,7 @@ export function TraceBrowser({visit,volume}:{visit:(id:Destination)=>void;volume
             <span className="trace-result-description">{record.description}</span>
           </a>;
         }):<div key={term} role="status" className="trace-no-results" data-falls>
-          <CatReaction cat="stare"/>
+          <CatReaction cat="watch"/>
           <p><strong>No matches. I even checked under the sofa.</strong>Try “projects”, “CTF” or “certificates”.</p>
         </div>}
       </section>}

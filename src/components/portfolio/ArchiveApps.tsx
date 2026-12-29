@@ -150,7 +150,7 @@ export function Competitions({inspect}:{inspect:Inspect}){
         </details>;
       })}
       {!records.length&&<div className="contest-empty" role="status">
-        <CatReaction cat="stare"/><div><strong>No flags here. I checked twice.</strong>
+        <CatReaction cat="watch"/><div><strong>No flags here. I checked twice.</strong>
         <button onClick={()=>{setFilter('All');setQuery('')}}>Show all competitions</button></div>
       </div>}
     </section>

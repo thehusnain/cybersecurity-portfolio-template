@@ -9,10 +9,10 @@ import {greetingDelay} from './useDesktopSounds';
 import './messaging-window.css';
 
 const replies={
-  dance:{cat:'dance',text:'Thanks for reaching out! Your message is in my inbox.'},
-  corrected:{cat:'victory',text:'Thanks! I received your message.'},
-  retry:{cat:'victory',text:'Your message went through. Thanks for trying again!'},
-  sent:{cat:null,text:'Thanks! I got your follow-up.'}
+  dance:{cat:'dance',text:'Message delivered! Cue the tiny victory dance.'},
+  corrected:{cat:'victory',text:'That did it! Your message is in my inbox. High paw!'},
+  retry:{cat:'victory',text:'It went through! I knew we had another life left.'},
+  sent:{cat:null,text:'Got that one too. I’m all ears!'}
 } satisfies Record<string,{cat:Reaction|null;text:string}>;
 type Receipt=keyof typeof replies;
 type SentNote={body:string;sender:string;time:Date;receipt:Receipt};
@@ -22,7 +22,7 @@ function ReceiptMessage({receipt}:{receipt:Receipt}){
 }
 type Field='name'|'email'|'message';
 type Feedback={cat:Reaction;text:string;field?:Field};
-const deliveryError:Feedback={cat:'fight',text:'Delivery couldn’t be confirmed. Your draft is still here. Please try again.'};
+const deliveryError:Feedback={cat:'fight',text:'I’m wrestling with the inbox. I couldn’t confirm delivery. Your draft is safe here. Try again.'};
 const time=(date:Date)=>date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function Avatar({guest=false}:{guest?:boolean}){
   return <span className="im-avatar" aria-hidden="true"><Image src={guest?catFolder+'user-message-pfp.jpeg':ownerAvatar} width={48} height={48} alt="" unoptimized/></span>;
@@ -67,12 +67,12 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
       setError({field,cat,text});
       (form.elements.namedItem(field) as HTMLElement).focus();
     }
-    if(!name.trim())return flag('name','stare','Please enter your name.');
-    if(!email.trim())return flag('email','stare','Please add an email address so I can reply.');
+    if(!name.trim())return flag('name','watch','I can’t call you “pspsps” forever. Add your name.');
+    if(!email.trim())return flag('email','panic','My carrier pigeon quit. Add your email so I can reply.');
     if(!emailInput.validity.valid||!isReplyEmail(email.trim())){
-      return flag('email','watch','Enter a valid email address where I can reach you.');
+      return flag('email','watch','That address made my whiskers twitch. Enter a valid email where I can reply.');
     }
-    if(!body)return flag('message','stare','Please write a message before sending.');
+    if(!body)return flag('message','panic','I even checked under the sofa. Still no message! Type one below.');
     sending.current=true;setBusy(true);setError(null);
     try{
       const content=JSON.stringify([name.trim(),email.trim(),body]);
@@ -82,10 +82,10 @@ function Conversation({startGreeting,playMessageSent,name,email,onNameChange,onE
         recovery.current=response.status===400?'corrected':'retry';
         const problem:unknown=response.status===400?await response.json().catch(()=>null):null;
         if(problem&&typeof problem==='object'&&'error' in problem&&problem.error==='invalid_email'){
-          return flag('email','watch','Please check the part of your email address after the @.');
+          return flag('email','watch','I lost the trail after the @. Check the domain in your email address.');
         }
-        if(response.status===429)setError({cat:'stare',text:'Too many messages. Please try again in a minute.'});
-        else if(response.status===400)setError({cat:'watch',text:'Please check your name, email address and message.'});
+        if(response.status===429)setError({cat:'panic',text:'My paws can’t type that fast! Wait a minute before sending another message.'});
+        else if(response.status===400)setError({cat:'watch',text:'Did a paw slip? Check your name, email and message, then try again.'});
         else setError(deliveryError);
         return;
       }

@@ -5,10 +5,11 @@ type Flight='perched'|'fleeing'|'away'|'returning'|'pouncing'|'caught'|'released
 type Cue='lastEscape'|'escape'|'waiting'|'miss'|'release'|'thanks'|'continue';
 export type RobinMotion=ReturnType<ReturnType<typeof createRobins>['update']>;
 export type BirdChoice='eat'|'release';
-type Frame={
+export type CatActivity={napAge:number;songTime:number};
+type Frame=CatActivity&{
   compact:boolean; time:number; dt:number; unit:number; forkY:number; dx:number; dy:number;
   alert:boolean; close:boolean; seated:boolean; grounded:boolean; quiet:boolean;
-  silent:boolean; landing:boolean; napAge:number;
+  silent:boolean; landing:boolean;
 };
 const {sin,PI}=Math;
 const flightTime=2.3,stagger=.15,branchWait=10;
@@ -152,6 +153,8 @@ export function createRobins(root:HTMLElement){
     const carrying=caught||(eating&&age<lastBite);
     const target=solo()?1:0;
     const searching=solo()&&flight==='perched'&&!quiet?searchPose(searchTime):null;
+    // A returning bird only hears the song once it lands.
+    const listening=flight==='perched'&&!alert?Math.min(frame.songTime,quiet?Infinity:age):0;
     let speech:{left:number;top:number;right:number;bottom:number}|undefined;
     for(const [i,b] of birds.entries()){
       const {ctx,canvas}=b;
@@ -205,7 +208,9 @@ export function createRobins(root:HTMLElement){
       }
       // Let the trailing bird speak, keeping the space between them clear.
       const teasing=count===2&&flight==='perched'&&!alert&&frame.napAge>3.6&&frame.napAge<10.5;
-      const joke=teasing&&pip&&frame.napAge<6.6?'Look at that sleepy cat!':
+      const joke=listening>1.5&&listening<5&&prey?'Who’s singing that sad little tune?':
+        listening>5.4&&listening<9.3&&!pip&&!solo()?'Tommy. His bowl is only half full.':
+        teasing&&pip&&frame.napAge<6.6?'Look at that sleepy cat!':
         teasing&&!pip&&frame.napAge>7?'Shh. He’s catching us in his dreams.':'';
       const line=joke|| (searching?(alert?'':searching.line):
         lastFlight?'I’m finding a safer tree!':

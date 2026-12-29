@@ -30,3 +30,10 @@ button,article{transition:background-color .65s,border-color .65s,color .4s}
 }
 .cat-reaction{display:block;width:clamp(64px,18vw,88px);aspect-ratio:1;flex:none}
 .cat-reaction img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+/* The transparent sprite has six rows of ten frames, played at 12 fps. */
+.cat-panic{
+  background:url('/assets/desktop/cats/panic-frames.webp') 77.778% 20% / 1000% 600% no-repeat;
+  animation:panic-column calc(5s / 6) steps(10,jump-none) infinite,panic-row 5s steps(6,jump-none) infinite;
+}
+@keyframes panic-column{from{background-position-x:0}to{background-position-x:100%}}
+@keyframes panic-row{from{background-position-y:0}to{background-position-y:100%}}

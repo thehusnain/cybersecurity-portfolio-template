@@ -206,7 +206,7 @@ export function MessageCipher(){
         {busy?<span className="cipher-spinner"/>:delivered?<Mail size={17}/>:<WandSparkles size={17}/>}
         <span>{busy?'Working…':delivered?'Next note':`${action} message`}</span>
       </button>
-      <span className="cipher-feedback" data-state={feedback?.kind??'hint'} role="status" aria-live="polite">{feedback?<><CatReaction cat={feedback.kind==='error'?'stare':'dance'}/>{delivered&&feedback.text!=='Result copied to clipboard.'?'Message delivered!':feedback.text}</>:<><LockKeyhole size={15}/>Your text and passphrase stay in this browser.</>}</span>
+      <span className="cipher-feedback" data-state={feedback?.kind??'hint'} role="status" aria-live="polite">{feedback?<><CatReaction cat={feedback.kind==='error'?'watch':'dance'}/>{delivered&&feedback.text!=='Result copied to clipboard.'?'Message delivered!':feedback.text}</>:<><LockKeyhole size={15}/>Your text and passphrase stay in this browser.</>}</span>
     </div>
   </section>;
 }
