@@ -1,34 +1,65 @@
 import Image from 'next/image';
 import {useEffect,useState} from 'react';
-import {ChevronLeft,ChevronRight,Star} from 'lucide-react';
+import {ChevronLeft,ChevronRight,RefreshCw,Sparkle,Star} from 'lucide-react';
 import {CatReaction,catFolder,type Reaction} from './CatReaction';
 
 type Review={name:string;text:string;rating:number;created:number};
 type Page={reviews:Review[];count:number;average:number};
+const reviewDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
 const responses=[
   ['watch','How was your visit?'],
-  ['panic','Oh no! What went wrong?'],
-  ['ok','Ouch. What could be better?'],
-  ['watch','I’m all ears. What was missing?'],
+  ['fight','Oh no! What went wrong?'],
+  ['ok','What could be better?'],
+  ['watch','What was missing?'],
   ['dance','Four paws up!'],
   ['victory','Five stars? I’m purring!'],
 ] as const;
 
-export function ReviewCat({cat}:{cat:Reaction|'ok'}){
+type Meme=Reaction|'ok';
+export type ReviewFeedback={cat:Meme;message:string;field?:'rating'|'reviewer'|'review-text'};
+
+// Keep short reviews and other languages valid. Only flag clear key patterns
+// when they account for the entire comment.
+function looksLikeKeyMash(text:string){
+  const value=text.toLowerCase().normalize('NFKC');
+  if(/\p{Extended_Pictographic}/u.test(value)||/^\d{1,3}\s*(?:%|\/\s*\d{1,3})[!.]*$/.test(value))return false;
+  const words=value.match(/[\p{L}\p{N}]+/gu);
+  if(!words||!/\p{L}/u.test(value))return true;
+  if(words.some(word=>/^(?:ha|he|ja|lo+l){2,}$/.test(word)))return false;
+  return words.every(word=>/^(?:qwertyuiop|qwerty|qwer|asdfghjkl|asdf|asd|zxcvbnm|zxcv|hjkl|abc|123)+$/.test(word)
+    ||/^([a-z]{1,3})\1{2,}$/.test(word)||/^[bcdfghjklmnpqrstvwxz]{6,}$/.test(word));
+}
+
+export function checkReview(rating:number,name:string,text:string):ReviewFeedback|null{
+  if(!rating)return {field:'rating',cat:'watch',message:'Invisible stars? Pick one to five.'};
+  if(!name.trim())return {field:'reviewer',cat:'ok',message:'Whose paw prints? Add a nickname.'};
+  if(!text.trim())return {field:'review-text',cat:'fight',message:'Cat got your words? Write a review.'};
+  if(looksLikeKeyMash(text))return {field:'review-text',cat:'watch',message:'Paws on the keys? Tell me what you thought.'};
+  return null;
+}
+
+export function ReviewCat({cat}:{cat:Meme}){
   return cat==='ok'?<Image width={76} height={76} unoptimized src={catFolder+'ok.webp'} alt="A teary cat giving a thumbs-up"/>:<CatReaction cat={cat}/>;
 }
 
-export function Rating({value,onChange,disabled}:{value:number;disabled:boolean;onChange:(rating:number)=>void}){
+export function Rating({value,onChange,disabled,feedback}:{
+  value:number;disabled:boolean;onChange:(rating:number)=>void;feedback:ReviewFeedback|null;
+}){
   const [preview,setPreview]=useState(0);
   const selected=preview||value;
-  const [cat,caption]=responses[selected];
-  return <div className="review-rating">
-    <div key={cat} className="review-meme"><ReviewCat cat={cat}/></div>
+  const [reaction,caption]=responses[selected];
+  const cat=feedback?.cat??reaction;
+  return <div className="review-rating" data-error={!!feedback&&!disabled}>
+    <div key={cat} data-cat={cat} className="review-meme" aria-hidden="true">
+      <Sparkle className="meme-spark" size={14}/><Sparkle className="meme-spark" size={9}/>
+      <ReviewCat cat={cat}/>
+    </div>
     <div>
-      <strong aria-live="polite">{caption}</strong>
-      <fieldset disabled={disabled} aria-label="Your rating" onPointerLeave={()=>setPreview(0)}>
+      <strong id="review-reply" role="status">{feedback?.message??caption}</strong>
+      <fieldset disabled={disabled} aria-label="Your rating" aria-invalid={feedback?.field==='rating'}
+        onPointerLeave={()=>setPreview(0)}>
         {[1,2,3,4,5].map(n=><label key={n} data-filled={n<=selected}
-          onPointerEnter={event=>{if(!disabled&&event.pointerType==='mouse')setPreview(n)}}>
+          onPointerEnter={event=>{if(!disabled&&event.pointerType==='mouse'&&!event.buttons)setPreview(n)}}>
           <input type="radio" name="rating" value={n} checked={value===n} aria-label={n+(n===1?' star':' stars')}
             onChange={()=>{setPreview(0);onChange(n)}}/>
           <Star size={30} strokeWidth={1.65} aria-hidden="true"/>
@@ -59,8 +90,8 @@ export function PublicReviews(){
     setData(null);
     setPage(index);
   }
-  if(failed)return <div className="star-copy" role="status"><ReviewCat cat="panic"/>
-    <div>Tommy lost the page. <button className="review-retry" onClick={()=>{setFailed(false);setRetry(n=>n+1)}}>Retry</button></div>
+  if(failed)return <div className="star-copy" role="status"><ReviewCat cat="fight"/>
+    <div>Tommy lost the page. <button className="review-retry" onClick={()=>{setFailed(false);setRetry(n=>n+1)}}><RefreshCw size={15}/> Retry</button></div>
   </div>;
   if(!data||!data.count)return <div className="star-copy" role="status"><ReviewCat cat="watch"/>
     <p>{!data?'Fetching reviews…':'No reviews yet. Tommy saved you the first spot.'}</p>
@@ -76,6 +107,7 @@ export function PublicReviews(){
           </span>
         </div>
         <p dir="auto">{text}</p>
+        <time dateTime={new Date(created).toISOString()}>{reviewDate.format(created)}</time>
       </li>)}
     </ul>
     {data.count>6&&<div className="review-pages">

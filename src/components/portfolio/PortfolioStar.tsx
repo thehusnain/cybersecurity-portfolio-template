@@ -2,8 +2,8 @@
 
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
-import {Star,X} from 'lucide-react';
-import {PublicReviews,Rating,ReviewCat} from './PortfolioReviews';
+import {Globe2,MessagesSquare,PenLine,Send,Star,X} from 'lucide-react';
+import {checkReview,PublicReviews,Rating,ReviewCat,type ReviewFeedback} from './PortfolioReviews';
 import {usePortfolioContent} from './PortfolioContent';
 import {readDeskPreference,saveDeskPreference,useDeskPreference} from './desk-preferences';
 import './portfolio-star.css';
@@ -21,10 +21,11 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
   const [name,setName]=useState('');
   const [text,setText]=useState('');
   const [rating,setRating]=useState(0);
-  const [error,setError]=useState('');
+  const [error,setError]=useState<ReviewFeedback|null>(null);
   const [busy,setBusy]=useState(false);
   const root=useRef<HTMLDivElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
+  const form=useRef<HTMLFormElement>(null);
   const sending=useRef(false);
   const visible=open&&!blocked;
   const count=total??stars;
@@ -60,13 +61,17 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
   async function submit(review:boolean){
     if(sending.current||(!review&&starred))return;
     if(review){
-      if(!rating)return setError('Tommy can’t count invisible stars. Choose one to five.');
-      if(!name.trim())return setError('Who left these paw prints? Add a name or nickname.');
-      if(!text.trim())return setError('The cat got your words! Write a review first.');
+      const problem=checkReview(rating,name,text);
+      if(problem){
+        setError(problem);
+        form.current?.querySelector<HTMLElement>(problem.field==='rating'?'input[name=rating]':'#'+problem.field)?.focus();
+        form.current?.scrollIntoView({block:'start'});
+        return;
+      }
     }
     sending.current=true;
     setBusy(true);
-    setError('');
+    setError(null);
     try{
       const id=readDeskPreference('hf-star-id','')||crypto.randomUUID();
       saveDeskPreference('hf-star-id',id);
@@ -75,7 +80,7 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
       const r=await fetch(review?'/api/reviews':'/api/stars',{
         method:'POST',headers,body:review?JSON.stringify({rating,name:name.trim(),text:text.trim()}):undefined,
       });
-      if(r.status===429)return setError('Too many paw prints at once. Please try again in a minute.');
+      if(r.status===429)return setError({cat:'ok',message:'Too many paw prints! Try again in a minute.'});
       if(!r.ok)throw Error();
       const value=(await r.json() as {stars?:unknown}|null)?.stars;
       if(typeof value!=='number'||!Number.isSafeInteger(value)||value<1)throw Error();
@@ -83,7 +88,7 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
       saveDeskPreference('hf-starred','yes');
       if(review)saveDeskPreference('hf-reviewed','yes');
       setStage('thanks');
-    }catch{setError('Tommy missed the save button. Please try again.')}
+    }catch{setError({cat:'fight',message:'Tommy missed the save button. Try again.'})}
     finally{sending.current=false;setBusy(false)}
   }
 
@@ -97,7 +102,7 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
       aria-label={(starred?'Portfolio reviews, you starred this portfolio':'Star and review this portfolio')+(count===null?'':', '+count+' stars')}
       onClick={()=>{
         setCanInvite(false);
-        if(!sending.current)setStage(reviewed?'read':'write');
+        if(!sending.current){setStage(reviewed?'read':'write');setError(null)}
         setOpen(!visible);
       }}>
       <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
@@ -115,25 +120,25 @@ export function PortfolioStar({blocked}:{blocked:boolean}){
       <button type="button" aria-label="Close star message" className="star-dismiss" onClick={()=>{setOpen(false);trigger.current?.focus()}}><X size={16}/></button>
       {stage==='write'||stage==='read'?<>
         <div className="review-tabs">
-          <button type="button" aria-pressed={stage==='write'} onClick={()=>setStage('write')}>{reviewed?'Update review':'Write a review'}</button>
-          <button type="button" aria-pressed={stage==='read'} onClick={()=>setStage('read')} disabled={busy}>Public reviews</button>
+          <button type="button" aria-pressed={stage==='write'} onClick={()=>setStage('write')}><PenLine size={16}/>{reviewed?'Edit review':'Write a review'}</button>
+          <button type="button" aria-pressed={stage==='read'} onClick={()=>setStage('read')} disabled={busy}><MessagesSquare size={17}/>Public reviews</button>
         </div>
         <div className="review-body" key={stage}>
-          {stage==='read'?<PublicReviews/>:<form onSubmit={event=>{event.preventDefault();void submit(true)}} onInput={()=>setError('')}>
-            <Rating disabled={busy} value={rating} onChange={setRating}/>
+          {stage==='read'?<PublicReviews/>:<form ref={form} onSubmit={event=>{event.preventDefault();void submit(true)}} onInput={()=>setError(null)}>
+            <Rating disabled={busy} value={rating} onChange={setRating}
+              feedback={busy?{cat:'watch',message:'Tommy’s saving it…'}:error}/>
             <label htmlFor="reviewer">Display name</label>
             <input id="reviewer" type="text" placeholder="Your nickname" maxLength={40} value={name}
-              aria-describedby="name-tip" autoComplete="off" disabled={busy} onChange={e=>setName(e.target.value)}/>
-            <p id="name-tip">Try a nickname. Real names are fine too.</p>
+              aria-invalid={error?.field==='reviewer'} aria-describedby={error?.field==='reviewer'?'name-tip review-reply':'name-tip'}
+              autoComplete="off" disabled={busy} onChange={e=>setName(e.target.value)}/>
+            <p id="name-tip">Try a nickname or use your real name.</p>
             <label htmlFor="review-text">Your review <small>{text.length}/400</small></label>
             <textarea id="review-text" rows={3} maxLength={400} placeholder="What stood out to you?"
-              aria-describedby="review-tip" disabled={busy} value={text} onChange={e=>setText(e.target.value)}/>
-            <p id="review-tip">Your name, rating and review are public.</p>
-            {(busy||error)&&<div className="star-copy review-feedback" role="status">
-              <ReviewCat cat={busy?'watch':'panic'}/><p>{busy?'Tommy’s saving it…':error}</p>
-            </div>}
+              aria-invalid={error?.field==='review-text'} aria-describedby={error?.field==='review-text'?'review-tip review-reply':'review-tip'}
+              disabled={busy} value={text} onChange={e=>setText(e.target.value)}/>
+            <p id="review-tip"><Globe2 size={14}/>Name, stars and review are public.</p>
             <div className="star-choices">
-              <button type="submit" disabled={busy}>{reviewed?'Replace my review':'Post public review'}</button>
+              <button type="submit" disabled={busy}><Send size={16}/>{reviewed?'Update review':'Post review'}</button>
               {!starred&&<button type="button" disabled={busy} onClick={()=>void submit(false)}><Star size={16}/>Star only</button>}
             </div>
           </form>}
