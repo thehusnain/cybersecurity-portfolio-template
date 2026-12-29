@@ -308,7 +308,7 @@ export function mountEnhancedCat(
     if(resized||force){
       compact=phoneLayout();
       if(compact){
-        for(const control of [songPrompt,stopButton,choicePanel,bellButton,bubble]){
+        for(const control of [songPrompt,stopButton,choicePanel,bellButton]){
           control.style.removeProperty('left');
           control.style.removeProperty('top');
           control.style.removeProperty('bottom');
@@ -1346,24 +1346,42 @@ export function mountEnhancedCat(
     updateShadow();
     shadowEl.style.translate=contact==='perch'&&motion?`${motion.x}px ${motion.y}px`:'';
 
-    root.style.transform=`translate3d(${x+(motion?.x??0)}px,${y+(motion?.y??0)}px,0)`;
+    const catX=x+(motion?.x??0),catY=y+(motion?.y??0);
+    root.style.transform=`translate3d(${catX}px,${catY}px,0)`;
     root.style.setProperty('--kitten-scale',String(scale));
 
     bubble.hidden=sayUntil<=clock;
     if(compact){
-      root.style.setProperty('--cat-x',x+(motion?.x??0)+'px');
-      root.style.setProperty('--cat-y',y+(motion?.y??0)+'px');
+      root.style.setProperty('--cat-x',catX+'px');
+      root.style.setProperty('--cat-y',catY+'px');
     }
-    if(!bubble.hidden&&!compact){
-      bubble.toggleAttribute('data-perched',seated);
-      const half=bubble.offsetWidth/2+8;
-      const top=scale*(glance?144:128);
-      const byTree=seated||((climbing||landing)&&motion?.busy);
-      const left=byTree&&branch?width-70*scale-half:x;
-      const bottom=byTree?-bubble.offsetHeight-68*scale:
-        y>top+bubble.offsetHeight+8?top:-bubble.offsetHeight-8;
-      bubble.style.left=clamp(left,half,width-half)-x+'px';
-      bubble.style.bottom=bottom+'px';
+    if(!bubble.hidden){
+      const w=bubble.offsetWidth,h=bubble.offsetHeight;
+      // Speak above Tommy on the ground and beside his face on the tree.
+      // Resolve both bubbles in viewport coordinates before following the cat.
+      // On phones the flight path crosses Tommy's face. Keep his reply
+      // below the perch for the whole departure, even before the bird speaks.
+      const clearFlight=compact&&motion?.departing;
+      const below=catY+12+10*scale;
+      const roomBelow=below+h+34<(bowl?.top??floorY());
+      const underPerch=(seated||landing)&&roomBelow&&(clearFlight||!compact&&width<1360);
+      const beside=!underPerch&&(seated||climbing||landing);
+      const offset=beside?w+67*scale+12:underPerch&&compact?w-22:w/2;
+      const left=clamp(catX-offset,9,width-w-10);
+      const above=catY-(glance?144:124)*scale-h-12;
+      let side=beside?'left':underPerch||above<56?'below':'above';
+      // On short screens the milk control occupies the space underneath.
+      const byFace=clearFlight?catY-34*scale:catY-77*scale-h/2;
+      let top=beside?byFace:side==='below'?below:above;
+      const bird=motion?.speech;
+      if(bird&&left<bird.right+12&&left+w>bird.left-12&&top<bird.bottom+12&&top+h>bird.top-12){
+        top=bird.bottom+14;
+        if(!beside){side='below';top=Math.max(top,catY+12);}
+      }
+      top=clamp(top,8,floorY()-h-6);
+      if(bubble.dataset.side!==side)bubble.dataset.side=side;
+      bubble.style.setProperty('--tip',catX-left+'px');
+      bubble.style.transform=`translate3d(${left-catX}px,${top-catY}px,0)`;
     }
   }
 

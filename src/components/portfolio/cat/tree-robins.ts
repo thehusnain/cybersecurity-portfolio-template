@@ -152,7 +152,7 @@ export function createRobins(root:HTMLElement){
     const carrying=caught||(eating&&age<lastBite);
     const target=solo()?1:0;
     const searching=solo()&&flight==='perched'&&!quiet?searchPose(searchTime):null;
-    let speaking=false;
+    let speech:{left:number;top:number;right:number;bottom:number}|undefined;
     for(const [i,b] of birds.entries()){
       const {ctx,canvas}=b;
       const pip=i===0;
@@ -212,21 +212,25 @@ export function createRobins(root:HTMLElement){
         solo()&&released?'Thank you for letting me go!':mateFlight?'Pip, look out!':!pip&&!solo()&&flight==='fleeing'&&escapes>0?warnings[(escapes-1)%warnings.length]:
         pip&&released?'Wait for me!':'');
       if(line&&(joke||searching||elapsed>.58&&elapsed<1.92)){
-        speaking=true;
         if(reply.hidden)reply.hidden=false;
         if(reply.textContent!==line)reply.textContent=line;
-        const left=frame.compact
-          ?Math.max(9-innerWidth,-337*unit-reply.offsetWidth)
-          :Math.max(7-innerWidth,Math.min(-reply.offsetWidth-12,searching||joke?x-reply.offsetWidth-46*unit:x+41*unit));
-        const top=frame.compact?forkY-41:Math.max(statusBottom+6,y-(searching||joke?47:18)*unit);
+        // The bird canvases are anchored at the right edge, at their feet.
+        // Track the speaking bird through takeoff, including the trailing robin.
+        const w=reply.offsetWidth,h=reply.offsetHeight;
+        const speaker=innerWidth+x;
+        const left=Math.max(9,Math.min(innerWidth-w-10,speaker-w/2));
+        const top=Math.max(statusBottom+6,y-(flying?72:58)*size-h-12);
+        speech={left,top,right:left+w,bottom:top+h};
+        reply.style.setProperty('--tip',speaker-left+'px');
         reply.style.transform=`translate3d(${left}px,${top}px,0)`;
       }
     }
-    if(!speaking&&!reply.hidden)reply.hidden=true;
+    if(!speech&&!reply.hidden)reply.hidden=true;
     const lean=meal?.lean??(catching?smooth(lunge/.3):caught?1-.83*smooth(age/.48):released?.17*(1-smooth(age/.22)):0);
     const jaw=meal?.jaw??(catching?smooth(lunge/.19):caught?.58+.42*(1-smooth(age/.2)):released?.88*(1-smooth(age/.34)):0);
     return {
-      transition:!quiet&&previous!==flight?flight:undefined,wingbeat,
+      transition:!quiet&&previous!==flight?flight:undefined,wingbeat,speech,
+      departing:released||flight==='fleeing',
       cleanMuzzle:eating&&age>=lickStart+.1&&age-dt<lickStart+.1,
       bite:eating&&bites.some(t=>age>=t+.23&&age-dt<t+.23),
       cue,touchdown,lean,jaw,meal,solo:solo(),empty:count===0,perched:perched(),carried:carrying?birds[target].canvas:undefined,

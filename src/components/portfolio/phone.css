@@ -72,7 +72,7 @@
   .cat-station .cat-station-svg{width:clamp(68px,21vw,104px)}
   .cat-station .cat-bowl-action{right:3%;bottom:98%;font-size:12px;padding:3px 7px}
   .cat-station .cat-bowl-action:after{content:"";position:absolute;inset:-5px -4px -24px}
-  .desk-kitten :is(.kitten-choice,.kitten-song,.kitten-speech,.kitten-bell,.kitten-stop){
+  .desk-kitten :is(.kitten-choice,.kitten-song,.kitten-bell,.kitten-stop){
     left:calc(var(--bubble-left) + var(--bubble-width)/2 - var(--cat-x));
     top:calc(var(--bubble-top) - var(--cat-y));bottom:auto;
     max-width:var(--bubble-width);text-wrap:balance;
@@ -82,11 +82,10 @@
   }
   .desk-kitten :is(.kitten-choice,.kitten-song) div{gap:5px;margin-top:5px}
   .desk-kitten :is(.kitten-choice,.kitten-song) button{font-size:14px;padding:4px;min-height:38px;white-space:nowrap}
-  .desk-kitten .kitten-speech{font-size:14px;padding:5px 8px}
+  .desk-kitten .kitten-speech{font-size:14px;padding:5px 8px;max-width:var(--bubble-width)}
   .desk-kitten .kitten-bell{width:max-content;font-size:14px;padding:9px 12px}
   .desk-kitten .kitten-bell span{display:none}
   .desk-kitten .kitten-stop{width:max-content;min-height:36px}
-  .book-site:has(.desk-kitten :is(.kitten-speech,.kitten-choice,.kitten-song,.kitten-bell):not([hidden])) .robin-speech{visibility:hidden}
 
   /* Keep the journal's page proportions. All other apps occupy the viewport. */
   html body .os-window[data-slot=dialog-content][data-max]:not(.journal-dialog){

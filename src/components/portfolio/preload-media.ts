@@ -1,3 +1,5 @@
+import {loadTreeImage,treeUrl} from './cat/tree-image';
+
 // Share import sites with the app launchers so the bundler emits one chunk per app.
 export const loadApp={
   attacks:()=>import('./Attacks').then(m=>m.Attacks),
@@ -10,7 +12,9 @@ export const loadApp={
 
 async function warmAsset(url:string,signal:AbortSignal){
   try{
-    if(/\.(mp4|webm|mov|wav)$/i.test(url)){
+    if(url===treeUrl){
+      await loadTreeImage();
+    }else if(/\.(mp4|webm|mov|wav)$/i.test(url)){
       const response=await fetch(url,{signal,priority:'low'});
       await response.blob();
     }else{

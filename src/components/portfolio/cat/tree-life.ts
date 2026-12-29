@@ -1,4 +1,5 @@
 import {createPetal,paintTree} from './tree-art';
+import {loadTreeImage} from './tree-image';
 import {createRobins} from './tree-robins';
 import {branchWidth,forkX,perchX} from './tree-geometry';
 
@@ -11,10 +12,12 @@ const {sin,cos,PI}=Math;
 // desktop can't leave an independent animation or respawn timer running.
 export const treeScenes=new WeakMap<Element,ReturnType<typeof createTreeScene>>();
 
-export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLElement,pair:HTMLElement,treeUrl:string){
+export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLElement,pair:HTMLElement){
   const [trunk,branch]=wood.querySelectorAll('canvas');
   const robins=createRobins(pair);
-  const treeArt=new Image();
+  let treeArt:HTMLImageElement|undefined;
+  const listeners=new AbortController();
+  const {signal}=listeners;
   let unit=1,forkY=0,h=0,compact=false;
   let time=0,flex=0,flexSpeed=0,sway=0,swaySpeed=0;
   let previous:Interaction='clear',lastPull=0,nextPetal=3;
@@ -103,7 +106,7 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
 
   function resize(){
     h=trunk.clientHeight;
-    if(!h)return;
+    if(!h||!treeArt)return;
     const perch=ledge.getBoundingClientRect();
     unit=perch.width/branchWidth;
     forkY=ledge.offsetTop;
@@ -113,12 +116,24 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
     // The perch and both birds become available together, after the first paint.
     ledge.toggleAttribute('data-ready',paintTree(trunk,branch,unit,forkY,treeArt,compact));
   }
-  treeArt.onload=resize;
-  treeArt.src=treeUrl;
+  async function prepare(){
+    if(ledge.hasAttribute('data-ready'))return;
+    try{
+      treeArt=await loadTreeImage();
+    }catch{
+      // Try again on entry or when the connection returns.
+      return;
+    }
+    if(!signal.aborted&&!ledge.hasAttribute('data-ready'))resize();
+  }
+  void prepare();
+  window.addEventListener('portfolio:splash-complete',prepare,{signal});
+  window.addEventListener('online',prepare,{signal});
+  for(const canvas of [trunk,branch])canvas.addEventListener('contextrestored',resize,{signal});
   return {
     update,resize,
     driftTo(x:number,y:number,duration:number){shed(3,{x:x-innerWidth,y,duration});},
     perched:robins.perched,solo:robins.solo,choose:robins.choose,
-    dispose(){treeArt.onload=null;ledge.removeAttribute('data-ready')},
+    dispose(){listeners.abort();ledge.removeAttribute('data-ready')},
   };
 }

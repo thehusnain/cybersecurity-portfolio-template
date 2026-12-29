@@ -2,7 +2,6 @@
 
 import {type CSSProperties,useLayoutEffect,useRef} from 'react';
 import {branchWidth,perchX} from './tree-geometry';
-import cherry from '../../../../public/assets/desktop/mochi/robin-cherry-linked.webp';
 import {createTreeScene,treeScenes} from './tree-life';
 
 export function CatTree({enabled}:{enabled:boolean}){
@@ -10,11 +9,9 @@ export function CatTree({enabled}:{enabled:boolean}){
   const branch=useRef<HTMLSpanElement>(null);
   const pair=useRef<HTMLDivElement>(null);
   const leaves=useRef<HTMLDivElement>(null);
-  // A new render gets a new asset URL and refreshes the existing canvas.
-  const treeUrl=cherry.src;
   useLayoutEffect(()=>{
     const tree=wood.current!,ledge=branch.current!,falling=leaves.current!;
-    const scene=createTreeScene(ledge,tree,falling,pair.current!,treeUrl);
+    const scene=createTreeScene(ledge,tree,falling,pair.current!);
     treeScenes.set(ledge,scene);
     const observer=new ResizeObserver(scene.resize);
     observer.observe(tree);
@@ -27,7 +24,7 @@ export function CatTree({enabled}:{enabled:boolean}){
       scene.dispose();
       falling.replaceChildren();
     };
-  },[treeUrl]);
+  },[]);
   return <div className="cat-tree" inert={!enabled} style={{
     visibility:enabled?undefined:'hidden',
     '--perch':-perchX,'--span':branchWidth,
