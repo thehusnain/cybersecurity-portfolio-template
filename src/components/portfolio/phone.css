@@ -15,8 +15,6 @@
     --unit:clamp(.28px,min(.154vw,var(--garden) / 742),.91px);
     --fork:calc(var(--hero-zone) + 390 * var(--unit));
     --bubble-width:min(234px,100vw - 350 * var(--unit) - 22px);
-    --bubble-left:max(12px,(100vw - 350 * var(--unit) - var(--bubble-width)) / 2);
-    --bubble-top:clamp(var(--hero-zone),var(--fork) - 64 * var(--unit),100dvh - var(--dock) - 158px);
     height:100dvh;overflow:clip;
   }
   .book-site .desk-status{inset:var(--status-top) var(--edge) auto;height:44px;gap:6px}
@@ -88,13 +86,8 @@
   .cat-station .cat-station-svg{width:clamp(68px,21vw,104px)}
   .cat-station .cat-bowl-action{right:3%;bottom:98%;font-size:12px;padding:3px 7px}
   .cat-station .cat-bowl-action:after{content:"";position:absolute;inset:-5px -4px -24px}
-  .desk-kitten :is(.kitten-choice,.kitten-song,.kitten-bell,.kitten-stop){
-    left:calc(var(--bubble-left) + var(--bubble-width)/2 - var(--cat-x));
-    top:calc(var(--bubble-top) - var(--cat-y));bottom:auto;
-    max-width:var(--bubble-width);text-wrap:balance;
-  }
   .desk-kitten :is(.kitten-choice,.kitten-song){
-    width:var(--bubble-width);font-size:14px;padding:7px 6px;border-radius:12px 12px 12px 4px;
+    width:min(204px,100vw - 20px);text-wrap:balance;font-size:14px;padding:7px 6px;border-radius:12px;
   }
   .desk-kitten :is(.kitten-choice,.kitten-song) div{gap:5px;margin-top:5px}
   .desk-kitten :is(.kitten-choice,.kitten-song) button{font-size:14px;padding:4px;min-height:38px;white-space:nowrap}
@@ -140,7 +133,6 @@
   .book-site.pixel-site{
     --hero-zone:var(--bar);--unit:clamp(.26px,var(--garden) / 740,.78px);
     --bubble-width:clamp(132px,49vw - 362 * var(--unit),216px);
-    --bubble-left:49vw;
   }
   .book-site .desk-launcher{height:100%;width:49%;padding-inline:2vw}
   .desk-copy h1{font-size:clamp(20px,3.85vw,36px)}

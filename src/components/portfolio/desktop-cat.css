@@ -67,29 +67,28 @@
   color:#19374c;font:700 15px/1.25 var(--font-site);padding:6px 10px;
 }
 .robin-speech{left:0;top:0;width:max-content;background:#fff6d8;border-radius:12px}
-:is(.robin-speech,.kitten-speech)::after{
-  content:"";position:absolute;width:10px;height:10px;background:inherit;
+.robin-speech::after,.desk-kitten>[data-side]::after{
+  content:"";position:absolute;width:10px;height:10px;background:inherit;pointer-events:none;
   border:solid #19374c;border-width:0 2px 2px 0;
   left:clamp(14px,var(--tip),100% - 14px);bottom:-6px;translate:-50% 0;rotate:45deg;
 }
-.kitten-speech[data-side=left]::after{left:auto;right:-6px;bottom:50%;translate:0 50%;rotate:-45deg}
-.kitten-speech[data-side=below]::after{bottom:auto;top:-6px;rotate:225deg}
+.desk-kitten>[data-side=left]::after{left:auto;right:-6px;bottom:50%;translate:0 50%;rotate:-45deg}
+.desk-kitten>[data-side=below]::after{bottom:auto;top:-6px;rotate:225deg}
 .kitten-bell,.kitten-stop{
-  bottom:calc(var(--kitten-scale) * 130px + 3px);translate:-50% 0;
+  left:0;top:0;width:max-content;
   pointer-events:auto;cursor:pointer;background:#fffaef;border-radius:16px;
   font-size:13px;padding:4px 9px;box-shadow:1.5px 2px #19374c;border-width:1.5px;
 }
 :is(.kitten-bell,.kitten-stop):not([hidden]){display:flex;align-items:center;gap:5px}
 :is(.kitten-bell,.kitten-stop):is(:hover,:focus-visible){background:#ffe3a2}
-.kitten-stop{bottom:calc(var(--kitten-scale) * 186px + 4px)}
-.kitten-bell:active{translate:-50% 2px;box-shadow:1px 1px #19374c}
+.kitten-bell:active{translate:0 2px;box-shadow:1px 1px #19374c}
 :is(.kitten-choice,.kitten-song){
-  position:absolute;translate:-50%;width:max-content;max-width:calc(100vw - 20px);
-  color:#19374c;background:#fffaf1;border:2px solid #19374c;border-radius:4px 14px 14px;
+  position:absolute;left:0;top:0;width:max-content;max-width:calc(100vw - 20px);
+  color:#19374c;background:#fffaf1;border:2px solid #19374c;border-radius:14px;
   box-shadow:3px 4px #19374c;padding:9px 12px 11px;font:700 16px/1.25 var(--font-site);
   text-align:center;pointer-events:auto;
 }
-.kitten-song{bottom:calc(var(--kitten-scale) * 130px + 5px);width:235px;text-wrap:balance}
+.kitten-song{width:235px;text-wrap:balance}
 :is(.kitten-choice,.kitten-song) div{display:flex;gap:8px;margin-top:8px}
 :is(.kitten-choice,.kitten-song) button{
   display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
@@ -98,5 +97,4 @@
 }
 :is(.kitten-choice,.kitten-song) button:last-child{background:#ffe4c8}
 :is(.kitten-choice,.kitten-song) button:is(:hover,:focus-visible){background:#19374c;color:white}
-.desk-kitten:has(:is(.kitten-choice,.kitten-song):not([hidden])) .kitten-speech{display:none}
 .cat-leaves canvas{position:absolute;right:0;top:0;width:30px;height:20px;opacity:0}

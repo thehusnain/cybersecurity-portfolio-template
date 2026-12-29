@@ -2,7 +2,7 @@ import {measureFooting} from './cat-footing';
 import {enhancedStrideLength} from './cat-gait-enhanced';
 import {branchWidth,trunkGrip} from './tree-geometry';
 import {treeScenes} from './tree-life';
-import type {BirdChoice} from './tree-robins';
+import type {BirdChoice,RobinMotion} from './tree-robins';
 import {perchSteps} from './cat-route';
 import {createPetal} from './tree-art';
 import {createPlay,petalTravelTime,type ToyKind} from './cat-play';
@@ -178,7 +178,6 @@ export function mountEnhancedCat(
   function offerSong(){
     songAt=Infinity;
     songPrompt.hidden=false;
-    positionControl(songPrompt);
     inviteTimer=window.setTimeout(endSong,7000);
   }
   function perform(){
@@ -189,15 +188,37 @@ export function mountEnhancedCat(
     const focusStop=songPrompt.contains(document.activeElement);
     songPrompt.hidden=true;
     stopButton.hidden=false;
+    placeCallout(stopButton,x,y,false);
     if(focusStop)stopButton.focus({preventScroll:true});
-    positionControl(stopButton);
     facing=1;
     napIn=Math.max(napIn,40);
   }
-  function positionControl(control:HTMLElement){
-    if(compact)return;
-    const half=control.offsetWidth/2+8;
-    control.style.left=clamp(x,half,width-half)-x+'px';
+  let lastPanel:HTMLElement|undefined;
+  let anchorX=0,anchorY=0;
+  function placeCallout(panel:HTMLElement,catX:number,catY:number,byTree:boolean,bird?:RobinMotion['speech']){
+    const x=catX+head.x*scale,y=catY+head.y*scale;
+    // Follow movement, but don't make a tap target bob with every breath.
+    if(panel===bubble||panel!==lastPanel||Math.hypot(x-anchorX,y-anchorY)>3){
+      anchorX=x;
+      anchorY=y;
+    }
+    lastPanel=panel;
+    const w=panel.offsetWidth,h=panel.offsetHeight;
+    const above=anchorY-31*scale-h-8;
+    const beside=anchorX-26*scale-w-9;
+    let side=beside>=9&&(byTree||above<8)?'left':above<8?'below':'above';
+    let left=side==='left'?beside:clamp(anchorX-w/2,9,width-w-10);
+    let top=side==='left'?anchorY-h/2:side==='below'?anchorY+26*scale+9:above;
+    if(bird&&left<bird.right+10&&left+w>bird.left-10&&top<bird.bottom+10&&top+h>bird.top-10){
+      // Slide sideways while the tip can still point to Tommy.
+      side='above';
+      left=clamp(Math.max(anchorX-w/2,bird.right+10),9,Math.min(width-w-10,anchorX-16));
+      top=left>=bird.right+10?above:Math.min(above,bird.top-h-10);
+    }
+    top=clamp(top,8,height-h-10);
+    if(panel.dataset.side!==side)panel.dataset.side=side;
+    panel.style.setProperty('--tip',anchorX-left+'px');
+    panel.style.transform=`translate3d(${left-catX}px,${top-catY}px,0)`;
   }
   function musicPlaying(){
     return Array.from(document.querySelectorAll<HTMLAudioElement>('audio[data-portfolio-music]'))
@@ -306,16 +327,7 @@ export function mountEnhancedCat(
     const resized=width!==window.innerWidth||height!==window.innerHeight;
     width=window.innerWidth;
     height=window.innerHeight;
-    if(resized||force){
-      compact=phoneLayout();
-      if(compact){
-        for(const control of [songPrompt,stopButton,choicePanel,bellButton]){
-          control.style.removeProperty('left');
-          control.style.removeProperty('top');
-          control.style.removeProperty('bottom');
-        }
-      }
-    }
+    if(resized||force)compact=phoneLayout();
     scale=catScale(width,height,compact);
     surfaces=measureSurfaces(width,height,scale);
     footing=measureFooting(floorY(),scale);
@@ -1222,19 +1234,10 @@ export function mountEnhancedCat(
       }
       bellButton.hidden=!offerBell;
     }
-    if(offerBell&&!compact){
-      const half=bellButton.offsetWidth/2+6;
-      bellButton.style.left=clamp(x,half,width-half)-x+'px';
-    }
     const deciding=motion?.prompt===true;
     if(choicePanel.hidden===deciding){
       if(deciding)choiceText.textContent=motion.solo?'I caught the last robin. What now?':'I caught Pip! What now?';
       choicePanel.hidden=!deciding;
-    }
-    if(deciding&&!compact){
-      const half=choicePanel.offsetWidth/2+10;
-      choicePanel.style.left=clamp(x,half,width-half)-x+'px';
-      choicePanel.style.top=Math.min(72*scale,height-y-choicePanel.offsetHeight-10)+'px';
     }
     if(branch&&approaching)gazeTarget={x:(branch.left+branch.right)/2,y:branch.top-24*scale};
 
@@ -1343,7 +1346,11 @@ export function mountEnhancedCat(
         pose.song={time:voice.time,rise,mouth:voice.mouth,still:quiet.matches};
       }
     }
-    painter(pose,sayUntil>clock?head:undefined);
+    const prompt=deciding?choicePanel:!songPrompt.hidden?songPrompt:
+      !stopButton.hidden?stopButton:offerBell?bellButton:undefined;
+    bubble.hidden=!!prompt||sayUntil<=clock;
+    const panel=prompt??(bubble.hidden?undefined:bubble);
+    painter(pose,panel?head:undefined);
     updateShadow();
     shadowEl.style.translate=contact==='perch'&&motion?`${motion.x}px ${motion.y}px`:'';
 
@@ -1351,34 +1358,8 @@ export function mountEnhancedCat(
     root.style.transform=`translate3d(${catX}px,${catY}px,0)`;
     root.style.setProperty('--kitten-scale',String(scale));
 
-    bubble.hidden=sayUntil<=clock;
-    if(compact){
-      root.style.setProperty('--cat-x',catX+'px');
-      root.style.setProperty('--cat-y',catY+'px');
-    }
-    if(!bubble.hidden){
-      const w=bubble.offsetWidth,h=bubble.offsetHeight;
-      const faceX=catX+head.x*scale,faceY=catY+head.y*scale;
-      const above=faceY-32*scale-h-10;
-      const beside=faceX-28*scale-w-12;
-      // Allow the bubble to cover scenery. Keep the tip near the face even
-      // when Tommy crouches, climbs or turns around.
-      const byTree=(seated||climbing||landing)&&!motion?.departing;
-      let side=beside>=9&&(byTree||above<8)?'left':above<8?'below':'above';
-      let left=side==='left'?beside:clamp(faceX-w/2,9,width-w-10);
-      let top=side==='left'?faceY-h/2:side==='below'?faceY+28*scale+10:above;
-      const bird=motion?.speech;
-      if(bird&&left<bird.right+10&&left+w>bird.left-10&&top<bird.bottom+10&&top+h>bird.top-10){
-        // Slide sideways while the tip can still point to Tommy.
-        side='above';
-        left=clamp(Math.max(faceX-w/2,bird.right+10),9,Math.min(width-w-10,faceX-16));
-        top=left>=bird.right+10?above:Math.min(above,bird.top-h-10);
-      }
-      top=clamp(top,8,height-h-10);
-      if(bubble.dataset.side!==side)bubble.dataset.side=side;
-      bubble.style.setProperty('--tip',faceX-left+'px');
-      bubble.style.transform=`translate3d(${left-catX}px,${top-catY}px,0)`;
-    }
+    if(panel)placeCallout(panel,catX,catY,(seated||climbing||landing)&&!motion?.departing,motion?.speech);
+    else lastPanel=undefined;
   }
 
   const resizeObserver=new ResizeObserver(()=>{surfaceDirty=true;});
@@ -1427,7 +1408,6 @@ export function mountEnhancedCat(
     window.addEventListener('resize',()=>{
       surfaceDirty=true;
       refreshSurfaces(true);
-      if(song||!songPrompt.hidden)positionControl(song?stopButton:songPrompt);
     },{signal});
     window.addEventListener('scroll',()=>{surfaceDirty=true;},{signal,passive:true});
     window.addEventListener('portfolio:cat-meow',handleTerminalMeow,{signal});
