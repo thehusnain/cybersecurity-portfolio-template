@@ -1,0 +1,164 @@
+/* Keep the log in one scroll area so the filters stay accessible past the highlights. */
+.archive-window[data-archive=ctfs]{
+  --app-accent:#285f86;--pad:clamp(16px,3vw,30px);background:#fffdf7;
+}
+[data-archive=ctfs] .archive-body{overflow:hidden}
+.os-window[data-archive=ctfs] .contest-list{
+  flex:1;overflow:auto;scroll-padding-top:72px;overflow-anchor:none;
+}
+.contest-highlights{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:17px var(--pad) 18px;
+  background:linear-gradient(#c4e7ff,#ebf8ff 85%,#e2f4ff);
+  border-bottom:1px solid #9ab8cd;
+}
+.contest-summit{
+  position:absolute;bottom:0;right:0;height:auto;width:min(63%,535px);
+  z-index:-1;pointer-events:none;
+}
+.contest-caption small,.contest-turn,.contest-turn button,.contest-empty{
+  display:flex;align-items:center;gap:7px;
+}
+.contest-caption small{font-size:14px;font-weight:700;color:#305571}
+.os-window .contest-caption h3{font-size:32px;line-height:1.15;font-weight:700;margin:5px 0}
+.contest-caption p{font-size:16px;color:#304f66}
+.contest-caption p strong{color:#173751}
+.contest-turn{margin-top:13px;gap:8px}
+.contest-turn button{
+  min-width:36px;min-height:36px;justify-content:center;
+  border-radius:8px;border:1.5px solid #20384d;box-shadow:1px 2px #20384d;
+  background:#fffdf8;transition:transform .15s,box-shadow .15s;
+}
+.contest-turn button svg{width:17px;height:17px}
+.contest-turn .contest-view{font-size:15px;font-weight:700;background:#ffda83;padding:0 12px;margin-right:4px}
+.contest-turn button:active{transform:translate(1px,2px);box-shadow:none}
+.contest-list .archive-filter{
+  background:#fffdf7;border-bottom:1px solid #cbdae3;position:sticky;top:0;z-index:1;
+  padding:10px var(--pad);gap:10px;
+}
+.contest-list .archive-filter>div{gap:4px}
+.contest-list .archive-filter label{width:min(29%,240px);min-height:38px;border-radius:9px;gap:6px}
+.contest-list .archive-filter label:focus-within{box-shadow:0 0 0 2px #b5daf4}
+.contest-list .archive-filter button{padding:0 12px;gap:6px;min-height:38px;color:#3e5c73}
+.contest-list .archive-filter button[aria-pressed=true]{background:#224560;color:#fffef6}
+.contest-list .archive-filter button span{color:#ffdb82}
+.contest-list [data-result=Ranked]{--ink:#7c430c;--wash:#ffedc2}
+.contest-list [data-result=Solves]{--ink:#244f90;--wash:#e5eeff}
+.contest-list [data-result=Badges]{--ink:#5b4188;--wash:#f0e7ff}
+.contest-list [data-result=Participation]{--ink:#136153;--wash:#def5ea}
+.contest-list summary{
+  display:grid;align-items:center;cursor:pointer;list-style:none;
+  grid-template-columns:36px minmax(0,1fr) minmax(130px,22%) minmax(175px,auto) 17px;
+  gap:15px;padding:12px var(--pad);position:relative;
+}
+.contest-list summary::-webkit-details-marker{display:none}
+.contest-list summary:after{
+  content:'';position:absolute;bottom:0;left:var(--pad);right:var(--pad);height:1px;background:#dde3e5;
+}
+.contest-list summary:focus-visible{outline-offset:-3px}
+.contest-mark{width:32px;height:32px;justify-self:center;transition:transform .18s}
+.contest-event strong,.contest-event small{display:block}
+.contest-event small,.contest-team{color:#45627a;line-height:1.35}
+.contest-event small{margin-top:2px}
+.contest-team{display:flex;gap:8px;align-items:center;font-size:15px}
+.contest-team svg{flex:none;color:#58778f}
+.contest-result{
+  justify-self:end;text-align:center;font-weight:700;
+  color:var(--ink);background:var(--wash);padding:4px 10px;border-radius:6px;
+}
+.contest-arrow{color:#456580;transition:transform .2s}
+.contest-list details[open] summary{background:#eff6fa}
+.contest-list details[open] .contest-arrow{transform:rotate(90deg)}
+.contest-list details[open] summary:after{background:transparent}
+.contest-proof{
+  display:grid;grid-template-columns:minmax(140px,29%) minmax(0,1fr);
+  align-items:center;gap:24px;padding:6px var(--pad) 22px;background:#eff6fa;
+  border-bottom:1px solid #c3d7e5;color:#2f4e64;
+}
+.contest-proof>button{display:grid;place-items:center;cursor:zoom-in}
+.contest-proof img{height:144px;object-fit:contain;filter:drop-shadow(0 3px 3px #192f4929)}
+.contest-proof .record-actions{margin-top:14px}
+.contest-empty{justify-content:center;padding:24px 16px;gap:16px}
+.contest-empty button{color:#245778;font-weight:700;margin-top:7px;text-decoration:underline;text-underline-offset:3px;display:block}
+@media(hover:hover){
+  .contest-turn button:hover{background:#f3f9ff;transform:translateY(-1px)}
+  .contest-turn .contest-view:hover{background:#ffcd5c}
+  .contest-list summary:hover{background:#f2f7fa}
+  .contest-list summary:hover .contest-mark{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .contest-caption h3,.contest-proof{animation:log-reveal .2s ease-out}
+  .summit-coin{animation:log-coin 2.6s ease-in-out infinite}
+  .contest-summit g:nth-child(2)>.summit-coin{animation-delay:.2s}
+  .contest-summit g:nth-child(3)>.summit-coin{animation-delay:.4s}
+  .summit-clouds{animation:log-drift 16s ease-in-out infinite alternate}
+  .summit-tail{transform-origin:11px 30px;animation:log-tail 3.8s steps(4) infinite}
+  .summit-eyes{transform-origin:21px 15px;animation:log-blink 4.4s steps(2) infinite}
+}
+@keyframes log-reveal{from{opacity:0;transform:translateY(3px)}}
+@keyframes log-drift{to{transform:translateX(9px)}}
+@keyframes log-coin{50%{transform:translateY(-2px)}}
+@keyframes log-tail{0%,52%,100%{transform:rotate(0)}70%{transform:rotate(12deg)}}
+@keyframes log-blink{0%,40%,49%,100%{transform:scaleY(1)}44%{transform:scaleY(.15)}}
+@media(max-width:850px){
+  .contest-list .archive-filter button{padding:0 7px}
+  .contest-list .archive-filter label{padding-inline:9px;min-width:185px}
+  .contest-list summary{grid-template-columns:32px minmax(0,1fr) minmax(102px,20%) auto 17px;gap:11px}
+  .contest-summit{width:64%}
+}
+@media(max-width:740px){
+  .contest-list .archive-filter{align-items:stretch;flex-direction:column-reverse;gap:6px;padding-block:10px 7px}
+  .contest-list .archive-filter label{width:100%;min-height:38px}
+  .contest-list .archive-filter>div{justify-content:space-between;gap:0}
+  .contest-list .archive-filter button{font-size:15px;padding:0 6px;gap:4px}
+  .os-window[data-archive=ctfs] .contest-list{scroll-padding-top:104px}
+  .contest-list summary{
+    grid-template-columns:31px minmax(0,1fr) auto 15px;
+    grid-template-areas:'icon title result arrow' 'icon team result arrow';gap:3px 10px;
+  }
+  .contest-mark{grid-area:icon;width:28px;height:28px}
+  .contest-event{grid-area:title}
+  .contest-team{grid-area:team;font-size:14px}
+  .contest-team svg{width:14px}
+  .contest-result{grid-area:result;max-width:17ch}
+  .contest-arrow{grid-area:arrow}
+  .os-window .contest-caption h3{font-size:27px}
+  .contest-summit{width:65%}
+  .contest-proof{gap:16px}
+}
+@media(max-width:540px){
+  .archive-window[data-archive=ctfs]{--pad:14px}
+  .contest-highlights{padding-top:9px;padding-bottom:16px}
+  .contest-summit{width:min(91vw,362px);mask-image:linear-gradient(to right,transparent 20%,black 50%)}
+  .contest-summit .summit-coin{display:none}
+  .contest-caption small{min-height:36px;font-size:14px}
+  .os-window .contest-caption h3{font-size:24px;margin:5px 0}
+  .contest-caption p{font-size:14px}
+  .contest-turn{gap:6px;margin-top:12px}
+  .contest-turn button:not(.contest-view){position:absolute;top:9px;right:var(--pad)}
+  .contest-turn button:nth-child(2){right:calc(var(--pad) + 45px)}
+  .contest-turn .contest-view{font-size:14px;padding:0 8px;gap:4px;margin-right:0}
+  .contest-list .archive-filter button{font-size:14px;padding:0 5px}
+  .contest-list summary{
+    grid-template-columns:30px minmax(0,1fr) auto 14px;
+    grid-template-areas:'icon title title arrow' 'icon team result arrow';gap:3px 9px;
+  }
+  .contest-event small{display:none}
+  .contest-list details[open] .contest-event small{display:block}
+  .os-window .contest-list summary strong{font-size:17px}
+  .contest-team{display:block}
+  .contest-team svg{display:none}
+  .os-window .contest-list .contest-result{font-size:14px;padding:2px 7px;max-width:none}
+  .contest-proof{grid-template-columns:1fr;gap:12px;padding-bottom:16px}
+  .contest-proof .record-actions{justify-content:center}
+}
+@media(max-width:360px){
+  .archive-window[data-archive=ctfs]{--pad:10px}
+  .contest-list .archive-filter button{font-size:13px;gap:2px;padding:0 3px}
+  .os-window .contest-caption h3{font-size:22px}
+  .contest-turn .contest-view{font-size:13px}
+}
+@media(max-height:440px){
+  .contest-list .archive-filter{position:relative}
+  .os-window[data-archive=ctfs] .contest-list{scroll-padding-top:0}
+}

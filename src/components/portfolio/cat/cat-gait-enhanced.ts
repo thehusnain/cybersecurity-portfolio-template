@@ -209,22 +209,23 @@ export function enhancedLandingPose(stance:number,reach:number,brace:number):Bod
 export function branchDeparture(stance:number,peer:number,load:number,flight:number):BodyStridePose{
   const pose=enhancedLandingPose(stance,0,0);
   const arc=sin(PI*flight);
-  const push=sin(PI*Math.min(1,flight/.46));
-  const reach=sin(PI*Math.max(0,(flight-.38)/.62));
-  pose.shoulder+=4*peer-5*load;
-  pose.hip-=3*load;
-  pose.chest+=8*peer+10*load-4*push+7*reach;
-  pose.rump+=16*load-21*arc;
-  if(flight>0&&flight<1)pose.spineSlope=arc*(pose.chest-pose.rump);
+  const push=sin(PI*Math.min(1,flight/.68));
+  const reach=sin(PI*Math.max(0,(flight-.17)/.83));
+  const tuck=sin(PI*Math.min(1,flight/.36));
+  pose.shoulder+=10*peer-9*load+7*push;
+  pose.hip+=4*peer-7*load;
+  pose.chest+=20*peer+9*load-4*push+7*reach;
+  pose.rump+=20*load-4*peer-21*arc;
+  if(peer||flight>0&&flight<1)pose.spineSlope=Math.max(peer,arc)*(pose.chest-pose.rump);
   for(const foot of [pose.front,pose.farFront]){
-    foot.x+=14*reach-6*push;
-    foot.y-=13*push+4*arc;
-    foot.fold=.13*peer+.19*load+.32*push;
-    foot.roll=push;
+    foot.x+=22*reach-6*tuck;
+    foot.y-=16*tuck+3*arc;
+    foot.fold=.54*peer+.23*load+.35*tuck;
+    foot.roll=tuck-.45*reach;
   }
   for(const foot of [pose.hind,pose.farHind]){
-    foot.x+=8*reach-23*push;
-    foot.y-=22*arc+9*reach;
+    foot.x+=8*reach-29*push;
+    foot.y-=24*arc+9*reach;
     foot.fold=.42*load+.6*arc;
     foot.roll=-arc;
   }

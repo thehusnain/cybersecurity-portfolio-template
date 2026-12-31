@@ -7,3 +7,10 @@ Bark Brown 02 by Rob Tuytel, Poly Haven
 https://polyhaven.com/a/bark_brown_02
 CC0 · https://creativecommons.org/publicdomain/zero/1.0/
 Bark material for the cherry tree. The editable Three.js scene and source texture are in design/source-art/mochi.
+
+Northern flying squirrel · public domain
+Face by Larry Master, U.S. Fish and Wildlife Service
+https://commons.wikimedia.org/wiki/File:Virginia_northern_flying_squirrel_on_a_tree_glaucomys_sabrinus_fuscus.jpg
+Body and tail by Bob Cherry, National Park Service
+https://commons.wikimedia.org/wiki/File:Glaucomys_sabrinus_2.jpeg
+Photo regions packed into flying-squirrel.webp for the articulated canvas animation.

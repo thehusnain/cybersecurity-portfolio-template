@@ -1,0 +1,43 @@
+.tray-reader[data-panel=Volume]{--width:202px;--tint:#fffdf6}
+.volume-wheel{
+  background:var(--tint);
+  --wheel-size:clamp(118px,100dvh - 207px,140px);
+}
+.volume-wheel h2{
+  text-align:center;font-size:17px;line-height:1.2;font-weight:700;padding:8px 0 1px;
+}
+.tray-sheet .wheel-play{
+  position:relative;flex-direction:column;gap:3px;width:100%;
+  padding:0 8px 8px;touch-action:none;user-select:none;-webkit-touch-callout:none;
+}
+.tray-sheet .wheel-play:active:not(:disabled){transform:none}
+.desk-status .tray-sheet .wheel-play:focus-visible{outline:none}
+.wheel-play:focus-visible .wheel-prompt{outline:2px solid #285d85;outline-offset:2px}
+.wheel-face{width:var(--wheel-size);display:block;overflow:visible;pointer-events:none}
+.wheel-face text{font:700 16px var(--font-site);letter-spacing:-.6px}
+.wheel-rotor{transform-origin:100px 98px}
+.wheel-prompt{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  width:146px;height:28px;background:#ffdc89;border-radius:7px;
+  border:1.5px solid #182e42;box-shadow:1px 2px #182e42;
+  font-size:14px;line-height:1;pointer-events:none;
+}
+.wheel-prompt kbd{
+  font:inherit;font-size:12px;border:1px solid;
+  padding:1px 4px;border-radius:4px;background:#fff9db;box-shadow:0 1px;
+}
+.volume-wheel[data-phase=holding] .wheel-prompt{
+  transform:translateY(2px);box-shadow:none;background:#ffc455;
+}
+.volume-wheel[data-phase=landed] .wheel-prompt{background:#93ecd0}
+@media(hover:none){.wheel-prompt kbd{display:none}}
+@media(hover:hover){
+  .volume-wheel[data-phase=idle] .wheel-play:hover .wheel-prompt{background:#ffcc61}
+  .tray-sheet .volume-controls button:hover:not(:disabled){background:#e5eff6}
+}
+@media(prefers-reduced-motion:no-preference){
+  .volume-wheel[data-phase=holding] .wheel-pin{transform-origin:100px 6px;animation:wheel-ratchet .085s linear infinite}
+  .volume-wheel[data-phase=landed] .wheel-prompt{animation:wheel-land .32s ease-out}
+}
+@keyframes wheel-ratchet{35%{transform:rotate(-16deg)}}
+@keyframes wheel-land{0%{transform:scale(.92)}55%{transform:scale(1.045)}}

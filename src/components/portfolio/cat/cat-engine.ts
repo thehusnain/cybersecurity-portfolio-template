@@ -2,11 +2,12 @@ import {measureFooting} from './cat-footing';
 import {enhancedStrideLength} from './cat-gait-enhanced';
 import {branchWidth,trunkGrip} from './tree-geometry';
 import {treeScenes} from './tree-life';
+import {createSquirrelChase} from './squirrel-chase';
 import type {BirdChoice,RobinMotion} from './tree-robins';
 import {perchSteps} from './cat-route';
-import {createPetal} from './tree-art';
+import {createBlossom} from './cherry-blossom';
 import {createPlay,petalTravelTime,type ToyKind} from './cat-play';
-import {drinkingAt,drinkDuration} from './cat-lick';
+import {drinkingAt,drinkDuration,pouringAt,pourDuration} from './cat-lick';
 import {createCatAnimationController,napTiming} from './cat-animation';
 import {createCatAudio} from './cat-audio';
 import {createCatBehavior} from './cat-behavior';
@@ -32,7 +33,7 @@ import type {
   Point,
 } from './cat-types';
 
-const branchPrepDuration=1.55;
+const branchPrepDuration=2.35;
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 function ease(n:number){
   const t=clamp(n,0,1);
@@ -86,6 +87,7 @@ export function mountEnhancedCat(
   const anim=createCatAnimationController();
   const behavior=createCatBehavior();
   const audio=createCatAudio();
+  const squirrel=createSquirrelChase(root);
 
   let width=window.innerWidth;
   let height=window.innerHeight;
@@ -123,6 +125,7 @@ export function mountEnhancedCat(
   // Milk bowl state.
   let milkLevel=0;
   let milkActive=false;
+  let pour=1;
   let lastLap=0;
   let bowlUnit=1;
   let goingToMilk=false;
@@ -131,12 +134,13 @@ export function mountEnhancedCat(
   // Count only time on the desk. Give visitors a full play session before a nap.
   let napIn=75+Math.random()*25;
   let activities=0;
-  let nextHuntAt=14+Math.random()*4;
+  let nextHuntAt=8;
+  let squirrelAt=Infinity;
   let descent:{phase:'look'|'leap'|'bark';turn:number;after?:()=>void}|null=null;
   let tailDrape=0;
   const toy=root.querySelector<HTMLElement>('.kitten-toy')!;
-  const petal=createPetal();
-  toy.appendChild(petal);
+  const flower=createBlossom();
+  toy.appendChild(flower.el);
   let toyScale=scale;
   let play:ReturnType<typeof createPlay>|null=null;
   let afterPlay:(()=>void)|undefined;
@@ -210,6 +214,9 @@ export function mountEnhancedCat(
     let side=beside>=9&&(byTree||above<8)?'left':above<8?'below':'above';
     let left=side==='left'?beside:clamp(anchorX-w/2,9,width-w-10);
     let top=side==='left'?anchorY-h/2:side==='below'?anchorY+26*scale+9:above;
+    if(squirrel.pileEdge&&side==='above'&&anchorX>squirrel.pileEdge+24){
+      left=Math.max(left,squirrel.pileEdge+6);
+    }
     if(bird&&left<bird.right+10&&left+w>bird.left-10&&top<bird.bottom+10&&top+h>bird.top-10){
       // Slide sideways while the tip can still point to Tommy.
       side='above';
@@ -283,7 +290,7 @@ export function mountEnhancedCat(
   }
 
   function emitMilkProgress(level:number,drinking:boolean,ripple=0){
-    window.dispatchEvent(new CustomEvent('portfolio:cat-milk-progress',{detail:{level,drinking,ripple}}));
+    window.dispatchEvent(new CustomEvent('portfolio:cat-milk-progress',{detail:{level,drinking,ripple,pour}}));
   }
 
   function bowlSpot():Point|null{
@@ -299,13 +306,14 @@ export function mountEnhancedCat(
   function cancelMilk(){
     if(!milkActive)return;
     milkActive=goingToMilk=false;
+    pour=1;
     pendingAfterNav=undefined;
     milkLevel=0;
     emitMilkProgress(0,false);
   }
 
   function clearFloorX(target:number){
-    return footing.clear(target,width);
+    return footing.clear(Math.max(target,squirrel.pileEdge+65*scale),width);
   }
 
   function trunkBase(){
@@ -332,6 +340,15 @@ export function mountEnhancedCat(
     scale=catScale(width,height,compact);
     surfaces=measureSurfaces(width,height,scale);
     footing=measureFooting(floorY(),scale);
+    const tree=surfaces.find(s=>s.kind==='tree');
+    if((resized||!tree||quiet.matches)&&squirrel.clear(false)){
+      support=surfaces.find(s=>s.kind==='floor')!;
+      x=restingX();y=floorY();
+      setState('sit');
+      nextDecisionAt=clock+3;
+    }
+    squirrel.layout(tree,trunkBase(),quiet.matches||clock<squirrelAt);
+    surfaces.push(...squirrel.ledges);
 
     if(play&&resized)stopPlay();
     if(resized&&activeStep?.type==='walk'&&previousWidth){
@@ -405,7 +422,7 @@ export function mountEnhancedCat(
   function setState(next:CatBehaviorState,duration=0,done?:()=>void){
     if(state!==next&&(next==='groom'||next==='stretch'||next==='climb'||next==='walk'||next==='pounce'||next==='scratch'||next==='drink'))activities++;
     if(next!=='sit')endSong();
-    if(state!==next)audio.action(next,support?.kind==='tree',bellOff);
+    if(state!==next)audio.action(next,support?.kind==='tree',bellOff,squirrel.active);
     state=next;
     stateAge=0;
     stateDuration=duration;
@@ -448,6 +465,18 @@ export function mountEnhancedCat(
 
   function onTree(){
     return !!descent||support?.kind==='tree'||(activeStep?.surfaceId==='tree'&&!support);
+  }
+
+  function leavePile(after:()=>void){
+    const floor=surfaces.find(s=>s.kind==='floor')!;
+    const end={x:clearFloorX(squirrel.pileEdge+80*scale),y:floor.ledgeY};
+    support=null;
+    facing=1;
+    jumpArc=solveJumpArc({x,y},end,scale);
+    setState('jump',jumpArc.duration,()=>{
+      support=floor;
+      setState('land_low',.2,after);
+    });
   }
 
   function landFromTree(){
@@ -571,6 +600,7 @@ export function mountEnhancedCat(
   }
 
   function pet(keyboard:boolean){
+    if(squirrel.active)return;
     if(!keyboard&&dragging){dragging=false;return;}
     if(grab||play||activeStep||milkActive||onTree()||!choicePanel.hidden)return;
     if(state!=='sit'&&state!=='sleep'&&state!=='lie_down')return;
@@ -584,6 +614,7 @@ export function mountEnhancedCat(
 
   function chaseRobins(){
     if(onTree()||grab)return;
+    if(support?.kind==='pile'){leavePile(chaseRobins);return;}
     stopPlay();
     cancelMilk();
     napIn=Math.max(napIn,30);
@@ -609,7 +640,6 @@ export function mountEnhancedCat(
   }
 
   function startDrinkAtBowl(){
-    goingToMilk=false;
     if(!milkActive)return;
     const spot=bowlSpot();
     if(!spot){cancelMilk();setState('sit',0);return;}
@@ -617,6 +647,11 @@ export function mountEnhancedCat(
     y=spot.y;
     support=surfaces.find(s=>s.kind==='floor')??null;
     facing=-1;
+    if(pour<1){
+      if(state!=='sit')setState('sit');
+      return;
+    }
+    goingToMilk=false;
     purr=0.8;
     audio.setPurr(true);
     lastLap=0;
@@ -626,22 +661,28 @@ export function mountEnhancedCat(
   }
 
   function handleMilkAdded(){
-    const spot=bowlSpot();
-    if(milkActive||!spot||grab)return;
+    if(squirrel.active||milkActive||!bowlSpot()||grab)return;
     stopPlay();
-    if(onTree()){climbDown(handleMilkAdded);return;}
     pendingAfterNav=undefined;
     napIn=Math.max(napIn,30);
-    milkLevel=1;
+    pour=quiet.matches?1:0;
+    milkLevel=pour;
     milkActive=true;
-    grab=null;
     dragging=false;
-    goingToMilk=true;
     behavior.boostAffection(0.18);
     audio.chirp();
     speak('Milk? On my way!',1.8);
-    emitMilkProgress(1,false);
+    emitMilkProgress(milkLevel,false);
+    if(support?.kind==='pile'){leavePile(approachMilk);return;}
+    if(onTree()){climbDown(approachMilk);return;}
+    approachMilk();
+  }
 
+  function approachMilk(){
+    if(!milkActive)return;
+    const spot=bowlSpot();
+    if(!spot){cancelMilk();return;}
+    goingToMilk=true;
     if(quiet.matches){
       startDrinkAtBowl();
       return;
@@ -729,6 +770,7 @@ export function mountEnhancedCat(
   }
 
   function runAutonomous(){
+    if(support?.kind==='pile'){nextDecisionAt=clock+2;return;}
     if(song||!songPrompt.hidden||quiet.matches||grab||milkActive||state==='held'||state==='fall'||state==='drink')return;
     refreshSurfaces(false);
     if(root.dataset.windowOpen){nextDecisionAt=clock+1;return;}
@@ -792,7 +834,7 @@ export function mountEnhancedCat(
   }
 
   function handlePointerDown(event:PointerEvent){
-    if(!event.isPrimary||event.button!==0||!choicePanel.hidden)return;
+    if(squirrel.active||!event.isPrimary||event.button!==0||!choicePanel.hidden)return;
     dragging=false;
     const g:NonNullable<typeof grab>={
       id:event.pointerId,
@@ -888,7 +930,7 @@ export function mountEnhancedCat(
   }
 
   function handlePointerMove(event:PointerEvent){
-    if(!event.isPrimary||root.dataset.windowOpen)return;
+    if(!event.isPrimary||root.dataset.windowOpen||squirrel.active)return;
     pointer={x:event.clientX,y:event.clientY};
 
     // Genuine back-and-forth rubbing reaction (never just parking the cursor!).
@@ -932,6 +974,19 @@ export function mountEnhancedCat(
     grab=null;
     if(!wasDragging)return;
     sayUntil=0;
+    // A pointer can be inside the stack while the paws extend below
+    // it. Put Tommy on the topmost icon in that column in either case.
+    const pile=squirrel.ledges;
+    if(pile.length){
+      const pad=surfaceBelow(x,0,pile)??surfaceBelow(event.clientX,0,pile);
+      if(pad&&y>=pad.ledgeY-12*scale){
+        support=pad;
+        x=(pad.left+pad.right)/2;
+        y=pad.ledgeY;
+        setState('land_low',.25,()=>setState('sit'));
+        return;
+      }
+    }
     if(quiet.matches){
       const hit=surfaceBelow(x,y,surfaces,8)??surfaces.find(s=>s.kind==='floor')??null;
       if(hit){x=clampToSurface(x,hit,12);y=hit.ledgeY;support=hit;}
@@ -942,23 +997,8 @@ export function mountEnhancedCat(
     startFall(releaseVx,releaseVy,'drop');
   }
 
-  let clicks:number[]=[];
-  let nextReminder=0;
-  function handlePointerDownGlobal(event:PointerEvent){
-    if(!event.isPrimary||event.button!==0||grab||root.dataset.windowOpen||song||!songPrompt.hidden)return;
-    if(event.target instanceof Element&&!event.target.closest('.desk-kitten,.cat-station,.cat-bird-button,input,textarea,[contenteditable]')&&
-       event.timeStamp>=nextReminder&&state!=='fall'&&state!=='land_high'){
-      clicks=clicks.filter(t=>event.timeStamp-t<800);
-      clicks.push(event.timeStamp);
-      if(clicks.length>=4){
-        clicks=[];
-        nextReminder=event.timeStamp+3000;
-        speak('Easy there! Your mouse has a family too.',2.8);
-      }
-    }
-  }
-
   function handleTerminalMeow(){
+    if(squirrel.active)return;
     behavior.notifyTerminalMeow();
     stopPlay();
     audio.meow();
@@ -972,7 +1012,7 @@ export function mountEnhancedCat(
     const heightAbove=Math.max(0,sy-y);
     const fade=clamp(1-heightAbove/(260*scale),0.08,1);
     const sScale=clamp(1-heightAbove/(420*scale),0.38,1)*scale;
-    shadowEl.style.transform=`translate3d(${x}px,${sy}px,0) translate(-50%,-50%) scale(${sScale},${sScale*0.32})`;
+    shadowEl.style.transform=`translate3d(${x}px,${sy}px,0) translate(-50%,-50%) rotate(${support?.angle??0}rad) scale(${sScale},${sScale*0.32})`;
     shadowEl.style.opacity=String(state==='held'?fade*0.55:fade*0.72);
     return sy;
   }
@@ -998,6 +1038,12 @@ export function mountEnhancedCat(
     const headroom=minHeadroom(scale);
 
     // Handle milk drink interruption once we land from a jump/fall.
+    if(pour<1){
+      pour=quiet.matches?1:Math.min(1,pour+dt/pourDuration);
+      const filling=pouringAt(pour);
+      milkLevel=filling.level;
+      emitMilkProgress(milkLevel,false,filling.ripple);
+    }
     if(goingToMilk&&support&&state==='sit'){
       const spot=bowlSpot();
       if(spot){
@@ -1012,6 +1058,24 @@ export function mountEnhancedCat(
     const prevX=x,prevY=y;
     const branch=surfaces.find(s=>s.kind==='tree');
 
+    if(squirrel.due&&branch&&support?.kind==='floor'&&!root.dataset.windowOpen&&
+      !grab&&!milkActive&&!activeStep&&!song&&!quiet.matches&&
+      (squirrel.pending||state==='sit'&&!onStateDone&&!play&&songPrompt.hidden&&clock>=sayUntil&&
+        !document.querySelector('.tray-reader, .guide aside, .music-popover, .star-note, .desktop-shortcuts :is(:hover,:focus-visible)'))){
+      if(squirrel.pending){
+        endSong();
+        stopPlay();
+        sayUntil=0;
+        setState('sit');
+      }
+      squirrel.begin(x,width,floorY(),scale,compact);
+    }
+    const pursuit=squirrel.tick(dt);
+    if(squirrel.ledges.length&&!surfaces.some(s=>s.kind==='pile'))surfaces.push(...squirrel.ledges);
+    if(support?.kind==='pile'){
+      x=(support.left+support.right)/2;
+      y=support.ledgeY;
+    }
     const action=play&&!quiet.matches&&!root.dataset.windowOpen?play(dt):null;
     if(play&&!action){
       const done=afterPlay;
@@ -1020,12 +1084,31 @@ export function mountEnhancedCat(
       if(done)done();
       else if(!quiet.matches&&!root.dataset.windowOpen&&Math.abs(space-x)>5)navigateTo({x:space,y});
     }
-    if(action){
+    if(pursuit){
+      support=null;
+      x=pursuit.x;y=pursuit.y;facing=pursuit.facing;
+      if(pursuit.landed){
+        support=surfaces.find(s=>s.kind==='floor')!;
+        facing=1;
+        setState('land_high',.46,()=>{
+          setState('get_up',.88,()=>setState('sit'));
+          speak(compact?'Wait, squirrels can fly?!':'Sorry, it was the squirrel’s fault! I thought those icons were stairs.',compact?3.6:4.5);
+        });
+        nextDecisionAt=clock+5;
+        nextHuntAt=Math.max(nextHuntAt,clock+9);
+        songAt=Math.max(songAt,clock+6);
+      }else{
+        if(state!==pursuit.state)setState(pursuit.state);
+        vx=(x-prevX)/dt;vy=(y-prevY)/dt;
+      }
+    }else if(action){
       if(action.state!==state)setState(action.state,action.duration);
       facing=action.facing;
       x=action.x;
       vx=(x-prevX)/Math.max(.001,dt);
-      toy.style.transform='translate3d('+action.dx+'px,'+action.dy+'px,0) rotate('+action.angle+'rad) rotateX('+action.tilt+'rad) scale('+toyScale+')';
+      const blossom=toy.dataset.kind==='petal';
+      if(blossom)flower.draw(action.angle,action.tilt,action.phase);
+      toy.style.transform=`translate3d(${action.dx}px,${action.dy}px,0) rotate(${blossom?0:action.angle}rad) scale(${toyScale})`;
       toy.style.opacity=String(action.opacity);
       if(action.hit)audio.swipe(toy.dataset.kind);
     }else if(state==='held'){
@@ -1053,7 +1136,10 @@ export function mountEnhancedCat(
       x=res.x;y=res.y;vx=res.vx;vy=res.vy;peakY=res.peakY;
       if(res.landedOn){
         support=res.landedOn;
-        if(goingToMilk){
+        if(support.kind==='pile'){
+          x=(support.left+support.right)/2;
+          setState('land_low',.25,()=>setState('sit'));
+        }else if(goingToMilk){
           setState('land_low',0.2,()=>setState('sit',0));
         }else if(fallReason==='displaced'||res.severity==='high'){
           const replies=fallReason==='displaced'?COMPLAIN_SUPPORT:COMPLAIN_FALL;
@@ -1144,7 +1230,10 @@ export function mountEnhancedCat(
 
     travelDist=state==='climb'?Math.abs(y-prevY):Math.abs(x-prevX);
 
-    if(action){
+    if(pursuit){
+      gazeTarget=pursuit.target;
+      if(pursuit.grip)travelDist=Math.hypot(x-prevX,y-prevY);
+    }else if(action){
       gazeTarget={x:x+action.dx,y:y+action.dy};
     }else if(state==='drink'){
       gazeTarget={x:x-56*scale,y:y-12};
@@ -1168,8 +1257,11 @@ export function mountEnhancedCat(
     if((!songPrompt.hidden||song)&&(!audio.canSing()||!grounded||milkActive||activeStep))endSong();
     const voice=song?.frame(dt);
     if(song&&!voice)endSong();
+    squirrel.listenToSong(voice?.time??0,!!scene?.perched());
     const motion=scene?.update(dt,contact,y,quiet.matches,grounded,seated,scale,bellOff,landing,{
       napAge:state==='sleep'?stateAge:0,songTime:voice?.time??0,
+      carried:state==='held'||(state==='fall'&&dragging&&fallReason==='drop'),
+      squirrel:!!pursuit,
     });
     if(!song&&motion)audio.birds(motion,dt);
     if(motion?.busy){
@@ -1177,6 +1269,9 @@ export function mountEnhancedCat(
       gazeTarget={x:x-100*scale,y:y-50*scale};
     }
     switch(motion?.cue){
+      case 'lift':
+        sayUntil=0;
+        break;
       case 'lastEscape':
         misses=0;
         speak('There goes my last chance!',2.6);
@@ -1198,7 +1293,12 @@ export function mountEnhancedCat(
     }
     // One quiet attempt. A new command, a drag or leaving the tree ends it.
     if(bellOff&&(!scene||(!treeStep&&!landing&&!pathSteps.some(step=>step.surfaceId==='tree'))))bellOff=false;
-    if(motion?.touchdown&&misses&&grounded&&!milkActive&&!song&&songPrompt.hidden&&!glance){
+    // Let the robins resettle after Tommy's first miss and give visitors
+    // a moment to remove the bell before the squirrel can startle them.
+    if(squirrelAt===Infinity&&misses>0&&grounded&&motion?.perched){
+      squirrelAt=clock+6;
+    }
+    if(motion?.touchdown&&misses&&grounded&&clock>=sayUntil&&!milkActive&&!song&&songPrompt.hidden&&!glance){
       speak(misses===1?'They’re back! Take off my bell so they can’t hear me.':'Want to help? Take off my bell for a silent climb.',3.2);
       nextDecisionAt=Math.max(nextDecisionAt,clock+10);
     }
@@ -1221,7 +1321,7 @@ export function mountEnhancedCat(
         songAt=Math.max(songAt,clock+8.5);
       }else{
         if(starRemaining<=0&&star)starRemaining=Infinity;
-        if(clock>=songAt){
+        if(clock>=songAt&&(!branch||quiet.matches||clock>=squirrelAt+2)){
           if(audio.canSing()&&!musicPlaying())offerSong();
           else songAt=clock+4;
         }
@@ -1272,7 +1372,7 @@ export function mountEnhancedCat(
       earAnnoyance:overPet,
     });
 
-    audio.move(state,pose.stride,pose.lick,bellOff);
+    audio.move(state,pose.stride,pose.lick,bellOff,pursuit?.step);
     if(glance){
       const look=quiet.matches?1:ease((clock-glance.start)/.5)*ease((sayUntil-clock)/.45);
       const angle=Math.atan2(y-85*scale-glance.target.y,Math.abs(glance.target.x-x));
@@ -1304,14 +1404,18 @@ export function mountEnhancedCat(
       }
     }
     if(descent?.phase==='look'||descent?.phase==='leap'){
-      // Set all four paws first, peer over the edge, then load the hind legs.
-      // Carry the same pose across takeoff until the legs extend.
+      // Eyes lead the shoulders. Hold the low look long enough to read it,
+      // rock back onto the haunches, then push through the same four paws.
       const flight=jumpArc?jumpArc.elapsed/jumpArc.duration:0;
       const age=jumpArc?branchPrepDuration:stateAge;
-      pose.stance=ease(age/.48);
-      pose.brace=ease((age-1.08)/.41)*(1-ease(flight/.22));
-      pose.peer=ease((age-.25)/.6)*(1-.55*pose.brace)*(1-ease(flight/.78));
-      pose.gazeY=lerp(pose.gazeY,1,ease(age/.36)*(1-ease((flight-.76)/.24)));
+      const focus=ease(age/.42)*(1-ease((flight-.65)/.35));
+      const load=ease((age-1.75)/.52);
+      pose.stance=ease(age/.62);
+      pose.brace=load*(1-ease(flight/.21));
+      pose.peer=ease((age-.36)/.82)*(1-.52*load)*(1-ease(flight/.95));
+      pose.gazeX=lerp(pose.gazeX,.5,focus);
+      pose.gazeY=lerp(pose.gazeY,1,focus);
+      pose.blink*=1-focus;
       pose.crouch=0;
       if(jumpArc){
         pose.bound=flight;
@@ -1320,12 +1424,21 @@ export function mountEnhancedCat(
     }
     // The last step has already brought the torso level with the floor.
     if(!treeStep)pose.climb=0;
+    if(pursuit&&!pursuit.landed){
+      pose.climb=pursuit.grip;
+      if(pursuit.grip)pose.gait='climb';
+      if(pursuit.bound!==undefined){
+        pose.air=1;
+        if(!pose.climb)pose.bound=pursuit.bound;
+      }
+    }
     // Let the tail settle over the branch on landing, then lift as
     // the hind paws leave it. A drag releases the perch immediately.
-    const perched=contact==='perch'&&(!descent||stateAge<.45);
+    const perched=support?.kind==='pile'||contact==='perch'&&(!descent||stateAge<.58);
     tailDrape=quiet.matches?Number(perched):perched?Math.min(1,tailDrape+dt/.32):
-      descent?Math.max(0,tailDrape-dt/.26):0;
+      descent?Math.max(0,tailDrape-dt/.65):0;
     pose.tailDrape=tailDrape*tailDrape*(3-2*tailDrape);
+    pose.perchAngle=support?.angle;
     pose.bellOff=bellOff;
     pose.caughtBird=motion?.carried;
     pose.catchLean=motion?.lean;
@@ -1357,6 +1470,7 @@ export function mountEnhancedCat(
 
     const catX=x+(motion?.x??0),catY=y+(motion?.y??0);
     root.style.transform=`translate3d(${catX}px,${catY}px,0)`;
+    squirrel.positionReset(catX,catY,scale,width);
     root.style.setProperty('--kitten-scale',String(scale));
 
     if(panel)placeCallout(panel,catX,catY,(seated||climbing||landing)&&!motion?.departing,motion?.speech);
@@ -1369,16 +1483,25 @@ export function mountEnhancedCat(
 
   let raf=0;
   let last=performance.now();
+  let lastFlutter=last;
   function frame(now:number){
     raf=requestAnimationFrame(frame);
     // Resume at the same point, even if a window opened mid-jump.
     const chase=onTree()||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree');
+    // Keep lightweight blossoms at the display refresh rate even when a
+    // high-refresh display skips a redraw of the much larger cat canvas.
+    const paused=root.dataset.windowOpen&&(chase||play||squirrel.active);
+    if(!document.hidden&&!paused&&!quiet.matches){
+      const ledge=surfaces.find(s=>s.kind==='tree')?.element;
+      if(ledge)treeScenes.get(ledge)?.flutter(clamp((now-lastFlutter)/1000,0,.05));
+    }
+    lastFlutter=now;
     const delta=now-last;
-    if(delta<14)return;
+    if(delta<14&&!(play&&toy.dataset.kind==='petal'))return;
     last=now;
     if(document.hidden)return;
     starRemaining-=delta/1000;
-    if(root.dataset.windowOpen&&(chase||play))return;
+    if(paused)return;
     step(Math.min(0.05,delta/1000));
   }
 
@@ -1387,6 +1510,14 @@ export function mountEnhancedCat(
     listeners=new AbortController();
     const {signal}=listeners;
     audio.enable(signal);
+    squirrel.listen(signal,()=>{
+      const interrupted=squirrel.clear(!quiet.matches);
+      surfaces=surfaces.filter(s=>s.kind!=='pile');
+      if(interrupted||support?.kind==='pile'){
+        startFall(120*scale,0,'displaced');
+        nextDecisionAt=clock+3;
+      }
+    });
     songPrompt.querySelector('[data-sing]')!.addEventListener('click',perform,{signal});
     songPrompt.querySelector('[data-skip]')!.addEventListener('click',endSong,{signal});
     stopButton.addEventListener('click',endSong,{signal});
@@ -1395,14 +1526,13 @@ export function mountEnhancedCat(
       if(event.target instanceof HTMLAudioElement&&event.target.hasAttribute('data-portfolio-music'))endSong();
     },{signal,capture:true});
     document.addEventListener('visibilitychange',()=>{
-      last=performance.now();
+      lastFlutter=last=performance.now();
       if(document.hidden)endSong();
     },{signal});
     audio.setMuted(!!root.dataset.windowOpen);
     resizeObserver.observe(document.body);
     mutationObserver.observe(document.body,{childList:true,subtree:true});
     button.addEventListener('pointerdown',handlePointerDown,{signal});
-    window.addEventListener('pointerdown',handlePointerDownGlobal,{signal});
     window.addEventListener('pointermove',handlePointerMove,{signal});
     window.addEventListener('pointerup',handlePointerUp,{signal});
     window.addEventListener('pointercancel',handlePointerUp,{signal});
@@ -1421,7 +1551,7 @@ export function mountEnhancedCat(
       chaseRobins();
     },{signal});
     window.addEventListener('portfolio:chase-pip',()=>{
-      if(grab||root.dataset.windowOpen||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree'))return;
+      if(squirrel.active||grab||root.dataset.windowOpen||activeStep?.surfaceId==='tree'||pathSteps.some(step=>step.surfaceId==='tree'))return;
       if(quiet.matches){speak('The robins are safe. I’m on a snack break.',2.6);return;}
       chaseRobins();
     },{signal});
@@ -1430,12 +1560,13 @@ export function mountEnhancedCat(
     // The viewport or fonts may have changed during loading.
     if(width!==innerWidth||height!==innerHeight)placeInitial();
     else surfaceDirty=true;
-    last=performance.now();
+    lastFlutter=last=performance.now();
     raf=requestAnimationFrame(frame);
   }
 
   function stop(){
     endSong();
+    if(squirrel.clear(false)||support?.kind==='pile')placeInitial();
     if(grab?.longPressTimer)clearTimeout(grab.longPressTimer);
     grab=null;
     cancelAnimationFrame(raf);
@@ -1455,7 +1586,7 @@ export function mountEnhancedCat(
     choose,pet,
     destroy(){
       stop();
-      petal.remove();
+      flower.el.remove();
       audio.dispose();
     },
   };

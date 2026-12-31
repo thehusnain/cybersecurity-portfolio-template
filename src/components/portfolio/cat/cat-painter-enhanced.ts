@@ -74,6 +74,7 @@ export type EnhancedCatPose={
 
   // Secondary physics
   tailDrape?:number;
+  perchAngle?:number;
   tailLift:number;
   tailFlick:number;
   earAlert:number;
@@ -337,8 +338,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     }
 
     c.save();
-    c.translate(13*turn,3*(p.peer??0));
-    c.scale(1-Math.abs(turn)*(0.22-0.07*travel),1);
+    const pitch=p.peer??0;
+    c.translate(13*turn-3*pitch,8*pitch);
+    c.scale(1-Math.abs(turn)*(0.22-0.07*travel),1-.14*pitch);
     for(const side of [-1,1]){
       eyes(side,p,turn,travel);
       oval(7*side+turn*4,13,10,8,shade(5*side,9,14,'#fffef6','#fff9ee','#d8c9c2'));
@@ -455,15 +457,40 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.restore();
   }
 
-  function collarAndBell(p:EnhancedCatPose,cx:number,cy:number){
-    stroke(`M${cx-22} ${cy+22} Q${cx+1} ${cy+35} ${cx+22} ${cy+22}`,6,'#137073');
-    if(p.bellOff)return;
+  function collarAndBell(p:EnhancedCatPose,neckAngle:number){
     c.save();
-    c.translate(cx+2,cy+30);
-    c.rotate(clamp(p.bellSwing,-0.65,0.65));
-    oval(0,2.5,5.5,5.5,shade(-1.5,-0.5,8,'#fffdc2','#efb237','#91541a'));
-    oval(0,4.5,1,1,'#714523');
-    stroke('M-2 5.2 Q0 6.3 2 5.2',0.8,'#714523');
+    // Wrap the ribbon across the neck. Its ends disappear under the cheeks.
+    c.rotate(neckAngle);
+    const band='M-24 13 C-20 30 12 33 20 16 Q23 29 10 34 C-5 40 -26 33 -24 13Z';
+    const satin=c.createLinearGradient(-24,0,20,0);
+    satin.addColorStop(0,'#641225');
+    satin.addColorStop(.3,'#c31c31');
+    satin.addColorStop(.57,'#f4403d');
+    satin.addColorStop(.83,'#cf1525');
+    satin.addColorStop(1,'#801021');
+    stroke('M-22 24 C-14 39 15 41 20 24',3,'#38132048');
+    shape(band,satin);
+    stroke('M20 16 Q23 29 10 34 C-5 40 -26 33 -24 13',.9,'#690d21');
+    stroke('M-17 29 Q-3 38 13 30',.9,'#ff9b7ca8');
+    if(p.bellOff){c.restore();return;}
+
+    // Keep the pendant pointing down even when Tommy tilts his head.
+    c.translate(8,33);
+    const {b,d}=c.getTransform();
+    c.rotate(clamp(p.bellSwing,-.65,.65)-Math.atan2(b,d));
+    c.scale(.91,.91);
+    stroke('M-2 4 Q-3 -3 0 -3 Q3 -3 2 4',2.1,'#794215');
+    stroke('M-1.7 3 Q-3 -2 0 -2',1,'#fff1a6');
+    c.translate(0,9);
+    oval(-1,1,9,9,shade(-1,1,9,'#39211866','#39211800'));
+    const rim='M-7.6 0 A7.6 7.6 0 1 1 7.6 0 A7.6 7.6 0 1 1 -7.6 0';
+    shape(rim,shade(-2.3,-3.6,11,'#fffde1','#ffdb5a','#ee9a12','#a35009','#f8bd42'));
+    stroke(rim,1.15,'#743b14');
+    stroke('M-7.5 -1 Q0 1.5 7.5 -1',2.1,'#9b4e0b');
+    stroke('M-7.5 -1.6 Q0 .8 7.5 -1.6',1.35,'#ffe37b');
+    oval(-3.2,-4.3,2,1.1,'#fffef4',-.48);
+    oval(0,3,1.55,1.55,'#54260f');
+    stroke('M0 4 V7',1.3,'#54260f');
     c.restore();
   }
 
@@ -641,9 +668,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     arm(1,grip,gripY);
     c.save();
     c.translate(headX,headY);
-    c.rotate(rise*(-.08+.12*sin(t*3.5+.8)-.11*mouth));
     c.scale(.74,.74);
-    collarAndBell(p,0,0);
+    collarAndBell(p,Math.atan2(headX-shoulder,chinY-headY));
+    c.rotate(rise*(-.08+.12*sin(t*3.5+.8)-.11*mouth));
     const singing={...p,turn:.25,gazeX:.4,gazeY:-.3,jaw:mouth,
       blink:Math.max(p.blink,still?0:Math.max(0,sin(t*2.5))**10*rise)};
     face(singing,mix(p.turn,.25,rise));
@@ -716,9 +743,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.restore();
     c.save();
     c.translate(0,-88);
-    c.rotate(-sway*0.26);
     c.scale(0.75,0.75);
-    collarAndBell(p,0,0);
+    collarAndBell(p,0);
+    c.rotate(-sway*0.26);
     face(p,0);
     c.restore();
   }
@@ -843,6 +870,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     c.globalCompositeOperation='source-over';
     c.clearRect(-150,-190,300,260);
     c.save();
+    if(p.perchAngle)c.rotate(p.perchAngle);
     c.scale(p.facing,1);
 
     if(p.song){
@@ -923,6 +951,7 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
 
     let headX:number;
     let headY:number;
+    let neckX=shoulderX,neckY=shoulderY;
 
     if(moveWeight>0.14){
       let pose=enhancedStridePose(p.gait,p.stride,p.air*(1-p.climb),moveWeight);
@@ -981,6 +1010,8 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       }
       tail(p,pose.hip-12,pose.rump+3-8*Math.max(p.walk,p.trot,p.run));
       const {hip,shoulder,rump,chest}=pose;
+      neckX=shoulder;
+      neckY=chest;
       drawEnhancedStride(c,pose,(far,hind,front)=>{
         if(!far){
           body((hip+shoulder)/2,(rump+chest)/2,54,27,Math.atan2(chest-rump,shoulder-hip));
@@ -996,8 +1027,8 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       // Bridge the neck to the coat as the nose lowers towards the milk.
       flank(shoulder+5+9*p.drink,chest-7,16+7*p.drink,17,.25);
       bib(shoulder+10+12*p.drink,chest-1+2*p.drink,12,16,.2-.85*p.drink);
-      headX=shoulder+5*p.stretch+9*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
-      const neck=p.peer!==undefined?7*p.peer:8*p.brace+p.crouch*6;
+      headX=shoulder+5*p.stretch+17*(p.peer??0)+6+7*moveWeight+5*p.climb+p.drink*26;
+      const neck=p.peer!==undefined?20*p.peer:8*p.brace+p.crouch*6;
       const upright=chest-25+5*moveWeight+6*p.climb-4*p.walk-5*p.stance+neck+play*2+6*p.stretch;
       // The tongue extends 24 local units below the head at contact.
       headY=mix(upright,-p.milkDepth-27+4*p.lick,p.drink);
@@ -1044,7 +1075,9 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
     }
 
     c.save();
-    c.translate(headX-4*(p.lookUp??0),headY-5*(p.lookUp??0));
+    headX-=4*(p.lookUp??0);
+    headY-=5*(p.lookUp??0);
+    c.translate(headX,headY);
     const hSize=0.74-0.11*sleep;
     c.scale(hSize,hSize);
     const idleTilt=
@@ -1055,14 +1088,15 @@ export function createEnhancedCatPainter(canvas:HTMLCanvasElement){
       direction*.96*p.climb-incline-.32*(p.watchBird??0)-1.02*(p.lookUp??0)+
       0.15*p.dizzy*sin(p.time*19)-
       p.yawn*0.18+play*0.08+.095*p.stretch;
-    const headTilt=.21*(p.peer??0)+mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
-    c.rotate(headTilt);
+    const headTilt=.59*(p.peer??0)+mix(mix(idleTilt,-0.08+0.1*p.lick,p.groom),0.23+0.04*p.lick,p.drink);
     if(sleep<0.6){
       c.save();
       c.globalAlpha=(1-p.groom)*clamp((.6-sleep)*4,0,1);
-      collarAndBell(p,-20*p.drink,-9*p.drink);
+      collarAndBell(p,clamp(Math.atan2(headX-neckX,neckY-headY),0,1.2));
       c.restore();
     }
+    // Keep the eyes level while the paws follow a tilted shortcut.
+    c.rotate(headTilt-(p.perchAngle??0)*p.facing);
     const continuousTurn=mix(clamp(p.turn+.58*(p.watchBird??0),-1,1),1-0.1*p.climb,clamp(moveWeight*0.95,0,1));
     face(p,mix(mix(mix(continuousTurn,0.08,p.groom),0.68,p.drink),.09,tucked));
     c.restore();

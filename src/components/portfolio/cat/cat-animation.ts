@@ -117,7 +117,7 @@ export function createCatAnimationController(){
     if(input.state==='climb')gait='climb';
     else if(input.state==='run')gait='run';
     else if(input.state==='trot')gait='trot';
-    else if(input.state==='walk')gait='walk';
+    else if(input.state==='walk'||input.state==='fall'||input.state==='land_high'||input.state==='land_low')gait='walk';
 
     if(input.state==='walk'||input.state==='trot'||input.state==='run'||input.state==='climb'){
       const len=enhancedStrideLength[gait]*Math.max(0.45,input.scale);

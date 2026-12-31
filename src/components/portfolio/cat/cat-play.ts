@@ -31,7 +31,7 @@ function yarn(t:number,run:number){
   const tap=clamp((t-3.16)/.92);
   ball+=132*tap*(2-tap);
   lift+=21*arc(clamp(tap*2));
-  return {state,duration,cat,dx:ball-cat,dy:-17-lift,angle:ball/17,tilt:0};
+  return {state,duration,cat,dx:ball-cat,dy:-17-lift,angle:ball/17,tilt:0,phase:0};
 }
 
 // The first tap sends the flower back up. The second folds it down with
@@ -42,18 +42,21 @@ function blossom(t:number,source:Point,arrival:number){
   const swipe=Math.abs(tap)<.23||Math.abs(catchTime)<.23;
   const state:CatBehaviorState=swipe?'paw_swipe':'sit';
   const lift=arc(clamp(tap/1.08));
-  const fold=1-Math.cos(clamp(catchTime/.23)*Math.PI/2);
-  const flutter=arc(u)*Math.sin(u*Math.PI*3.6);
-  const dx=source.x+(41-source.x)*ease(u)+18*flutter+24*lift-31*fold;
-  const dy=-source.y+(source.y-45)*u*(.34+.66*u)+7*flutter-66*lift+35*fold;
-  const spin=1-Math.exp(-3*Math.max(0,tap));
-  const angle=.62*Math.sin(4*t)+.35*t+3.9*spin;
-  const tilt=.66*Math.sin(5*t)+.32*Math.cos(3*t);
-  return {state,duration:swipe?.46:0,cat:0,dx,dy,angle,tilt};
+  const fold=ease(clamp(catchTime/.23));
+  // Let the breeze carry the flower to the paw at a steady speed. Both
+  // sways taper off at contact, so the taps stay in sync at any scale.
+  const phase=2.3*Math.min(t,arrival+1.31);
+  const flutter=arc(u)**2;
+  const dx=source.x+(41-source.x)*ease(u)+29*flutter*Math.sin(phase)+24*lift-31*fold;
+  const dy=-source.y+(source.y-45)*u*u*(2.15-1.15*u)+7*flutter*Math.sin(2*phase)-66*lift+35*fold;
+  const spin=1-Math.exp(-2.8*Math.max(0,tap));
+  const angle=.54*Math.sin(phase-.32)+.27*phase+2.4*spin;
+  const tilt=(.9*Math.cos(phase+.23)+.21*Math.sin(1.63*phase))*(1-fold)+fold;
+  return {state,duration:swipe?.46:0,cat:0,dx,dy,angle,tilt,phase:1.7*phase};
 }
 
 export function petalTravelTime(source:Point){
-  return Math.max(1.4,Math.min(3.8,Math.hypot(source.x,source.y)/185));
+  return Math.max(1.8,Math.min(5,Math.hypot(source.x,source.y)/152));
 }
 
 export function createPlay(toy:'ball'|Point,start:number,room:{left:number;right:number},scale:number){
@@ -72,7 +75,7 @@ export function createPlay(toy:'ball'|Point,start:number,room:{left:number;right
     return {
       state:pose.state,duration:pose.duration,facing,
       x:start+pose.cat*facing*scale,
-      dx:pose.dx*facing*scale,dy:pose.dy*scale,angle:pose.angle*facing,tilt:pose.tilt,
+      dx:pose.dx*facing*scale,dy:pose.dy*scale,angle:pose.angle*facing,tilt:pose.tilt,phase:pose.phase,
       opacity:clamp(Math.min(elapsed/.18,(end-elapsed)/.35)),
       hit:touched(arrival)||touched(ball?3.16:arrival+1.08),
     };

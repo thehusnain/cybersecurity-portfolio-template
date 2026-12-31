@@ -2,13 +2,14 @@ export type Point = { x: number; y: number };
 
 export type CatSurface = {
   id: string;
-  kind: 'floor' | 'tree';
+  kind: 'floor' | 'tree' | 'pile';
   left: number;
   right: number;
   top: number;
   bottom: number;
   /** Y coordinate of the walkable top ledge */
   ledgeY: number;
+  angle?: number;
   element?: Element;
 };
 

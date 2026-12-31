@@ -3,10 +3,24 @@ const settle = 0.38;
 const period = 0.36;
 const laps = 12;
 export const drinkDuration = settle + period * laps + 0.32;
+export const pourDuration=1.85;
 
 function ease(value:number){
   const t=Math.max(0,Math.min(1,value));
   return t*t*(3-2*t);
+}
+
+// The first milk reaches the dish just after the carton tips. The last
+// drop arrives before the carton lifts away and Tommy can start drinking.
+export function pouringAt(t:number){
+  const flow=(t-.3)/.49;
+  return {
+    level:ease(flow),
+    tip:ease(t/.26)*(1-ease((t-.74)/.26)),
+    start:ease((t-.72)/.07),
+    end:ease((t-.23)/.07),
+    ripple:flow>0&&flow<1?flow*4%1:0,
+  };
 }
 
 export function drinkingAt(age:number){

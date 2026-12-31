@@ -90,7 +90,7 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
 export const deferredPlacementCertificateTitles=new Set([
   'Build for Campus Hackathon 2026'
 ]);
-export type Ctf=Evidence&{team:string;result:string;gallery?:string[];certificate?:Evidence};
+export type Ctf=Evidence&{team:string;result:string;solves?:number;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[
 {...holidays,team:'Husnain Fiaz',result:'100th place',certificate:holidays,
   description:'I placed 100th in Hack the Holidays, an online CTF covering web, API and server-side security.'},
@@ -109,10 +109,10 @@ export const ctfs:Ctf[]=[
   certificate:{title:'HackTheWeb CTF 2026',meta:'Husnain Fiaz · 93rd place',image:'ctfs/hacktheweb-ctf.webp',original:'ctfs/hacktheweb-ctf.pdf'}
 },
 {
-  title:'Pointer Overflow CTF',meta:'27 September – 6 December 2026',team:'Husnain · Solo',result:'69 solves',
-  description:'Earned the participant and solver certificate with 8,648 points across 69 solves.',
+  title:'Pointer Overflow CTF',meta:'27 September – 6 December 2026',team:'Husnain · Solo',result:'7th place',solves:69,
+  description:'I competed solo and finished 7th with 8,648 points from 69 solves.',
   image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf',
-  certificate:{title:'Pointer Overflow CTF',meta:'Husnain · Solo · 69 solves',image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf'}
+  certificate:{title:'Pointer Overflow CTF',meta:'Husnain · Solo · 7th place · 69 solves',image:'ctfs/pointer-overflow-2026-certificate.webp',original:'ctfs/POCTF-2026.pdf'}
 },
 {
   title:'PINK+ CTF',meta:'6–9 November 2026',team:'FsocietyPk',result:'8th place',

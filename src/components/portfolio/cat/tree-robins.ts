@@ -2,17 +2,17 @@ import {paintBird} from './tree-bird';
 import {forkX,perchX} from './tree-geometry';
 
 type Flight='perched'|'fleeing'|'away'|'returning'|'pouncing'|'caught'|'released'|'eating'|'finished';
-type Cue='lastEscape'|'escape'|'waiting'|'miss'|'release'|'thanks'|'continue';
+type Cue='lastEscape'|'escape'|'lift'|'waiting'|'miss'|'release'|'thanks'|'continue';
 export type RobinMotion=ReturnType<ReturnType<typeof createRobins>['update']>;
 export type BirdChoice='eat'|'release';
-export type CatActivity={napAge:number;songTime:number};
+export type CatActivity={napAge:number;songTime:number;carried:boolean;squirrel:boolean};
 type Frame=CatActivity&{
   compact:boolean; time:number; dt:number; unit:number; forkY:number; dx:number; dy:number;
   alert:boolean; close:boolean; seated:boolean; grounded:boolean; quiet:boolean;
   silent:boolean; landing:boolean;
 };
 const {sin,PI}=Math;
-const flightTime=2.3,stagger=.15,branchWait=10;
+const flightTime=2.95,returnTime=2.3,stagger=.15,branchWait=10;
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 function smooth(n:number){
   const f=clamp(n);
@@ -41,6 +41,7 @@ export function createRobins(root:HTMLElement){
   let flight:Flight='perched',age=0,wait=0,lunge=0,mateLead=0;
   let statusBottom=0;
   let escapes=0;
+  let alarm:'lift'|'squirrel'|undefined;
   let count=2,searchTime=0;
   let lastFlight=false;
   const solo=()=>count===1;
@@ -61,11 +62,12 @@ export function createRobins(root:HTMLElement){
       chase.setAttribute('aria-label',chase.title);
     }
   }
-  function change(next:Flight){
+  function change(next:Flight,reason?:'lift'|'squirrel'){
     if(next==='fleeing'||next==='returning'||next==='pouncing'||next==='released')measureFlight();
     // A jump over a bowl can interrupt a return flight. Only a real
     // escape from the perch ends the last robin's visit.
-    lastFlight=solo()&&next==='fleeing'&&flight!=='returning';
+    lastFlight=solo()&&next==='fleeing'&&flight!=='returning'&&reason!=='squirrel';
+    alarm=reason;
     flight=next;
     choice=undefined;
     age=0;
@@ -85,8 +87,14 @@ export function createRobins(root:HTMLElement){
       wait=lunge=0;
     }else{
       if(flight==='perched'&&solo()&&!close)searchTime+=dt;
-      if(flight==='perched'&&close){
-        if(!silent){
+      if(flight==='perched'&&frame.squirrel){
+        // A startle doesn't consume Tommy's chance at the last robin.
+        change('fleeing','squirrel');
+      }else if(flight==='perched'&&close){
+        if(frame.carried){
+          change('fleeing','lift');
+          cue='lift';
+        }else if(!silent){
           change('fleeing');
           escapes++;
           cue=solo()?'lastEscape':'escape';
@@ -95,8 +103,8 @@ export function createRobins(root:HTMLElement){
           change('pouncing');
         }
       }else if(flight==='returning'&&(!grounded||close)){
-        const progress=clamp(age/flightTime);
-        change('fleeing');
+        const progress=clamp(age/returnTime);
+        change('fleeing',frame.squirrel?'squirrel':undefined);
         age=flightTime*(1-progress);
       }else if(flight==='fleeing'&&age>=flightTime+stagger){
         if(lastFlight)count=0;
@@ -104,7 +112,7 @@ export function createRobins(root:HTMLElement){
       }else if(flight==='away'){
         if(!grounded||close)age=0;
         else if(count&&age>1.25)change('returning');
-      }else if(flight==='returning'&&age>=flightTime+stagger){
+      }else if(flight==='returning'&&age>=returnTime+stagger){
         change('perched');
         touchdown=true;
       }else if(flight==='pouncing'){
@@ -156,6 +164,18 @@ export function createRobins(root:HTMLElement){
     // A returning bird only hears the song once it lands.
     const listening=flight==='perched'&&!alert?Math.min(frame.songTime,quiet?Infinity:age):0;
     let speech:{left:number;top:number;right:number;bottom:number}|undefined;
+    const warning=alarm==='squirrel'?'What was that?!':alarm==='lift'?'No lifts, Tommy! That’s cheating!':
+      lastFlight?'I’m finding a safer tree!':escapes?warnings[(escapes-1)%warnings.length]:'';
+    function showLine(line:string,speaker:number,headTop:number){
+      if(reply.hidden)reply.hidden=false;
+      if(reply.textContent!==line)reply.textContent=line;
+      const w=reply.offsetWidth,h=reply.offsetHeight;
+      const left=Math.max(9,Math.min(innerWidth-w-10,speaker-w/2));
+      const top=Math.max(8,headTop-h-10);
+      speech={left,top,right:left+w,bottom:top+h};
+      reply.style.setProperty('--tip',speaker-left+'px');
+      reply.style.transform=`translate3d(${left}px,${top}px,0)`;
+    }
     for(const [i,b] of birds.entries()){
       const {ctx,canvas}=b;
       const pip=i===0;
@@ -169,7 +189,7 @@ export function createRobins(root:HTMLElement){
       if(canvas.hidden!==hidden)canvas.hidden=hidden;
       if(!ctx||!photo.naturalWidth||(hidden&&!held))continue;
       const back=flight==='returning';
-      const progress=clamp((elapsed-(mateFlight||solo()?0:i*stagger))/flightTime);
+      const progress=clamp((elapsed-(mateFlight||solo()?0:i*stagger))/(back?returnTime:flightTime));
       const p=held||flight==='perched'||(prey&&catching)?0:back?1-progress:progress;
       const flying=p>0;
       const clock=i?time*.92+1.86:time;
@@ -185,7 +205,8 @@ export function createRobins(root:HTMLElement){
       const rest=solo()?2:((pip?-1:1)*(19+step*(alert?7:4)));
       const px=perchX+rest-24*dodge-(searching?.offset??0);
       const rise=hop*(alert?8:5);
-      const turn=.34;
+      // Give the call a gentler start, then accelerate into the glide.
+      const turn=.54;
       const distance=(p<turn?p*p/turn:2*p-turn)/(2-turn);
       const climb=1-(1-clamp(p/.29))**3;
       const cruise=frame.compact?forkY-75*unit:Math.max(statusBottom+52*unit,forkY*.44);
@@ -193,7 +214,7 @@ export function createRobins(root:HTMLElement){
       // Match the slight rise of the bark towards the trunk.
       const bark=pip?.2:-1.6;
       const startY=released?-34:bark-rise-7*sin(dodge*PI);
-      const x=startX*unit+dx-(innerWidth+100)*distance;
+      const x=(startX*unit+dx)*(1-distance)-(innerWidth+42*unit)*distance;
       const takeoff=forkY+dy*(px-forkX)/(perchX-forkX)+startY*unit;
       const glide=cruise+unit*(9*sin(11*p+i)+i*14);
       const y=takeoff+(glide-takeoff)*climb;
@@ -206,27 +227,20 @@ export function createRobins(root:HTMLElement){
           flutter:held&&caught?(1-smooth(age/1.5))+.42*Math.max(0,sin(age*3))**6:0})??b.eye;
         b.last=time;
       }
-      // Let the trailing bird speak, keeping the space between them clear.
+      // The escaping mate speaks during a catch. Otherwise follow the
+      // leading robin and retire its bubble as its head leaves the screen.
+      const call=mateFlight?'Pip, look out!':!prey?'':
+        flight==='fleeing'?warning:released?(solo()?'Thank you for letting me go!':'Wait for me!'):'';
       const teasing=count===2&&flight==='perched'&&!alert&&frame.napAge>3.6&&frame.napAge<10.5;
-      const joke=listening>1.5&&listening<5&&prey?'Who’s singing that sad little tune?':
-        listening>5.4&&listening<9.3&&!pip&&!solo()?'Tommy. His bowl is only half full.':
+      const joke=listening>1.5&&listening<4.5&&prey?'Who’s singing that sad little tune?':
+        listening>4.8&&listening<7.4&&!pip&&!solo()?'Tommy. His bowl is only half full.':
         teasing&&pip&&frame.napAge<6.6?'Look at that sleepy cat!':
         teasing&&!pip&&frame.napAge>7?'Shh. He’s catching us in his dreams.':'';
-      const line=joke|| (searching?(alert?'':searching.line):
-        lastFlight?'I’m finding a safer tree!':
-        solo()&&released?'Thank you for letting me go!':mateFlight?'Pip, look out!':!pip&&!solo()&&flight==='fleeing'&&escapes>0?warnings[(escapes-1)%warnings.length]:
-        pip&&released?'Wait for me!':'');
+      const line=call||joke||(!alert&&searching?.line);
       const speaker=innerWidth+x+b.eye.x*size;
-      if(line&&speaker>=0&&(joke||searching||elapsed>.58&&elapsed<1.92)){
-        if(reply.hidden)reply.hidden=false;
-        if(reply.textContent!==line)reply.textContent=line;
-        const w=reply.offsetWidth,h=reply.offsetHeight;
-        // Leave the space behind a departing robin for Tommy's reply.
-        const left=Math.max(9,Math.min(innerWidth-w-10,speaker-(flying?w-18:w/2)));
-        const top=Math.max(8,y+(b.eye.y-10)*size-h-10);
-        speech={left,top,right:left+w,bottom:top+h};
-        reply.style.setProperty('--tip',speaker-left+'px');
-        reply.style.transform=`translate3d(${left}px,${top}px,0)`;
+      if(line&&speaker>=8){
+        // Keep the pointer on the head without shaking the text with each wingbeat.
+        showLine(line,speaker,y+(flying?-54:b.eye.y-10)*size);
       }
     }
     if(!speech&&!reply.hidden)reply.hidden=true;

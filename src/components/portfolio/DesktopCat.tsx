@@ -1,6 +1,6 @@
 'use client';
 import {useLayoutEffect,useRef} from 'react';
-import {BellOff,Bird,Music2,Square,Utensils} from 'lucide-react';
+import {BellOff,Bird,Music2,RotateCcw,Square,Utensils} from 'lucide-react';
 import {mountEnhancedCat} from './cat/cat-engine';
 import {CatTree} from './cat/CatTree';
 import {CatBowl} from './cat/CatBowl';
@@ -49,6 +49,10 @@ function Companion({entered,current,enabled}:Props&{enabled:boolean}){
 
   return <div className="kitten-layer" inert={!enabled||!entered||Boolean(current)} aria-hidden={!enabled||undefined} style={{visibility:enabled?undefined:'hidden'}}>
     <CatBowl/>
+    <button type="button" className="squirrel-home" hidden title="Start a squirrel chase" aria-label="Start a squirrel chase"/>
+    <canvas className="desk-squirrel" hidden aria-hidden="true" width={320} height={320}/>
+    <span className="squirrel-speech" role="status" hidden>Tommy, even my acorns are crying!</span>
+    <button type="button" className="reset-shortcuts" hidden><RotateCcw size={16} aria-hidden="true"/> Reset icons</button>
 
     {/* Dynamic soft contact shadow aligned to the nearest surface beneath the paws */}
     <div className="cat-contact-shadow" ref={shadow} aria-hidden="true"/>

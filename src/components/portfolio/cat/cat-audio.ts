@@ -169,7 +169,21 @@ export function createCatAudio(){
     else brush(2450,.18,.21);
   }
   function meow(){sample('mochi',.46,vary());}
-  function action(next:CatBehaviorState,tree:boolean,bellOff:boolean){
+  function grip(shortcut:boolean){
+    const pitch=vary();
+    if(shortcut){
+      // Soft keycap flex followed by a padded double tap.
+      brush(760*pitch,.14,.095);
+      tone(280*pitch,126,.072,.09,.008,.07);
+      brush(1120*pitch,.09,.06,.053);
+    }else{
+      // Short scratches at claw contact, then the weight settles.
+      brush(2360*pitch,.13,.085);
+      brush(1260*pitch,.19,.136,.023);
+      brush(420*pitch,.27,.12,.049);
+    }
+  }
+  function action(next:CatBehaviorState,tree:boolean,bellOff:boolean,shortcut:boolean){
     if(!audible())return;
     switch(next){
       case 'sit':case 'lie_down':
@@ -183,25 +197,32 @@ export function createCatAudio(){
       case 'land_low':thud(.52,tree);break;
       case 'jump':case 'pounce':brush(1370,.21,.29);break;
       case 'climb':
-        paw(true,.16);
-        if(!bellOff)jingle();
+        if(!shortcut){
+          grip(false);
+          if(!bellOff)jingle();
+        }
         break;
       case 'crouch':brush(720,.09,.22);break;
       case 'unreachable':chirp();break;
     }
   }
-  let lastStride=0,licking=false,grips=0;
-  function move(state:CatBehaviorState,stride:number,lick:number,bellOff:boolean){
+  let lastStride=0,licking=false,grips=0,lastStep=-1;
+  function move(state:CatBehaviorState,stride:number,lick:number,bellOff:boolean,shortcut?:number){
     // Follow paw contacts in cat-gait-enhanced, even across the cycle boundary.
     const prev=lastStride;
     lastStride=stride;
-    if(state!=='climb')grips=0;
+    if(state!=='climb'){grips=0;lastStep=-1;}
     if(!audible())return;
+    if(shortcut!==undefined&&shortcut!==lastStep){
+      lastStep=shortcut;
+      grip(true);
+      if(!bellOff&&shortcut%4===0)jingle();
+    }
     if(stride!==prev){
       const passed=(phase:number)=>prev<stride?prev<phase&&phase<=stride:phase>prev||phase<=stride;
       const contact=passed(0)||passed(state==='run'?.54:.5);
-      if(state==='climb'&&contact){
-        paw(true,.19,.96);
+      if(state==='climb'&&shortcut===undefined&&contact){
+        grip(false);
         grips++;
         if(!bellOff&&grips%2===0)jingle();
       }

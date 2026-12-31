@@ -11,7 +11,7 @@ import {Terminal} from './Workstation';
 import {CatLoader} from './CatLoader';
 import {DesktopCat} from './DesktopCat';
 import {DesktopWindow} from './DesktopWindow';
-import {Camera,Grip,ArrowUpRight,ChevronLeft,ChevronRight,ZoomIn,ZoomOut} from 'lucide-react';
+import {Camera,Grip,ArrowUpRight,ChevronLeft,ChevronRight,MousePointerClick,ZoomIn,ZoomOut} from 'lucide-react';
 import {Credentials,EvidencePreview,Work,Competitions,Internships} from './ArchiveApps';
 import {Dialog,DialogTrigger,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {asset,type Evidence} from './data';
@@ -84,6 +84,38 @@ function Desktop({launch,minimized,children}:LauncherProps&{children:React.React
     {children}
   </main>;
 }
+function RapidClickNotice(){
+  const [kind,setKind]=useState<'clicks'|'taps'|null>(null);
+  useEffect(()=>{
+    let presses:number[]=[];
+    let timer:number|undefined;
+    function countPress(event:PointerEvent){
+      if(!event.isPrimary||event.button!==0||timer!==undefined)return;
+      if(!(event.target instanceof Element)||!event.target.closest('.book-desktop')||
+        event.target.closest('a,button,input,textarea,select,[contenteditable]'))return;
+      presses=presses.filter(t=>event.timeStamp-t<800);
+      presses.push(event.timeStamp);
+      if(presses.length<4)return;
+      presses=[];
+      setKind(event.pointerType==='touch'?'taps':'clicks');
+      timer=window.setTimeout(()=>{setKind(null);timer=undefined;},3100);
+    }
+    window.addEventListener('pointerdown',countPress);
+    return ()=>{
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown',countPress);
+    };
+  },[]);
+  return <div role="status" aria-atomic="true" className="rapid-notice">
+    {kind&&<div className="rapid-banner">
+      <MousePointerClick aria-hidden="true"/>
+      <strong>4 {kind} in under a second!</strong>
+      <span aria-hidden="true">now</span>
+      <p>{kind==='taps'?'Give those speedy fingers a break.':'Your mouse has a family too!'}</p>
+    </div>}
+  </div>;
+}
+
 function ScreenshotNotice(){
   const [visible,setVisible]=useState(false);
   useEffect(()=>{
@@ -178,6 +210,7 @@ export function Portfolio(){
     <a className="skip-link" href="#main">Skip to portfolio</a>
     <ThemeBackground wallpaper={wallpaper}/>
     <DesktopCat entered={entered} current={drawer?'drawer':current}/>
+    {entered&&!current&&!drawer&&<RapidClickNotice/>}
     {entered&&<ScreenshotNotice/>}
     <div className="desk-status" role="group" aria-label="Desktop status">
       <SystemTray volume={volume} onVolume={adjustVolume}/>

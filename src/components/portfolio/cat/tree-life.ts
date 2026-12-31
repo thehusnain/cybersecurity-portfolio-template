@@ -1,11 +1,12 @@
-import {createPetal,paintTree} from './tree-art';
+import {createBlossom} from './cherry-blossom';
+import {paintTree} from './tree-art';
 import {loadTreeImage} from './tree-image';
 import {createRobins,type CatActivity} from './tree-robins';
 import {branchWidth,forkX,perchX} from './tree-geometry';
 
 type Interaction='watch'|'launch'|'climb'|'perch'|'near'|'clear';
 type Gust={x:number;y:number;duration:number};
-type Petal={el:HTMLCanvasElement;x:number;y:number;age:number;phase:number;speed:number;gust?:Gust};
+type Blossom=ReturnType<typeof createBlossom>&{x:number;y:number;age:number;phase:number;speed:number;gust?:Gust};
 const {sin,cos,PI}=Math;
 
 // The cat and tree share one clock. Pausing, unmounting or hiding the
@@ -21,34 +22,41 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
   let unit=1,forkY=0,h=0,compact=false;
   let time=0,flex=0,flexSpeed=0,sway=0,swaySpeed=0;
   let previous:Interaction='clear',lastPull=0,nextPetal=3;
-  let litter:Petal[]=[];
+  let litter:Blossom[]=[];
   function shed(count:number,gust?:Gust){
     for(let i=0;i<count&&litter.length<10;i++){
-      const el=createPetal();
-      leaves.appendChild(el);
-      litter.push({el,x:perchX-102-Math.random()*38,y:Math.random()*27-14,
-        phase:Math.random()*PI*2,age:-i*.1,speed:85+Math.random()*55,
+      const bloom=createBlossom();
+      leaves.appendChild(bloom.el);
+      litter.push({...bloom,x:perchX-88-Math.random()*38,y:Math.random()*38-24,
+        phase:Math.random()*PI*2,age:-i*.18,speed:68+Math.random()*26,
         gust:gust&&{...gust,x:gust.x+(Math.random()-.5)*150*unit,duration:gust.duration*(.92+Math.random()*.24)}});
     }
   }
   function flutter(dt:number){
+    if(!litter.length)return;
     litter=litter.filter(l=>{
       const age=l.age+=dt;
       if(age<=0)return true;
-      const a=age*4+l.phase;
-      const fall=l.speed*(age-.24*(1-Math.exp(-age/.24)));
-      let y=forkY+unit*(l.y+fall+8*sin(a));
-      let x=unit*(l.x-33*age+36*(sin(a)-sin(l.phase)));
+      // Ease into the air current, glide on broad arcs and rock at each turn.
+      const elapsed=age-.38*(1-Math.exp(-age/.38));
+      const a=l.phase+elapsed*(1.55+l.speed*.007);
+      const sway=sin(a)-sin(l.phase);
+      const float=5*(sin(2*a)-sin(2*l.phase));
+      let y=forkY+unit*(l.y+l.speed*elapsed+float);
+      let x=unit*(l.x-17*elapsed+29*sway);
       if(l.gust){
         const p=age/l.gust.duration;
         const u=Math.min(1,p);
-        x=l.x*unit+(l.gust.x-l.x*unit)*u*u*(3-2*u)+unit*26*sin(a);
-        y=forkY+(l.gust.y-forkY)*p*(.34+.66*p)+unit*(l.y+8*sin(a));
+        x=l.x*unit+(l.gust.x-l.x*unit)*u*u*(3-2*u)+unit*22*sway;
+        y=forkY+(l.gust.y-forkY)*p*(.48+.52*p)+unit*(l.y+float);
       }
-      if(age>4.6||y>h+17){l.el.remove();return false}
-      const size=Math.max(.55,unit);
-      l.el.style.opacity=String(Math.max(0,Math.min(1,age*10,4.6-age,(h-y)/50)));
-      l.el.style.transform=`translate3d(${x}px,${y}px,0) rotate(${1.5*sin(a)+age*2}rad) scale(${size},${size*cos(a*.78)})`;
+      if(y>=h||!unit){l.el.remove();return false}
+      const size=Math.max(.55,unit)*(.91+.13*cos(l.phase));
+      const spin=l.phase+.54*sin(a-.32)+elapsed*(.52+.37*cos(l.phase));
+      const tilt=.91*cos(a+.23)+.21*sin(1.63*a);
+      l.draw(spin,tilt,1.7*a);
+      l.el.style.opacity=String(Math.min(1,age*4,(h-y)/32));
+      l.el.style.transform=`translate3d(${x}px,${y}px,0) scale(${size})`;
       return true;
     });
   }
@@ -96,7 +104,6 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
     const birds=robins.update({dt,time,unit,forkY,compact,dx:offset,dy,alert:(!silent&&(climbing||contact==='launch'))||landing,
       close,seated,grounded,quiet,silent,landing,...activity});
     if(birds.touchdown)flexSpeed+=20;
-    if(litter.length)flutter(dt);
     return {
       x:climbing?(catY-h)*skew:loaded?offset:0,
       y:loaded?dy:0,
@@ -132,7 +139,7 @@ export function createTreeScene(ledge:HTMLElement,wood:HTMLElement,leaves:HTMLEl
   window.addEventListener('online',prepare,{signal});
   for(const canvas of [trunk,branch])canvas.addEventListener('contextrestored',resize,{signal});
   return {
-    update,resize,
+    update,resize,flutter,
     driftTo(x:number,y:number,duration:number){shed(3,{x:x-innerWidth,y,duration});},
     perched:robins.perched,solo:robins.solo,choose:robins.choose,
     dispose(){listeners.abort();ledge.removeAttribute('data-ready')},

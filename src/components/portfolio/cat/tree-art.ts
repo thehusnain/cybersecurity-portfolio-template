@@ -1,33 +1,7 @@
+import {paintBlossom} from './cherry-blossom';
 import {forkX,treeShape} from './tree-geometry';
 
 type Context=CanvasRenderingContext2D;
-// Both windblown and paw-batted petals use this same centered sprite.
-export function createPetal(){
-  const el=document.createElement('canvas');
-  el.width=60;el.height=40;
-  const c=el.getContext('2d');
-  if(c){
-    c.setTransform(2,0,0,2,6,24);
-    paintPetal(c);
-  }
-  return el;
-}
-
-function paintPetal(c:Context){
-  c.beginPath();
-  c.moveTo(4,-2);
-  c.bezierCurveTo(10,-10,22,-10,18,-4);
-  c.bezierCurveTo(23,0,15,5,4,-2);
-  const pink=c.createLinearGradient(4,-2,19,-4);
-  pink.addColorStop(0,'#be315c');
-  pink.addColorStop(.64,'#ff92b3');
-  pink.addColorStop(1,'#ffe3e7');
-  c.fillStyle=pink;c.fill();
-  c.beginPath();
-  c.moveTo(4,-2);c.quadraticCurveTo(11,-6,17,-5);
-  c.quadraticCurveTo(13,-4,4,-2);
-  c.fillStyle='#ffedf166';c.fill();
-}
 
 // Crop at the centre of the full tree. Leave the middle band at
 // natural scale so the paws and Pip always meet the same patch of bark.
@@ -118,8 +92,8 @@ function finishBase(c:Context,right:number,ground:number,unit:number){
     c.save();
     c.translate(right+x*unit,ground+y*unit);
     c.rotate(angle);
-    c.scale(unit,.65*unit);
-    paintPetal(c);
+    c.scale(.84*unit,.48*unit);
+    paintBlossom(c);
     c.restore();
   }
 }

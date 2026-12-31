@@ -21,21 +21,24 @@ function trunkEdge(y:number){
   return -(contour[k]+(contour[k+1]-contour[k])*(i-k));
 }
 
-export function trunkGrip(branch:CatSurface,y:number,height:number,scale:number){
+// Match the two strips in paintTree. Only the wood below the fork stretches.
+export function trunkEdgeAt(branch:CatSurface,y:number,height:number){
   const unit=(branch.right-branch.left)/branchWidth;
   const depth=Math.max(1,height-branch.top);
   const split=treeShape.below*unit;
-  const edge=(at:number)=>{
-    const dy=at-branch.top;
-    const v=dy<split?dy/unit:treeShape.below+(dy-split)*(treeShape.depth-treeShape.below)/Math.max(1,depth-split);
-    return trunkEdge(v)*unit;
-  };
+  const dy=y-branch.top;
+  const v=dy<split?dy/unit:treeShape.below+(dy-split)*(treeShape.depth-treeShape.below)/Math.max(1,depth-split);
+  return branch.right+(-perchX-branchWidth/2+trunkEdge(v))*unit;
+}
+
+export function trunkGrip(branch:CatSurface,y:number,height:number,scale:number){
+  const edge=(at:number)=>trunkEdgeAt(branch,at,height);
   const centre=y-43*scale;
   const left=edge(centre);
   // Paws wrap a little way around the lit edge. The slope is measured
   // between the shoulder and hip, so all four feet can follow a bend.
   return {
-    x:branch.right+(-perchX-branchWidth/2)*unit+left-29*scale,
+    x:left-29*scale,
     slope:(edge(centre-40*scale)-edge(centre+40*scale))/(80*scale),
   };
 }

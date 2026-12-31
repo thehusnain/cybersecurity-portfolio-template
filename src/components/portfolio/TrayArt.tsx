@@ -8,41 +8,6 @@ function Artwork({children}:{children:ReactNode}){
   </svg>;
 }
 
-export function Router({offline,checking}:{offline:boolean;checking:boolean}){
-  return <Artwork>
-    <ellipse cx="36" cy="55" rx="27" ry="3" fill="#183954" opacity=".12" stroke="none"/>
-    <path d="M12 37 8 17m52 20 4-20" strokeWidth="4"/>
-    <path d="M5 42l8-11q1-2 4-2h38q3 0 4 2l8 11" fill="#fffcef"/>
-    <rect x="5" y="39" width="62" height="15" rx="5" fill="#84d4c0"/>
-    <path d="M44 46h15M10 39h50"/>
-    {[14,22,30].map((x,i)=><circle key={x} cx={x} cy="46.5" r="2.3" strokeWidth="1.4"
-      fill={offline?'#ff9586':i===0?'#ffcd57':'#fffcef'}/>)}
-    {offline?<path d="m30 9 12 12m0-12L30 21" stroke="#a53827" strokeWidth="4"/>:
-      <g className={checking?'signal-check':'signal-waves'} strokeWidth="3">
-        <circle cx="36" cy="23" r="1.7" fill="currentColor"/>
-        <path d="M29 17q7-7 14 0"/><path d="M23 11q13-13 26 0"/>
-      </g>}
-  </Artwork>;
-}
-
-export function SpeakerBox({level}:{level:number}){
-  return <Artwork>
-    <ellipse cx="32" cy="57" rx="24" ry="3.5" stroke="none" fill="#183954" opacity=".12"/>
-    <g transform="rotate(-6 31 32)">
-      <rect x="12" y="6" width="40" height="49" rx="7" fill="#6295bb"/>
-      <rect x="8" y="6" width="39" height="49" rx="6" fill="#97c8ee"/>
-      <circle cx="27.5" cy="16" r="4" fill="#fffdf4"/>
-      <circle cx="27.5" cy="36" r="13" fill="#325675"/>
-      <circle cx="27.5" cy="36" r={5+level*2} fill={level?'#ffda81':'#f9f5eb'}/>
-      <path d="m14 12 4 0" stroke="#fff"/>
-    </g>
-    {level?<g className="sound-waves" strokeWidth="3">
-      <path d="M57 22q6 7 1 15"/>
-      <path d="M62 15q12 13 3 27" opacity={level>.45?1:.16}/>
-    </g>:<path d="m56 22 12 12m0-12L56 34" stroke="#ab3c2d" strokeWidth="3.2"/>}
-  </Artwork>;
-}
-
 export function Sky({code=2}:{code?:number}){
   const snow=(code>=71&&code<=77)||code===85||code===86;
   const rain=code>=51&&!snow&&code<95;

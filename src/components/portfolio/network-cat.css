@@ -1,0 +1,44 @@
+.tray-reader[data-panel="Wi-Fi"]{--width:224px;--tint:#fff9eb}
+.connection{
+  --signal:#127956;--light:#64f6c8;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--tint);padding:10px 6px 3px 13px;
+}
+.connection:is([data-state=offline],[data-state=failed]){--signal:#b74136;--light:#ff7462}
+.connection[data-state=checking]{--signal:#30649d;--light:#ffce63}
+.connection-bar h2{display:flex;align-items:center;gap:6px;font-size:19px;line-height:1.15;font-weight:700}
+.connection-bar h2 svg{width:19px;height:19px;color:var(--signal);stroke-width:2.6}
+.connection-bar p{margin:3px 0 2px;font-size:13px;line-height:18px;color:#46566b}
+.tray-sheet .connection-bar button{
+  position:relative;isolation:isolate;padding:0 4px;gap:5px;width:101px;white-space:nowrap;
+  color:#182e42;border-radius:8px;font-size:14px;
+}
+.connection-bar button::before{
+  content:'';position:absolute;inset:5px 0;z-index:-1;
+  border:1.5px solid;border-radius:7px;background:#ffdc89;box-shadow:1px 2px #182e42;
+}
+@media(hover:hover){
+  .connection-bar button:hover::before{background:#ffcd60}
+}
+.network-cat{width:96px;height:88px;flex:none;color:#242638}
+.wire-lights{fill:var(--light)}
+.connection:is([data-state=offline],[data-state=failed]) .wire-lights path+path{opacity:.15}
+.connection[data-state=checking] .wire-kitten{transform:translateY(4px)}
+@media(prefers-reduced-motion:no-preference){
+  .wire-tail{transform-origin:33px 28px;animation:router-flick 3.8s steps(4) infinite}
+  .wire-eyes{transform-origin:22px 22px;animation:router-blink 4s steps(2) infinite}
+  .wire-spark{animation:router-shine 2.8s steps(3) infinite}
+  .wire-plug{transform-origin:22px 28px;animation:router-nibble 2.8s steps(3) infinite}
+  .connection[data-state=checking] .wire-pupils{animation:router-look .9s steps(2) infinite}
+  .wire-dots path,.connection:is([data-state=online],[data-state=checking]) .wire-lights path{
+    animation:router-ping 1.2s steps(1) infinite;
+  }
+  .network-cat :is(.wire-dots,.wire-lights) path:nth-child(2){animation-delay:.18s}
+  .network-cat :is(.wire-dots,.wire-lights) path:nth-child(3){animation-delay:.36s}
+}
+@keyframes router-flick{0%,50%,100%{transform:rotate(0)}68%{transform:rotate(11deg)}85%{transform:rotate(-6deg)}}
+@keyframes router-blink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.14)}}
+@keyframes router-shine{0%,55%,100%{opacity:1}75%{opacity:.08}}
+@keyframes router-nibble{0%,13%,26%,100%{transform:rotate(0)}6%,19%{transform:rotate(10deg)}}
+@keyframes router-look{0%,100%{transform:translateX(-1px)}50%{transform:translateX(1px)}}
+@keyframes router-ping{0%,45%,100%{opacity:1}20%{opacity:.18}}
