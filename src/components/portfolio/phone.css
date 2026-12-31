@@ -38,6 +38,10 @@
   }
   .book-site:has(.kitten-layer[inert][aria-hidden=true]) .desk-launcher{height:100%}
   .book-site .desk-copy{grid-area:1/1;width:100%;text-align:center}
+  .book-site .desk-launcher[data-title-chase]{overflow:visible}
+  .desk-launcher[data-title-chase] .desk-copy{z-index:4}
+  .desk-launcher[data-title-chase] h1{position:relative;z-index:1;pointer-events:none}
+  .desk-launcher[data-title-chase] h1 span{transform-origin:center}
   .desk-copy h1{font-size:clamp(24px,min(9vw,4.6dvh),52px);line-height:1.25;margin:.16em 0 .25em}
   .desk-copy :is(.desk-byline,.bio-copy){font-size:clamp(16px,min(5.3vw,2.65dvh),25px);line-height:1.25}
   .desk-copy .bio-copy{max-width:17em;margin:auto;text-wrap:balance}

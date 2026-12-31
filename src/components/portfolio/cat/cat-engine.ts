@@ -1092,7 +1092,7 @@ export function mountEnhancedCat(
         facing=1;
         setState('land_high',.46,()=>{
           setState('get_up',.88,()=>setState('sit'));
-          speak(compact?'Wait, squirrels can fly?!':'Sorry, it was the squirrel’s fault! I thought those icons were stairs.',compact?3.6:4.5);
+          speak(compact?'Sorry, Husnain! I dropped your name chasing that squirrel.':'Sorry, it was the squirrel’s fault! I thought those icons were stairs.',compact?3.6:4.5);
         });
         nextDecisionAt=clock+5;
         nextHuntAt=Math.max(nextHuntAt,clock+9);

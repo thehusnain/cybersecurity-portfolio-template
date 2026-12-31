@@ -2,6 +2,7 @@ import type {CatBehaviorState,CatSurface,Point} from './cat-types';
 import {GRAVITY_BASE} from './cat-physics';
 import {branchWidth,perchX,trunkEdgeAt} from './tree-geometry';
 import {createSquirrelPainter} from './squirrel-art';
+import {measureTitle} from './title-chase';
 import type {measureClimb} from './shortcut-climb';
 
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
@@ -25,6 +26,7 @@ export function createSquirrelChase(root:HTMLElement){
   let fork={x:0,y:0},listener={x:0,y:0},unit=1;
   let bark:(y:number)=>number;
   let climb:ReturnType<typeof measureClimb>=null;
+  let title:ReturnType<typeof measureTitle>=null;
   let measure:typeof measureClimb|undefined;
   let loading=false;
   let run:((age:number)=>ChaseFrame)|undefined;
@@ -74,33 +76,38 @@ export function createSquirrelChase(root:HTMLElement){
       }
       return;
     }
+    const dock=document.querySelector('.utilities')?.getBoundingClientRect();
+    const bowl=layer.querySelector('.cat-station-svg')?.getBoundingClientRect();
+    const chaseDelay=phone?.56:.95;
     climb=phone?null:measure!(width,floor,scale);
-    if(!phone&&!climb)return;
+    if(phone){
+      const milk=layer.querySelector('.cat-bowl-action')?.getBoundingClientRect();
+      const clearEdge=Math.min(bowl?.left||width*.7,milk?.left||width);
+      title=measureTitle(floor,scale,clearEdge,chaseDelay);
+    }
+    const route=climb??title;
+    if(!route)return;
     requested=false;
     autoPending=false;
     home.disabled=true;
     root.dataset.pursuit='watch';
-    const route=climb;
-    const dock=document.querySelector('.utilities')?.getBoundingClientRect();
-    const bowl=layer.querySelector('.cat-station-svg')?.getBoundingClientRect();
     const obstacles=[bowl,dock].filter((r):r is DOMRect=>!!r&&r.top<floor&&r.width>0);
     const landingX=bark(floor)-27*scale;
-    const corner=route?.pads[0].x??55*scale;
+    const {pads,landing,release,hold}=route;
+    const corner=pads[0].x;
     const sprint=Math.max(1.3,Math.min(3,(landingX-corner)/(740*scale)));
     const runEnd=dropTime+sprint;
-    const first=route?.hold(0)??{x:corner+42*scale,y:floor};
-    const chaseDelay=phone?.56:.95;
+    const first=hold(0);
     // Plant the paws beyond the dock before turning. Reversing over the
     // centre of a jump made Tommy appear to climb up out of the floor.
     const minTurn=dock&&dock.top<floor?dock.right+80*scale:0;
     const maxTurn=bowl?bowl.left-80*scale:landingX;
     const turnX=Math.max(origin,Math.min(maxTurn,Math.max(minTurn,origin+width*.24)));
     const turnAt=dropTime+sprint*clamp((landingX-turnX)/(landingX-corner))+.14;
-    const pads=route?.pads??[{x:corner,y:floor-80*scale},{x:corner,y:floor-180*scale}];
-    const flyAt=runEnd+pads.length*squirrelStep+.14;
-    const flyTime=route?2.02:1.36;
-    const landing=route?.landing??width*.31;
-    const fallTime=route?Math.sqrt(2*(floor-route.hold(route.release).y)/(GRAVITY_BASE*scale)):.52;
+    const flyAt=runEnd+(title?.flyAfter??pads.length*squirrelStep+.14);
+    const from=hold(release);
+    const fallTime=Math.sqrt(2*(floor-from.y)/(GRAVITY_BASE*scale));
+    const flyTime=title?Math.min(1.36,.48+fallTime):2.02;
     const size=scale*.98;
     // The perch continues in front of the trunk. Mask the tail against
     // the upright fork until the shoulders have cleared the branch.
@@ -152,6 +159,8 @@ export function createSquirrelChase(root:HTMLElement){
         y=floor-scale*(bound*7*extension**3+leap*73);
         angle=bound*(-.12*Math.cos(beat)*(1-leap)+.58*leap*(2*jump-1));
         ground=floor;
+      }else if(t<flyAt&&title){
+        ({x,y,angle,direction,reach,cling,beat}=title.scurry(t-runEnd));
       }else if(t<flyAt){
         const elapsed=t-runEnd;
         const i=Math.min(pads.length-1,Math.floor(elapsed/squirrelStep));
@@ -204,11 +213,12 @@ export function createSquirrelChase(root:HTMLElement){
       const target=squirrel(t);
       const sinceTurn=t-turnAt;
       const up=t-runEnd-chaseDelay;
-      const fall=up-(route?.release??.35);
+      const fall=up-release;
       const frame:ChaseFrame={x:origin,y:floor,state:'sit',target,facing:1,grip:0};
       if(t<dropTime)return frame;
 
-      if(route&&!route.draw((t-runEnd)/squirrelStep-.78,up))settleTime=up;
+      if(climb&&!climb.draw((t-runEnd)/squirrelStep-.78,up))settleTime=up;
+      if(title){title.draw(up);settleTime=up;}
       if(up<-.31){
         const outward=sinceTurn<0;
         const u=clamp(outward?(t-dropTime)/(turnAt-dropTime):sinceTurn/(runEnd+chaseDelay-.31-turnAt));
@@ -228,28 +238,19 @@ export function createSquirrelChase(root:HTMLElement){
         frame.y=mix(floor,first.y,u);
         frame.facing=-1;
         frame.state='run';
-      }else if(fall<0&&route){
-        Object.assign(frame,route.hold(up));
+      }else if(fall<0){
+        Object.assign(frame,hold(up));
         frame.facing=-1;
         frame.grip=ease(up/.16);
         frame.state='climb';
-      }else if(route){
+      }else{
         const u=clamp(fall/fallTime);
-        const from=route.hold(route.release);
         frame.state='fall';
         frame.facing=-1;
         frame.x=mix(from.x,landing,u);
         frame.y=mix(from.y,floor,u*u);
         frame.grip=1-ease(u/.24);
         frame.landed=u===1;
-      }else{
-        // A phone's shortcuts live in a drawer. Keep the pounce on the home screen.
-        const u=clamp(up/(flyAt+flyTime-runEnd-chaseDelay));
-        frame.x=mix(first.x,landing,u);
-        frame.y=floor-arc(u)*88*scale;
-        frame.state='jump';
-        frame.bound=u;
-        frame.landed=t>=flyAt+flyTime;
       }
       return frame;
     };
@@ -258,9 +259,13 @@ export function createSquirrelChase(root:HTMLElement){
   function tick(dt:number){
     if(!run){
       // The lighter final shortcut may still be bouncing when Tommy lands.
-      if(climb&&settleTime!==undefined){
+      if(settleTime!==undefined){
         settleTime+=dt;
-        if(climb.draw(Infinity,settleTime))settleTime=undefined;
+        if(climb?.draw(Infinity,settleTime)||title?.draw(settleTime)){
+          settleTime=undefined;
+          title=null;
+          home.disabled=!!climb;
+        }
       }
       return;
     }
@@ -269,7 +274,6 @@ export function createSquirrelChase(root:HTMLElement){
     if(frame.landed){
       run=undefined;
       canvas.hidden=true;
-      home.disabled=!!climb;
       reset.hidden=!climb;
       delete root.dataset.pursuit;
     }else if(frame.state!==root.dataset.pursuit)root.dataset.pursuit=frame.state;
@@ -293,6 +297,8 @@ export function createSquirrelChase(root:HTMLElement){
     delete root.dataset.pursuit;
     climb?.restore(animate);
     climb=null;
+    title?.restore();
+    title=null;
     home.disabled=false;
     reset.hidden=true;
     reset.style.removeProperty('transform');

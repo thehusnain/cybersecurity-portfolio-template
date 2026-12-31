@@ -3,7 +3,10 @@ import './globals.css';
 import './fonts.css';
 import './cursors.css';
 export const viewport:Viewport={interactiveWidget:'resizes-content'};
-export const metadata:Metadata={title:'Husnain | Cybersecurity Portfolio',description:'BS Computer Science student. Cybersecurity, red teaming, and learning through CTFs. Explore my projects, certificates, and internships.',icons:{icon:{url:'/portfolio-icon.png',type:'image/png',sizes:'32x32'}}};
+export const metadata:Metadata={
+  title:"Husnain's Portfolio",
+  description:'BS Computer Science student. Cybersecurity, red teaming, and learning through CTFs. Explore my projects, certificates, and internships.',
+};
 
 export default function RootLayout({children}:{children:React.ReactNode}) {
   return <html lang="en"><head>
