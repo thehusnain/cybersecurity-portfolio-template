@@ -6,9 +6,8 @@ import {usePortfolioContent} from './PortfolioContent';
 import {asset,certificates,ctfs,deferredPlacementCertificateTitles,internships,type Ctf,type Evidence} from './data';
 import './archive-apps.css';
 import './contest-log.css';
-import {ContestMark,ContestSummit,type ResultKind} from './ContestArt';
-import {ArrowUpRight,Award,BadgeCheck,ChevronLeft,ChevronRight,Flag,Search,Star,Users,ZoomIn} from 'lucide-react';
-import {CatReaction} from './CatReaction';
+import {ContestArt,ContestMark,type ResultKind} from './ContestArt';
+import {ArrowUpRight,Award,BadgeCheck,ChevronLeft,ChevronRight,Dices,Flag,ListFilter,Search,Star,ZoomIn} from 'lucide-react';
 import {ProjectPrint} from './ProjectPrint';
 
 type Inspect=(record:Evidence,collection?:Evidence[])=>void;
@@ -99,16 +98,9 @@ function resultType(result:string):ResultKind{
   return 'Participation';
 }
 
-const highlights=['Pointer Overflow CTF','PINK+ CTF','Hack4Bug CTF']
+const highlights=['Pointer Overflow CTF','PINK+ CTF','Hack4Bug CTF','L3m0n CTF 2026']
   .flatMap(title=>ctfs.filter(event=>event.title===title));
-const featured=[...highlights,...ctfs.filter(event=>event.title==='L3m0n CTF 2026')];
-const contests=[...featured,...ctfs.filter(event=>!featured.includes(event))];
-
-function resultDetail(event:Ctf,showSolves=false){
-  const parts=event.meta.split(' · ').filter(part=>part!==event.team);
-  if(event.solves!==undefined)parts.push(showSolves?event.result:event.solves+' solves');
-  return parts.join(' · ');
-}
+const contests=[...highlights,...ctfs.filter(event=>!highlights.includes(event))];
 
 function proofLabel(event:Ctf){
   if(event.certificate?.title==='Hack4Bug CTF Player'||resultType(event.result)==='Badges')return 'View badge';
@@ -124,89 +116,141 @@ function exhibitName(image:string,index:number){
   return 'Exhibit '+(index+1);
 }
 
-function ContestHighlights({inspect}:{inspect:Inspect}){
-  const [index,setIndex]=useState(0);
-  const event=highlights[index];
-  if(!event)return null;
-  const turn=(step:number)=>setIndex(current=>(current+step+highlights.length)%highlights.length);
-  return <section className="contest-highlights" aria-label="Competition highlights">
-    <ContestSummit/>
-    <div className="contest-caption" aria-live="polite" aria-atomic="true">
-      <small><Star size={15} fill="#ffc64c"/> Highlight {index+1} / {highlights.length}</small>
-      <h3 key={event.title}>{event.title}</h3>
-      <p><strong>{event.result}</strong> · {event.solves!==undefined?event.solves+' solves':event.team}</p>
-    </div>
-    <div className="contest-turn">
-      <button className="contest-view" onClick={()=>inspect(event.certificate??event)}>
-        {proofLabel(event)} <ArrowUpRight size={16}/>
-      </button>
-      <button aria-label="Previous highlight" onClick={()=>turn(-1)}><ChevronLeft/></button>
-      <button aria-label="Next highlight" onClick={()=>turn(1)}><ChevronRight/></button>
-    </div>
-  </section>;
-}
-
-function ContestEntry({record,inspect,showSolves}:{record:Ctf;inspect:Inspect;showSolves:boolean}){
-  const result=showSolves&&record.solves!==undefined?record.solves+' solves':record.result;
-  const kind=resultType(result);
+function ContestTicket({record,inspect}:{record:Ctf;inspect:Inspect}){
   const proof=record.certificate??record;
   const extra=(record.gallery??[]).filter(image=>image!==proof.image).map((image,i)=>{
     const label=exhibitName(image,i);
     return {label,title:record.title+' · '+label,meta:record.meta,image,original:image};
   });
   const exhibits=[proof,...extra];
-  const detail=resultDetail(record,showSolves);
-  return <details data-result={kind} onToggle={e=>{
-    if(e.currentTarget.open)e.currentTarget.scrollIntoView({block:'nearest'});
-  }}>
-    <summary data-opening-sound>
-      <ContestMark kind={kind}/>
-      <span className="contest-event"><strong>{record.title}</strong><small>{detail}</small></span>
-      <span className="contest-team"><Users size={16}/>{record.team}</span>
-      <span className="contest-result">{result}</span>
-      <ChevronRight className="contest-arrow" size={17}/>
-    </summary>
-    <div className="contest-proof">
-      <button onClick={()=>inspect(proof,exhibits)} aria-label={'Enlarge '+proof.title}>
-        <img src={asset(proof.image)} alt="" loading="lazy"/>
-      </button>
-      <div>
-        <p>{record.description??`I competed in ${record.title} with ${record.team}.`}</p>
-        <div className="record-actions">
-          <button onClick={()=>inspect(proof,exhibits)}><ZoomIn/>{proofLabel(record)}</button>
-          {extra.map(item=><button key={item.image} onClick={()=>inspect(item,exhibits)}>{item.label}</button>)}
-        </div>
+  const number=String(contests.indexOf(record)+1).padStart(3,'0');
+  const kind=resultType(record.result);
+  return <article className="contest-ticket" data-result={kind} aria-label={record.title}>
+    <header>
+      <div className="contest-strip">
+        <Flag size={16} fill="currentColor"/> Capture the Flag
+        <span className="contest-checks" aria-hidden="true"/>
+        <span>No. {number}</span>
       </div>
+      <div className="contest-face">
+        <div>
+          <h3>{record.title}</h3>
+          <span>{record.meta}</span>
+        </div>
+        <ContestArt kind={kind}/>
+      </div>
+    </header>
+    <div className="contest-notes">
+      <dl>
+        <div><dt>Result</dt><dd>{record.result}</dd></div>
+        <div><dt>Team / Player</dt><dd>{record.team}</dd></div>
+        {record.solves!==undefined&&<div><dt>Solves</dt><dd>{record.solves}</dd></div>}
+      </dl>
+      <p>{record.description??`I competed in ${record.title} with ${record.team}.`}</p>
+      {!!extra.length&&<div className="contest-exhibits">
+        {extra.map(item=><button key={item.image} onClick={()=>inspect(item,exhibits)}>{item.label}<ArrowUpRight size={15}/></button>)}
+      </div>}
     </div>
-  </details>;
+    <div className="contest-perforation" aria-hidden="true"/>
+    <button className="contest-stub" data-opening-sound onClick={()=>inspect(proof,exhibits)}>
+      <img src={asset(proof.image)} alt=""/>
+      <span>{proofLabel(record)} <ZoomIn size={17}/></span>
+      <span className="contest-barcode" aria-hidden="true"/>
+    </button>
+  </article>;
 }
 
 export function Competitions({inspect}:{inspect:Inspect}){
   const [filter,setFilter]=useState('All');
   const [query,setQuery]=useState('');
+  const [index,setIndex]=useState(0);
+  const [browsing,setBrowsing]=useState(false);
   const list=useRef<HTMLElement>(null);
+  const preview=useRef<HTMLDivElement>(null);
+  const browse=useRef<HTMLButtonElement>(null);
+  const touch=useRef<{x:number;y:number}|null>(null);
   const term=query.trim().toLowerCase();
   const records=contests.filter(c=>(filter==='All'||filter===resultType(c.result)||(filter==='Solves'&&c.solves!==undefined))
-    && [c.title,c.team,c.result,resultDetail(c)].join(' ').toLowerCase().includes(term));
+    && [c.title,c.team,c.result,c.meta,c.solves!==undefined?c.solves+' solves':''].join(' ').toLowerCase().includes(term));
+  const active=records[index];
+
+  useEffect(()=>{
+    list.current?.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+    preview.current?.scrollTo(0,0);
+  },[active,browsing]);
+
   function update(category:string,text:string){
-    // Keep the filter bar in place and reveal the first match if scrolled down.
-    const scroll=list.current;
-    if(scroll)scroll.scrollTop=Math.min(scroll.scrollTop,scroll.querySelector<HTMLElement>('.contest-highlights')?.offsetHeight??0);
     setFilter(category);
     setQuery(text);
+    setIndex(0);
   }
-  return <section className="contest-list archive-scroll" ref={list} aria-label="Competition results">
-    <ContestHighlights inspect={inspect}/>
+  function turn(step:number){
+    if(records.length>1)setIndex(i=>(i+step+records.length)%records.length);
+  }
+  function select(i:number){
+    setIndex(i);
+    setBrowsing(false);
+    browse.current?.focus({preventScroll:true});
+  }
+  return <section className="contest-log" aria-label="Competition results" data-browsing={browsing}
+    onKeyDown={e=>{
+      if(e.target instanceof HTMLInputElement||e.altKey||e.metaKey||e.ctrlKey)return;
+      const inList=list.current?.contains(e.target as Node);
+      const keys=inList?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];
+      if(!keys.includes(e.key)||!records.length)return;
+      e.preventDefault();
+      const step=e.key===keys[0]?-1:1;
+      turn(step);
+      if(inList)list.current?.querySelectorAll('button')[(index+step+records.length)%records.length].focus();
+    }}>
+    <button className="contest-browse" ref={browse} aria-expanded={browsing} onClick={()=>setBrowsing(!browsing)}>
+      {browsing?<><ChevronLeft size={18}/> Back to ticket</>:<><ListFilter size={18}/> Events</>}
+    </button>
     <FilterBar options={['All','Ranked','Solves','Badges','Participation']} category={filter}
       select={value=>update(value,query)} count={records.length} query={query}
-      search={value=>update(filter,value)} placeholder="Find events or teams"/>
-    <div className="contest-entries" key={filter+query}>
-      {records.map(record=><ContestEntry key={record.title} record={record} inspect={inspect} showSolves={filter==='Solves'}/>)}
-      {!records.length&&<div className="contest-empty" role="status">
-        <CatReaction cat="watch"/><div><strong>No flags here. I checked twice.</strong>
-        <button onClick={()=>update('All','')}>Show all competitions</button></div>
-      </div>}
-    </div>
+      search={value=>update(filter,value)} placeholder="Event or team"/>
+    {active?<>
+      <nav className="contest-index archive-scroll" aria-label="Choose an event" ref={list}>
+        {records.map((record,i)=>{
+          const kind=resultType(record.result);
+          return <button key={record.title} data-result={kind} aria-current={i===index} tabIndex={i===index?0:-1} onClick={()=>select(i)}>
+            <ContestMark kind={kind}/>
+            <span><strong>{record.title}</strong><small>{filter==='Solves'?record.solves+' solves':record.team}</small></span>
+            {kind==='Ranked'?<b>{record.result.split(' ')[0]}</b>:<ChevronRight size={17}/>}
+          </button>;
+        })}
+      </nav>
+      <div className="contest-deck archive-scroll" ref={preview}
+        onTouchStart={e=>{
+          const finger=e.touches[0];
+          touch.current=finger&&e.touches.length===1?{x:finger.clientX,y:finger.clientY}:null;
+        }}
+        onTouchCancel={()=>{touch.current=null}}
+        onTouchEnd={e=>{
+          const start=touch.current;
+          touch.current=null;
+          const end=e.changedTouches[0];
+          if(!start||!end)return;
+          const dx=end.clientX-start.x;
+          const dy=end.clientY-start.y;
+          if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*2)turn(dx<0?1:-1);
+        }}>
+        <div className="contest-stack">
+          <ContestTicket key={active.title} record={active} inspect={inspect}/>
+        </div>
+      </div>
+      <div className="contest-turn" role="group" aria-label="Browse tickets">
+        <button aria-label="Previous event" disabled={records.length<2} onClick={()=>turn(-1)}><ChevronLeft/></button>
+        <span aria-live="polite" aria-atomic="true"><span className="sr-only">{active.title}, </span>{index+1} / {records.length}</span>
+        <button aria-label="Next event" disabled={records.length<2} onClick={()=>turn(1)}><ChevronRight/></button>
+        <button aria-label="Shuffle events" disabled={records.length<2} onClick={()=>turn(1+Math.floor(Math.random()*(records.length-1)))}>
+          <Dices/> <span>Shuffle</span>
+        </button>
+      </div>
+    </>:<div className="contest-empty" role="status">
+      <Flag size={32}/> No matching events.
+      <button onClick={()=>update('All','')}>Show all events</button>
+    </div>}
   </section>;
 }
 

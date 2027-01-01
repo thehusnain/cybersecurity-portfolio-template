@@ -17,7 +17,18 @@ const holidays:Evidence={
   image:'ctfs/hack-the-holidays-2026.webp',original:'ctfs/Hacktheholiday-100position.jpg',
   description:'Certificate of participation in the online CTF hosted by Peshawar Pentesters.'
 };
+const firstBreach:Evidence={
+  title:'Love at First Breach CTF',meta:'TryHackMe · 25 February 2026',
+  description:'I participated as HUSNAIN in TryHackMe’s Love at First Breach CTF.',
+  image:'ctfs/love-at-first-breach-2026.webp',original:'ctfs/THM-SRQK98CH5M.pdf'
+};
 export const certificates:(Evidence & {category:CertificateCategory;addedOn?:string})[]=[
+{
+  category:'Training',title:'Advent of Cyber 2026 SideQuest',meta:'TryHackMe · 1 January 2027',
+  addedOn:'2027-01-01',
+  description:'I completed the Advent of Cyber 2026 SideQuest as SHERIFF. Certificate ID THM-OUYGIUZSFB.',
+  image:'ctfs/advent-of-cyber-2026-sidequest.webp',original:'ctfs/THM-OUYGIUZSFB.pdf'
+},
 {
   category:'Training',title:'Advent of Cyber 2026',meta:'TryHackMe · 1 January 2027',
   addedOn:'2027-01-01',
@@ -89,6 +100,7 @@ export const certificates:(Evidence & {category:CertificateCategory;addedOn?:str
 {category:'CTF certificates',title:'boroCTF 2026',meta:'Fsociety · 76th in the Open Division',image:'ctfs/ctfs--boro-ctf--boroCTF-2026-certificate.webp'},
 {category:'CTF certificates',title:'Kali Team CTF',meta:'Fsociety · August 2026',image:'ctfs/ctfs--kali-team-ctf--certificate.webp'},
 {category:'CTF certificates',title:'SecLeaf Q2 CTF',meta:'Fsociety · May 2026',image:'ctfs/ctfs--secleaf-ctf--certificate-page-1.webp'},
+{category:'CTF certificates',...firstBreach},
 {category:'CTF certificates',title:'TechJam 2026',meta:'Cyber-Sec Society · PAF-IAST',image:'ctfs/ctfs--techjam-ctf--techjam.webp'},
 {category:'CTF certificates',title:'Hack4Bug CTF Player',meta:'Hack4Bug · 2026',image:'ctfs/ctfs--Hack4Bug-ctf--badge-page-1.webp'},
 {category:'Internships',title:'Summer Internship',meta:'Secured X Wave LLP · July–August 2026',image:'internships/internships--securedxwave--certificate.webp'},
@@ -98,6 +110,7 @@ export const deferredPlacementCertificateTitles=new Set([
 ]);
 export type Ctf=Evidence&{team:string;result:string;solves?:number;gallery?:string[];certificate?:Evidence};
 export const ctfs:Ctf[]=[
+{...firstBreach,team:'HUSNAIN',result:'Participation',certificate:firstBreach},
 {...holidays,team:'Husnain Fiaz',result:'100th place',certificate:holidays,
   description:'I placed 100th in Hack the Holidays, an online CTF covering web, API and server-side security.'},
 {

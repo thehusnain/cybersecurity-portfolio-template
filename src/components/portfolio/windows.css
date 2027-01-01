@@ -24,12 +24,12 @@ html body .os-window[data-slot=dialog-content][data-max=true]:not(.journal-dialo
 .traffic svg {width:10px;height:10px;opacity:1;color:#242321;stroke-width:3}
 .traffic:hover svg,.traffic button:focus-visible svg {opacity:1}
 .os-window .archive-filter button,.os-window .archive-filter input,.os-window .project-explorer nav button,
-.os-window .record-actions>*,.os-window .contest-result,.document-controls :is(button,a) {font-size:16px}
-.os-window .certificate-info,.os-window .contest-list summary small,.os-window .project-explorer nav small,
+.os-window .record-actions>*,.document-controls :is(button,a) {font-size:16px}
+.os-window .certificate-info,.os-window .project-explorer nav small,
 .os-window .record-tags li,.os-window article>small,.os-window .internship-list article small {font-size:14px}
-.os-window .certificate-info strong,.os-window .contest-list summary strong,.os-window .archive-body article strong {font-size:18px;line-height:1.33}
+.os-window .certificate-info strong,.os-window .archive-body article strong {font-size:18px;line-height:1.33}
 .os-window .certificate-kind,.os-window .archive-filter button span {font-size:15px}
-.os-window .archive-body article p,.contest-proof p,.document-viewer p {font-size:16px;line-height:1.55}
+.os-window .archive-body article p,.document-viewer p {font-size:16px;line-height:1.55}
 .os-window .archive-body h3 {letter-spacing:0;line-height:1.28}
 .os-window .archive-scroll {scroll-padding:6px}
 .os-window .sys-settings nav button,.os-window .wallpaper-label,.os-window .sys-settings :is(p,small,dd,dt),
