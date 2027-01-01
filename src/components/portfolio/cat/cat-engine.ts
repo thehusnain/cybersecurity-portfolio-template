@@ -160,9 +160,9 @@ export function mountEnhancedCat(
   let sayUntil=0;
   // Count visible use, including time spent inside an app. The invitation
   // itself waits for an idle moment on the desktop.
-  let starRemaining=70;
+  let likeRemaining=70;
   let noticedEmptyBranch=false;
-  try{if(sessionStorage.getItem('hf-star-declined'))starRemaining=Infinity}catch{}
+  try{if(sessionStorage.getItem('hf-star-declined'))likeRemaining=Infinity}catch{}
   let glance:{target:Point;start:number}|null=null;
 
   const songPrompt=root.querySelector<HTMLElement>('.kitten-song')!;
@@ -778,8 +778,8 @@ export function mountEnhancedCat(
     if(support?.kind==='tree'){climbDown();return;}
     // A chase with a perch stop can last over 30 seconds. Keep playing
     // on the floor if the invitation is due during the next hunt.
-    if(clock>=nextHuntAt&&starRemaining>0&&starRemaining<22&&document.querySelector('.star-count[data-invite]')){
-      nextHuntAt=clock+starRemaining+1;
+    if(clock>=nextHuntAt&&likeRemaining>0&&likeRemaining<22&&document.querySelector('.like-button[data-invite]')){
+      nextHuntAt=clock+likeRemaining+1;
     }
     const branch=surfaces.find(s=>s.kind==='tree');
     const scene=branch?.element?treeScenes.get(branch.element):undefined;
@@ -1061,7 +1061,7 @@ export function mountEnhancedCat(
     if(squirrel.due&&branch&&support?.kind==='floor'&&!root.dataset.windowOpen&&
       !grab&&!milkActive&&!activeStep&&!song&&!quiet.matches&&
       (squirrel.pending||state==='sit'&&!onStateDone&&!play&&songPrompt.hidden&&clock>=sayUntil&&
-        !document.querySelector('.tray-reader, .guide aside, .music-popover, .star-note, .desktop-shortcuts :is(:hover,:focus-visible)'))){
+        !document.querySelector('.tray-reader, .guide aside, .music-popover, .desktop-shortcuts :is(:hover,:focus-visible)'))){
       if(squirrel.pending){
         endSong();
         stopPlay();
@@ -1092,7 +1092,7 @@ export function mountEnhancedCat(
         facing=1;
         setState('land_high',.46,()=>{
           setState('get_up',.88,()=>setState('sit'));
-          speak(compact?'Sorry, Husnain! I dropped your name chasing that squirrel.':'Sorry, it was the squirrel’s fault! I thought those icons were stairs.',compact?3.6:4.5);
+          speak(compact?'That squirrel can fly. I just checked. I can’t.':'Sorry, it was the squirrel’s fault! I thought those icons were stairs.',compact?3.6:4.5);
         });
         nextDecisionAt=clock+5;
         nextHuntAt=Math.max(nextHuntAt,clock+9);
@@ -1310,17 +1310,16 @@ export function mountEnhancedCat(
     if(idle&&branch&&motion?.empty&&!noticedEmptyBranch){
       noticedEmptyBranch=true;
       lookUp({x:(branch.left+branch.right)/2,y:branch.top},'No more robins. That branch is awfully quiet.');
-    }else if(idle&&(starRemaining<=0||clock>=songAt)&&
-      !document.querySelector('.tray-reader, .guide aside, .music-popover, .star-note')){
-      const star=document.querySelector<HTMLElement>('.star-count');
-      if(starRemaining<=0&&star?.hasAttribute('data-invite')){
-        const r=star.getBoundingClientRect();
-        lookUp({x:r.left+r.width/2,y:r.top},'Enjoying the portfolio? Tap the star up there!');
-        star.dispatchEvent(new Event('mochi-invite'));
-        starRemaining=Infinity;
+    }else if(idle&&(likeRemaining<=0||clock>=songAt)&&
+      !document.querySelector('.tray-reader, .guide aside, .music-popover')){
+      const like=document.querySelector<HTMLElement>('.like-button');
+      if(likeRemaining<=0&&like?.hasAttribute('data-invite')){
+        const r=like.getBoundingClientRect();
+        lookUp({x:r.left+r.width/2,y:r.top},'Like my desk? Tap the heart up there!');
+        likeRemaining=Infinity;
         songAt=Math.max(songAt,clock+8.5);
       }else{
-        if(starRemaining<=0&&star)starRemaining=Infinity;
+        if(likeRemaining<=0&&like)likeRemaining=Infinity;
         if(clock>=songAt&&(!branch||quiet.matches||clock>=squirrelAt+2)){
           if(audio.canSing()&&!musicPlaying())offerSong();
           else songAt=clock+4;
@@ -1500,7 +1499,7 @@ export function mountEnhancedCat(
     if(delta<14&&!(play&&toy.dataset.kind==='petal'))return;
     last=now;
     if(document.hidden)return;
-    starRemaining-=delta/1000;
+    likeRemaining-=delta/1000;
     if(paused)return;
     step(Math.min(0.05,delta/1000));
   }

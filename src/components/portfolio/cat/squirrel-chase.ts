@@ -79,11 +79,12 @@ export function createSquirrelChase(root:HTMLElement){
     const dock=document.querySelector('.utilities')?.getBoundingClientRect();
     const bowl=layer.querySelector('.cat-station-svg')?.getBoundingClientRect();
     const chaseDelay=phone?.56:.95;
+    const size=phone?Math.max(.5,scale*1.12):scale*.98;
     climb=phone?null:measure!(width,floor,scale);
     if(phone){
       const milk=layer.querySelector('.cat-bowl-action')?.getBoundingClientRect();
       const clearEdge=Math.min(bowl?.left||width*.7,milk?.left||width);
-      title=measureTitle(floor,scale,clearEdge,chaseDelay);
+      title=measureTitle(floor,scale,clearEdge,chaseDelay,size);
     }
     const route=climb??title;
     if(!route)return;
@@ -92,7 +93,7 @@ export function createSquirrelChase(root:HTMLElement){
     home.disabled=true;
     root.dataset.pursuit='watch';
     const obstacles=[bowl,dock].filter((r):r is DOMRect=>!!r&&r.top<floor&&r.width>0);
-    const landingX=bark(floor)-27*scale;
+    const landingX=bark(floor)-27*(phone?size:scale);
     const {pads,landing,release,hold}=route;
     const corner=pads[0].x;
     const sprint=Math.max(1.3,Math.min(3,(landingX-corner)/(740*scale)));
@@ -107,8 +108,8 @@ export function createSquirrelChase(root:HTMLElement){
     const flyAt=runEnd+(title?.flyAfter??pads.length*squirrelStep+.14);
     const from=hold(release);
     const fallTime=Math.sqrt(2*(floor-from.y)/(GRAVITY_BASE*scale));
-    const flyTime=title?Math.min(1.36,.48+fallTime):2.02;
-    const size=scale*.98;
+    const flyTime=title?Math.min(1.65,.48+fallTime):2.02;
+    const bankLeft=title&&fork.y-pads[1].y>width*.48;
     // The perch continues in front of the trunk. Mask the tail against
     // the upright fork until the shoulders have cleared the branch.
     const forkEdge=(y:number)=>fork.x+Math.min(12*unit,(y-fork.y)*.24);
@@ -160,7 +161,8 @@ export function createSquirrelChase(root:HTMLElement){
         angle=bound*(-.12*Math.cos(beat)*(1-leap)+.58*leap*(2*jump-1));
         ground=floor;
       }else if(t<flyAt&&title){
-        ({x,y,angle,direction,reach,cling,beat}=title.scurry(t-runEnd));
+        ({x,y,angle,direction,reach,cling,beat,stream,bound}=title.scurry(t-runEnd));
+        if(bankLeft&&t>flyAt-.12)direction=-1;
       }else if(t<flyAt){
         const elapsed=t-runEnd;
         const i=Math.min(pads.length-1,Math.floor(elapsed/squirrelStep));
@@ -177,25 +179,41 @@ export function createSquirrelChase(root:HTMLElement){
         // Spring up, coast with a spread membrane, then flare to brake
         // against the tree. Round the trunk nose first, tail last.
         const elapsed=t-flyAt;
-        const flight=flyTime-.46;
+        const tuck=title?.3:.46;
+        const flight=flyTime-tuck;
         const u=clamp(elapsed/flight);
         const brake=ease((u-.79)/.21);
-        const enter=clamp((elapsed-flight)/.46);
+        const enter=clamp((elapsed-flight)/tuck);
         const from=pads[pads.length-1];
         direction=1;
         const touch=fork.y;
         const contact=fork.x-27*size;
         const travel=u+u*(1-u)*(.12+.88*u**6);
-        x=mix(from.x,contact,travel);
-        y=mix(from.y,touch,travel*(.29+.71*travel))-arc(travel)*Math.min(70*scale,from.y*1.5);
-        y+=Math.sin(travel*Math.PI)*Math.sin(2*Math.PI*travel)*12*scale;
         glide=ease(u/.17)*(1-brake);
         stream=ease(u/.16);
-        // A phone's last foothold can be below the fork. Pitch into the
-        // actual slope, then lift the nose to slow down for the landing.
-        const slope=Math.atan2(touch-from.y,contact-from.x);
-        const cruise=mix(-.24,slope+.12,ease(u/.66));
-        angle=mix(cruise,-.18,brake)*(1-ease(enter/.35));
+        if(bankLeft){
+          // The name is almost directly above the tree on narrow phones.
+          // Sweep out over the desk, then bank back toward the fork.
+          const bend=.43;
+          const outer=width*.24;
+          const out=u<bend;
+          const phase=out?u/bend:(u-bend)/(1-bend);
+          direction=out?-1:1;
+          x=out?mix(from.x,outer,phase*(2-phase)):mix(outer,contact,phase*phase);
+          y=mix(from.y,touch,ease(u))-arc(u)*30*size;
+          const dx=out?2*(from.x-outer)*(1-phase)/bend:2*(contact-outer)*phase/(1-bend);
+          const dy=6*u*(1-u)*(touch-from.y)-120*size*(1-2*u);
+          angle=mix(Math.atan2(dy,dx),-.18,brake)*(1-ease(enter/.35));
+          // Rotate about the body centre when swapping which flank is visible.
+          x-=direction*Math.sin(angle)*15*size*glide;
+        }else{
+          x=mix(from.x,contact,travel);
+          y=mix(from.y,touch,travel*(.29+.71*travel))-arc(travel)*Math.min(70*scale,from.y*1.5);
+          y+=Math.sin(travel*Math.PI)*Math.sin(2*Math.PI*travel)*12*scale;
+          const slope=Math.atan2(touch-from.y,contact-from.x);
+          const cruise=mix(-.24,slope+.12,ease(u/.66));
+          angle=mix(cruise,-.18,brake)*(1-ease(enter/.35));
+        }
         beat=elapsed*5;
         reach=.72*glide+.22+.44*enter;
         if(u>.91)behind=forkEdge;

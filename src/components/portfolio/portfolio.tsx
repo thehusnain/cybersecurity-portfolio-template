@@ -17,7 +17,7 @@ import {Dialog,DialogTrigger,DialogContent,DialogTitle,DialogDescription} from '
 import {asset,type Evidence} from './data';
 import {useDesktopSounds} from './useDesktopSounds';
 import {DesktopGuide} from './DesktopGuide';
-import {PortfolioStar} from './PortfolioStar';
+import {PortfolioLike} from './PortfolioLike';
 import {SystemTray} from './SystemTray';
 import {ResumeWindow} from './ResumeWindow';
 import {MessagingWindow} from './MessagingWindow';
@@ -214,7 +214,7 @@ export function Portfolio(){
     {entered&&<ScreenshotNotice/>}
     <div className="desk-status" role="group" aria-label="Desktop status">
       <SystemTray volume={volume} onVolume={adjustVolume}/>
-      <PortfolioStar blocked={drawer||Boolean(current)}/>
+      <PortfolioLike blocked={drawer||Boolean(current)}/>
     </div>
     <Desktop launch={launch} minimized={minimized}>
       <footer className="desk-toolbar" aria-label="Desktop controls">
