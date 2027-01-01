@@ -72,6 +72,12 @@
 [data-archive=certifications] .archive-filter>div {flex-wrap:wrap}
 .certificate-kind[data-kind="CTF certificates"] {color:#3776a3}
 .certificate-kind svg {width:15px;height:15px}
+.certificate-new {
+  display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:2px 8px;
+  background:#ffe39a;border:1px solid #ad7620;border-radius:5px;
+  color:#58380a;font-size:13px;line-height:1.15;
+}
+.certificate-new svg {width:12px;height:12px}
 .certificate-info strong {color:#182e42;font-size:17px;font-weight:700;line-height:1.23}
 .project-explorer nav small {display:block;font-size:14px;color:var(--secondary);font-weight:500;margin-top:3px}
 .record-actions {flex-wrap:wrap;margin-top:18px}

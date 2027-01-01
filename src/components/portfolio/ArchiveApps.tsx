@@ -15,6 +15,13 @@ type Inspect=(record:Evidence,collection?:Evidence[])=>void;
 
 const categories=['All','Recognition','Training','CTF certificates','Internships'] as const;
 const available=certificates.filter(c=>!deferredPlacementCertificateTitles.has(c.title));
+const newCertificateWindow=7*24*60*60*1000;
+
+function recentlyAdded(addedOn:string|undefined,now:number){
+  if(!addedOn)return false;
+  const age=now-Date.parse(addedOn);
+  return age>=0&&age<newCertificateWindow;
+}
 
 function FilterBar({options,category,select,count,query,search,placeholder}:{
   options:readonly string[];category:string;select:(value:string)=>void;count:number;
@@ -56,6 +63,7 @@ export function EvidencePreview({record,thumbnail=false}:{record:Evidence;thumbn
 export function Credentials({inspect}:{inspect:Inspect}){
   const [category,setCategory]=useState('All');
   const [query,setQuery]=useState('');
+  const [openedAt]=useState(Date.now);
   const records=available.filter(c=>(category==='All'||c.category===category)
     && (c.title+' '+c.meta).toLowerCase().includes(query.trim().toLowerCase()));
   return <>
@@ -71,6 +79,9 @@ export function Credentials({inspect}:{inspect:Inspect}){
           <span className="certificate-kind" data-kind={record.category}>
             {record.category==='CTF certificates'?<Flag/>:record.category==='Internships'?<BadgeCheck/>:<Award/>}
             {record.category==='CTF certificates'?'CTF':record.category==='Internships'?'Internship':record.category}
+            {recentlyAdded(record.addedOn,openedAt)&&<span className="certificate-new">
+              <Star aria-hidden="true" fill="currentColor"/>New
+            </span>}
           </span>
           <strong>{record.title}</strong>
           <span>{record.meta}</span>

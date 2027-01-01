@@ -17,7 +17,14 @@ const holidays:Evidence={
   image:'ctfs/hack-the-holidays-2026.webp',original:'ctfs/Hacktheholiday-100position.jpg',
   description:'Certificate of participation in the online CTF hosted by Peshawar Pentesters.'
 };
-export const certificates:(Evidence & {category:CertificateCategory})[]=[
+export const certificates:(Evidence & {category:CertificateCategory;addedOn?:string})[]=[
+{
+  category:'Training',title:'Advent of Cyber 2026',meta:'TryHackMe · 1 January 2027',
+  addedOn:'2027-01-01',
+  description:'I completed TryHackMe’s Advent of Cyber 2026 challenges as SHERIFF. Certificate ID THM-LXRPLPANC4.',
+  image:'ctfs/advent-of-cyber-2026.webp',original:'ctfs/THM-LXRPLPANC4.pdf'
+},
+{category:'CTF certificates',addedOn:'2026-12-28',...holidays},
 {
   category:'Recognition',title:'Computing Society Achievement',meta:'Department of Computer Science · 14 November 2026',
   description:'The Department of Computer Science recognized my contributions to the Computing Society.',
@@ -61,7 +68,6 @@ export const certificates:(Evidence & {category:CertificateCategory})[]=[
   description:'I participated in the GenAI Open Agent Hackathon as Sheriff Offsec, experimenting with AI-assisted coding.',
   image:'certificates/open-agent-hackathon-2026.webp',original:'certificates/CERT-2026-UMGJ2.pdf'
 },
-{category:'CTF certificates',...holidays},
 {category:'CTF certificates',...kbxac},
 {
   category:'Awards',title:'Build for Campus Hackathon 2026',meta:'GDGoC PAF-IAST × Timetablr · 26 November 2026',
